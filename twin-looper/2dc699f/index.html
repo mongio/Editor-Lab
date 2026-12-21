@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Looper Web</title>
+<style>
+  :root{
+    --bg:#15171a; --panel:#1d2024; --panel2:#24282d; --line:#30353b;
+    --text:#e6e3dc; --dim:#9a968d; --accent:#e8a23a; --ok:#6cc08b; --err:#e5675d; --info:#7fb2e5;
+    --wl:#e8a23a; --wr:#7fb2e5;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:17px;margin:0;letter-spacing:.3px}
+  header h1 span{color:var(--accent)}
+  header small{color:var(--dim);font-weight:400}
+  .pill{margin-left:auto;padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .pill.on{color:var(--ok);border-color:var(--ok)}
+  .pill.err{color:var(--err);border-color:var(--err)}
+  main{display:grid;grid-template-columns:330px 1fr;gap:16px;padding:16px 22px;max-width:1500px;margin:0 auto}
+  @media (max-width:1000px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin:0 0 12px;font-weight:600;display:flex;align-items:center;gap:10px}
+  .card h2 .sp{flex:1}
+  label{display:block;font-size:12px;color:var(--dim);margin:8px 0 4px}
+  select,input[type=text]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:13px var(--mono)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+  button:hover:not(:disabled){border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#1a1408;border-color:var(--accent);font-weight:600}
+  button.on{border-color:var(--accent);color:var(--accent)}
+  button:disabled{opacity:.4;cursor:default}
+  .mt{margin-top:10px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .seg button{border:0;border-radius:0;margin:0}
+  .seg button.on{background:var(--accent);color:#1a1408}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+  .kv div:nth-child(odd){color:var(--dim)}
+  .kv div:nth-child(even){font-family:var(--mono);word-break:break-all}
+  pre{margin:0;font:12px/1.5 var(--mono);white-space:pre;overflow:auto}
+  #hex{max-height:320px;background:var(--panel2);border-radius:6px;padding:10px;margin-top:10px}
+  #log{max-height:200px;background:var(--panel2);border-radius:6px;padding:10px}
+  .l-ok{color:var(--ok)} .l-err{color:var(--err)} .l-tx{color:var(--info)} .l-dim{color:var(--dim)}
+  progress{width:100%;height:8px;accent-color:var(--accent)}
+  #progBox{margin-bottom:12px}
+  .note{font-size:12px;color:var(--dim);border-left:3px solid var(--accent);padding:6px 10px;background:var(--panel2);border-radius:0 6px 6px 0}
+  .hidden{display:none!important}
+  details>summary{cursor:pointer;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600;list-style:none}
+  details>summary::before{content:"▸ ";}
+  details[open]>summary::before{content:"▾ ";}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{color:var(--dim);font-weight:500;text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);font-size:12px}
+  td{padding:5px 6px;border-bottom:1px solid var(--line)}
+  td.num{font-family:var(--mono)}
+  tr.take td{background:var(--panel2);color:var(--dim);font-size:12px;font-weight:600;letter-spacing:.5px}
+  td .row{gap:4px;flex-wrap:nowrap}
+  td button{padding:3px 8px;font-size:12px}
+  .tag{font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .tag.ok{color:var(--ok);border-color:var(--ok)}
+  .tag.bad{color:var(--err);border-color:var(--err)}
+  .tech{font-family:var(--mono);color:var(--dim);font-size:12px}
+  .slot{display:flex;align-items:center;gap:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);margin-bottom:8px}
+  .slot .t{font-weight:600}
+  .slot .s{color:var(--dim);font-size:12px}
+  .wavewrap{position:relative;background:#101214;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  canvas#wave{display:block;width:100%;height:220px;cursor:text}
+  .tools button{padding:6px 9px;font-size:12px}
+  .gain{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+  .gain input{width:140px;accent-color:var(--accent)}
+  .gain output{font-family:var(--mono);color:var(--text);width:58px}
+  .edinfo{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+  .srcinfo{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px;margin-bottom:10px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+  .srcinfo div:nth-child(odd){color:var(--dim)}
+  .srcinfo div:nth-child(even){font-family:var(--mono)}
+  .drop{border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--dim)}
+
+  .logo{height:30px;width:auto;flex:0 0 auto}
+  .tagline{font-size:12px}
+  .pedal{width:100%;max-width:260px;display:block;margin:0 auto 12px}
+  .fit{font-size:12px;margin-bottom:8px}
+  .fit div{padding:2px 0}
+  .fitok{color:var(--ok)} .fitno{color:var(--err)}
+  b.ok{color:var(--ok);font-weight:600}
+  .transport button{min-width:34px}
+  .playbtn{min-width:46px!important}
+  .timecode{font-family:var(--mono);font-size:13px;padding:0 8px;color:var(--text)}
+  .num-in{width:64px!important;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 6px;font:12px var(--mono)}
+  .lbl{font-size:12px;color:var(--dim)}
+  .setol{margin:0;padding-left:22px}
+  .setol li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+  .setol li.next{color:var(--accent)}
+  .setol button{padding:2px 8px;font-size:12px}
+  #bpmGuess button{padding:3px 8px;font-size:12px}
+  canvas#wave{height:240px}
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 132 40" aria-label="MTXT" role="img">
+    <rect x="1" y="1" width="130" height="38" rx="7" fill="none" stroke="#e8a23a" stroke-width="2"/>
+    <path d="M8 27 l4-9 4 13 4-17 4 13" fill="none" stroke="#7fb2e5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="32" y="28" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif" font-size="22" font-weight="800" letter-spacing="3" fill="#e8a23a">MTXT</text>
+  </svg>
+  <h1>Twin Looper <span>Web</span> <small>v0.5</small></h1>
+  <span class="l-dim tagline" data-i18n="tagline"></span>
+  <span id="status" class="pill"></span>
+  <select id="selLang" style="width:auto;margin-left:8px">
+    <option value="en">English</option>
+    <option value="it">Italiano</option>
+  </select>
+</header>
+
+<main>
+  <!-- ===================== left column ===================== -->
+  <section>
+    <div class="card">
+      <h2 data-i18n="connection"></h2>
+      <button id="btnAccess" class="primary" data-i18n="enableMidi"></button>
+      <label data-i18n="outPort"></label>
+      <select id="selOut" disabled></select>
+      <label data-i18n="inPort"></label>
+      <select id="selIn" disabled></select>
+      <div class="row mt">
+        <button id="btnInfo" class="grow" disabled data-i18n="deviceInfo"></button>
+        <button id="btnRefresh" class="grow" disabled data-i18n="refreshPorts"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="device"></h2>
+      <svg class="pedal" viewBox="0 0 300 190" role="img" aria-label="dual looper pedal">
+        <defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9c9a3"/><stop offset="1" stop-color="#b59f72"/></linearGradient>
+          <radialGradient id="knob" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#4a4f55"/><stop offset="1" stop-color="#1b1d20"/></radialGradient>
+          <radialGradient id="sw" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#f2f2f2"/><stop offset="1" stop-color="#8d9096"/></radialGradient></defs>
+        <rect x="14" y="22" width="16" height="22" rx="2" fill="#2a2d31"/><rect x="270" y="22" width="16" height="22" rx="2" fill="#2a2d31"/>
+        <rect x="14" y="120" width="16" height="22" rx="2" fill="#2a2d31"/><rect x="270" y="120" width="16" height="22" rx="2" fill="#2a2d31"/>
+        <rect x="26" y="8" width="248" height="174" rx="14" fill="url(#body)" stroke="#8f7c55"/>
+        <rect x="132" y="2" width="36" height="10" rx="2" fill="#2a2d31"/>
+        <g fill="url(#knob)" stroke="#111"><circle cx="72" cy="48" r="15"/><circle cx="150" cy="48" r="15"/><circle cx="228" cy="48" r="15"/></g>
+        <g stroke="#e6e3dc" stroke-width="2.5" stroke-linecap="round"><line x1="72" y1="48" x2="64" y2="37"/><line x1="150" y1="48" x2="150" y2="35"/><line x1="228" y1="48" x2="236" y2="37"/></g>
+        <g fill="#5b5f66"><rect x="108" y="78" width="10" height="20" rx="3"/><rect x="182" y="78" width="10" height="20" rx="3"/></g>
+        <g fill="#cfd2d6"><rect x="110" y="72" width="6" height="12" rx="2"/><rect x="184" y="84" width="6" height="12" rx="2"/></g>
+        <circle cx="86" cy="104" r="4" fill="#e5675d"/><circle cx="214" cy="104" r="4" fill="#6cc08b"/>
+        <g fill="url(#sw)" stroke="#55585e"><circle cx="86" cy="144" r="19"/><circle cx="214" cy="144" r="19"/></g>
+        <g fill="none" stroke="#9a9da3"><circle cx="86" cy="144" r="12"/><circle cx="214" cy="144" r="12"/></g>
+      </svg>
+      <div class="kv" id="devKv"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="spaceTitle"></h2>
+      <div class="kv" id="spaceKv"></div>
+    </div>
+
+    <div class="card">
+      <details id="advanced">
+        <summary data-i18n="advanced"></summary>
+        <div class="row" style="margin-top:10px">
+          <div class="grow"><label data-i18n="memory"></label>
+            <select id="selIdx">
+              <option value="0" data-i18n="area0"></option>
+              <option value="1" data-i18n="area1"></option>
+            </select></div>
+          <div class="grow"><label data-i18n="address"></label><input type="text" id="inAddr" value="0x2180"></div>
+        </div>
+        <label data-i18n="lengthBytes"></label>
+        <input type="text" id="inLen" value="256">
+        <div class="row mt">
+          <button data-p="0,0x2180,16" data-i18n="pInfo"></button>
+          <button data-p="0,0x43F0,0x3E00" data-i18n="pProgram"></button>
+          <button data-p="0,0x10000,0x400" data-i18n="pSettings"></button>
+          <button data-p="1,0x1EF00000,0x40000" data-i18n="pIndex"></button>
+        </div>
+        <div class="row mt">
+          <button id="btnRead" class="grow" disabled data-i18n="readShow"></button>
+          <button id="btnDump" class="grow" disabled data-i18n="saveBin"></button>
+          <button id="btnSum" disabled data-i18n="checksum"></button>
+        </div>
+        <label style="display:flex;gap:6px;align-items:center;margin-top:12px">
+          <input type="checkbox" id="chkRaw"> <span data-i18n="rawMode"></span>
+        </label>
+        <pre id="hex" class="l-dim"></pre>
+      </details>
+    </div>
+
+    <div class="note" data-i18n-html="note"></div>
+  </section>
+
+  <!-- ===================== right column ===================== -->
+  <section>
+    <div id="progBox" class="hidden">
+      <div class="row"><progress id="prog" class="grow" value="0" max="1"></progress><button id="btnStop" data-i18n="stop"></button></div>
+      <div id="progTxt" class="l-dim" style="font-size:12px;margin-top:4px"></div>
+    </div>
+
+    <div id="replug" class="card hidden" style="border-color:var(--accent)">
+      <h2 style="color:var(--accent)" data-i18n="replugTitle"></h2>
+      <div data-i18n-html="replugText"></div>
+      <button id="btnReplugOk" class="mt" data-i18n="replugDone"></button>
+    </div>
+
+    <div class="card">
+      <h2><span data-i18n="pedalLoops"></span> <span class="sp"></span>
+        <span class="seg modeSeg" id="modeSeg"><button data-m="once" class="on" data-i18n="once"></button><button data-m="loop" data-i18n="loop"></button></span>
+        <button id="btnStopPlay" data-i18n-title="stopPlayback">■</button>
+        <button id="btnLoops" disabled data-i18n="readPedal"></button>
+      </h2>
+      <div id="current" class="l-dim"></div>
+      <details id="histBox" class="mt hidden">
+        <summary data-i18n="history"></summary>
+        <label style="display:flex;gap:6px;align-items:center;margin:10px 0 6px;text-transform:none;letter-spacing:0">
+          <input type="checkbox" id="chkTech"> <span data-i18n="showTech"></span>
+        </label>
+        <div id="history"></div>
+        <div class="l-dim" style="font-size:12px;margin-top:8px" data-i18n="historyNote"></div>
+      </details>
+    </div>
+
+    <div class="card" id="edCard">
+      <h2><span data-i18n="editor"></span> <span class="sp"></span>
+        <span class="edinfo" id="edName"></span>
+        <button id="btnOpen" data-i18n="openWav"></button><input type="file" id="fileIn" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.aif,.aiff" class="hidden">
+        <span class="l-dim" style="font-size:12px;text-transform:none;letter-spacing:0;font-weight:400" data-i18n="fileRateLbl"></span>
+        <select id="selRate" style="width:auto">
+          <option value="native" data-i18n="rateNative"></option>
+          <option value="48000" data-i18n="rate48"></option>
+        </select>
+        <button id="btnSave" disabled data-i18n="saveWav"></button>
+        <button id="btnLib" disabled data-i18n="toLibrary"></button>
+        <button id="btnSend" class="primary" disabled data-i18n="sendPedal"></button>
+      </h2>
+      <div id="edEmpty" class="drop" data-i18n="edEmpty"></div>
+      <div id="edMain" class="hidden">
+        <div class="srcinfo" id="edSrc"></div>
+        <div id="edFit" class="fit"></div>
+        <div class="wavewrap"><canvas id="wave"></canvas></div>
+        <div class="row mt tools transport">
+          <button id="edHome" data-i18n-title="toStart">|◀</button>
+          <button id="edRew" data-i18n-title="rewind">◀◀</button>
+          <button id="edPlay" class="primary playbtn">▶</button>
+          <button id="edStop" data-i18n-title="stopBtn">■</button>
+          <button id="edFwd" data-i18n-title="forward">▶▶</button>
+          <button id="edEnd" data-i18n-title="toEnd">▶|</button>
+          <span class="seg modeSeg"><button data-m="once" class="on" data-i18n="once"></button><button data-m="loop" data-i18n="loop"></button></span>
+          <span id="edTime" class="timecode"></span>
+          <span class="grow"></span>
+          <button id="edZoomOut" data-i18n-title="zoomOut">−</button><button id="edZoomIn" data-i18n-title="zoomIn">+</button>
+          <button id="edZoom" data-i18n="zoomSel"></button><button id="edFull" data-i18n="fullView"></button>
+        </div>
+        <div class="row mt tools">
+          <button id="edCut" data-i18n="cut"></button><button id="edCopy" data-i18n="copy"></button><button id="edPaste" data-i18n="paste"></button>
+          <button id="edDel" data-i18n="delete"></button><button id="edCrop" data-i18n="crop"></button>
+          <span class="sep"></span>
+          <button id="edNorm" data-i18n="normalize"></button>
+          <span class="sep"></span>
+          <button id="edUndo" data-i18n="undo"></button>
+        </div>
+        <div class="row mt tools">
+          <span class="lbl" data-i18n="loopTools"></span>
+          <button id="edXfade" data-i18n="xfade"></button>
+          <input type="number" id="xfMs" value="30" min="1" max="1000" class="num-in"><span class="lbl">ms</span>
+          <span class="sep"></span>
+          <span class="lbl">BPM</span><input type="number" id="bpm" value="120" min="20" max="400" step="0.01" class="num-in">
+          <span class="lbl" data-i18n="beatsBar"></span><input type="number" id="beats" value="4" min="1" max="16" class="num-in">
+          <span class="lbl" data-i18n="barsLbl"></span><input type="number" id="bars" value="4" min="0.25" max="512" step="0.25" class="num-in">
+          <button id="edBars" data-i18n="selectBars"></button>
+          <button id="edBpm" data-i18n="estimateBpm"></button>
+        </div>
+        <div id="bpmGuess" class="row mt edinfo"></div>
+        <div class="row mt" style="gap:22px">
+          <div class="gain"><span style="color:var(--wl)">■</span> <span data-i18n="volL"></span> <input type="range" id="gL" min="-24" max="12" step="0.5" value="0"><output id="gLo">0.0 dB</output></div>
+          <div class="gain"><span style="color:var(--wr)">■</span> <span data-i18n="volR"></span> <input type="range" id="gR" min="-24" max="12" step="0.5" value="0"><output id="gRo">0.0 dB</output></div>
+        </div>
+        <div class="l-dim mt" style="font-size:12px" data-i18n="edHelp"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span data-i18n="library"></span> <span class="sp"></span>
+        <button id="btnLibImport" data-i18n="libImport"></button><input type="file" id="libFiles" multiple accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.aif,.aiff" class="hidden">
+        <button id="btnArchive" data-i18n="archiveAll"></button>
+      </h2>
+      <div id="libList"></div>
+      <h2 class="mt" style="margin-top:18px"><span data-i18n="setlistTitle"></span> <span class="sp"></span>
+        <button id="btnSetReset" data-i18n="setReset"></button>
+        <button id="btnSetNext" class="primary"></button>
+      </h2>
+      <div id="setList"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="logTitle"></h2>
+      <pre id="log"></pre>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* =====================================================================
+   TRANSLATIONS (EN default, IT)
+   ===================================================================== */
+const I18N={
+en:{
+  tagline:"loop editor and manager for the Twin Looper family · never touches the firmware",
+  notConnected:"not connected",connection:"Connection",enableMidi:"Enable MIDI",midiEnabled:"MIDI enabled",
+  outPort:"Output to pedal",inPort:"Input from pedal",deviceInfo:"Device info",refreshPorts:"Refresh ports",
+  device:"Device",stateLbl:"Status",model:"Model",infoReply:"Info reply",infoBlock:"Info block",unknown:"unknown",noReply:"no reply",
+  advanced:"Advanced tools",memory:"Memory",area0:"0 · system",area1:"1 · loop NAND",address:"Address",lengthBytes:"Length (bytes)",
+  pInfo:"Info block",pProgram:"Readable program",pSettings:"Settings",pIndex:"Loop index",
+  readShow:"Read and show",saveBin:"Save as .bin",checksum:"Checksum",rawMode:"send without 7-bit packing (testing only)",noData:"No data read.",
+  note:"Works in Chrome, Edge and Opera, on Mac and PC (Safari has no MIDI support). On Windows, close the Looper Software before connecting. The editor also works without the pedal, with WAV files from your computer. Writing touches only the loop memory, never the firmware.",
+  stop:"Stop",pedalLoops:"Loops in the pedal",once:"Once",loop:"Loop",stopPlayback:"Stop playback",readPedal:"Read from pedal",
+  history:"History",showTech:"show technical details",
+  historyNote:"The pedal holds one loop at a time and logs every operation. Older rows are snapshots of the past: “recoverable” means their audio blocks have not been reused yet.",
+  editor:"Editor",noFile:"no file",openWav:"Open audio…",saveWav:"Save WAV",sendPedal:"Send to pedal",
+  edEmpty:"Open a loop from the pedal with “Editor”, or drop an audio file here (WAV, MP3, AIFF, FLAC…).",
+  play:"▶ Play",cut:"Cut",copy:"Copy",paste:"Paste",delete:"Delete",crop:"Crop",normalize:"Normalize",zoomSel:"Zoom to selection",fullView:"Full view",undo:"Undo",
+  volL:"Volume L",volR:"Volume R",rateNative:"original",rate48:"48 kHz (for other instruments)",fileRateLbl:"WAV file rate:",
+  srcLbl:"Source",editLbl:"In the editor",pedalLbl:"Sent to pedal as",fileSize:"{0} · {1}",
+  pedalTarget:"46,875 Hz · 24 bit PCM · stereo (L/R){0}",resampleNote:" · resampled from {0} Hz",monoNote:" · mono copied to L and R",
+  fromPedal:"Twin Looper loop · 46,875 Hz · 24 bit PCM · stereo",editorFmt:"{0} Hz · 32-bit float · {1}",
+  chMono:"mono",chStereo:"stereo",chN:"{0} channels",cbr:"CBR",vbr:"VBR",avg:"avg.",
+  compressed:"compressed (decoded to 32-bit float)",logTitle:"Log",
+  connectHint:"Connect the pedal and press “Read from pedal”.",
+  ready:"Ready. Press “Enable MIDI”, connect the pedal, then “Read from pedal”. The editor also works without the pedal.",
+  noMidi:"This browser has no MIDI support. Use Chrome, Edge or Opera.",unsupported:"browser not supported",
+  midiOk:"MIDI access with SysEx granted.",midiDenied:"MIDI access denied: {0}",denied:"access denied",
+  noPorts:"no ports",port:"port: {0}",connected:"connected: {0}",noReplyPedal:"no reply from the pedal",
+  deviceIs:"Device: {0}",readBytes:"read {0} bytes from {1}",saved:"saved {0}",reading:"reading {0}/{1} bytes",
+  indexPage:"reading index: page {0}/{1}",indexRead:"index read: {0} records",noLoops:"No loops found in the index.",
+  noActive:"No active loop",noActiveSub:"The last operation on the pedal was a clear. The cleared loop is in the history.",
+  current:"Current loop · {0}",currentSub:"recording {0}{1} · this is what the pedal plays now",
+  overdubsN:" · {0} overdub(s)",alt:"Alternative version · {0}",
+  altSub:"the same recording before (or after) the last overdub: what you get with “undo” or “redo”",notRecoverable:" · no longer recoverable",
+  recording:"Recording {0} · {1}",beforeHistory:"Before the start of the history",
+  evNew:"new recording",evOver:"overdub {0}",evUndo:"undo / redo",evNone:"no audio change",evClear:"cleared",evUpload:"sent from computer",evRestore:"made current from computer",
+  now:"now",recoverable:"recoverable",overwritten:"overwritten",blocksReused:"blocks already reused",
+  thEvent:"event",thDur:"length",thState:"status",thPage:"page",thSeq:"seq.",thFlag:"flag",thBlocks:"blocks",
+  editBtn:"Editor",wavBtn:"WAV",makeCurrent:"Make current",
+  downloading:"downloading loop: {0}% · about {1} s left",wavSaved:"WAV saved",inEditor:"in the editor: {0} ({1}, {2} Hz)",
+  durStat:"length {0} · {1} Hz · {2} · clipboard {3}",selStat:"selection {0} → {1} ({2})",curStat:"cursor {0}",empty:"empty",
+  needSel:"Select part of the waveform first.",clipEmpty:"The clipboard is empty: use Copy or Cut first.",silent:"The selected part is silent.",
+  normDone:"normalized to −0.3 dB ({0} dB)",nothingUndo:"Nothing to undo.",
+  clipWarn:"warning: {0} samples above full scale were clipped. Lower the volume or normalize.",openErr:"opening file: {0}",
+  /* writing */
+  confirmSend:"Send the editor audio to the pedal as the new current loop?\n\n• Length: {0}\n• Only empty memory blocks are used: the current loop stays in the history and can be made current again.\n• The firmware is not touched.\n\nAfter writing you must unplug and replug the pedal before using it.",
+  confirmRestore:"Make this version the current loop again?\n\n{0} · {1}\n\nNo audio is written, only a new index entry. After that, unplug and replug the pedal before using it.",
+  tooLong:"Too long: the pedal holds at most {0}.",tooShort:"Too short.",
+  idxFull:"The pedal's loop index is full (64 entries). Record and clear any loop once on the pedal: it will compact the index by itself. Then read the pedal again.",
+  idxPageNotEmpty:"The next index page is not empty: writing stopped. Read the pedal again.",
+  backupFirst:"Saving a WAV backup of the current loop first…",
+  searching:"searching empty blocks: {0} found of {1} needed · {2} checked",
+  noSpace:"Not enough empty blocks ({0} of {1}). Recording and clearing loops on the pedal frees space over time.",
+  writing:"writing: page {0}/{1} · about {2} s left",verifyFail:"verification failed at block {0} page {1}: trying another block",
+  writeErr:"write refused by the pedal at {0}",recordWritten:"index entry written on page {0}",
+  sendDone:"Done: the new loop is on the pedal.",restoreDone:"Done: the selected version is the current loop again.",
+  replugTitle:"Unplug and replug the pedal",
+  replugText:"The pedal keeps its position in the index in memory. <b>Before pressing any footswitch</b>, disconnect USB and power, wait a few seconds and reconnect: at start-up it reads the new loop. Then press “Read from pedal” to check.",
+  replugDone:"Done, I replugged it",
+  mustReadFirst:"Read the pedal first (“Read from pedal”).",
+  writeAborted:"writing stopped: {0}",
+  pause:"Pause",toStart:"Go to start (Home)",toEnd:"Go to end (End)",rewind:"Rewind 1 s (←, hold to repeat)",forward:"Forward 1 s (→, hold to repeat)",stopBtn:"Stop and go back",
+  zoomIn:"Zoom in (Ctrl/Cmd +)",zoomOut:"Zoom out (Ctrl/Cmd −)",
+  loopTools:"Loop:",xfade:"Crossfade join",beatsBar:"beats/bar",barsLbl:"bars",selectBars:"Select bars",estimateBpm:"Estimate BPM",
+  bpmGuess:"Possible tempos:",barsShort:"bars",noBpm:"No tempo between 60 and 200 BPM for 1–32 bars.",badBpm:"Check BPM, beats and bars.",
+  barsTooLong:"The bars are longer than the audio ({0}): selection stops at the end.",tooShortXf:"Too short for this crossfade.",xfDone:"loop join crossfaded ({0} ms): the end now flows into the start",
+  edHelp:"Click: cursor · drag: select · drag the orange borders: extend or shrink the selection (the view follows) · Ctrl/Cmd + wheel: zoom · Shift + wheel: scroll · Space: play/pause · Home/End · ←/→: 1 s (Shift: 5 s) · Ctrl/Cmd+A: select all",
+  spaceTitle:"Pedal memory",spMax:"Max per loop",spState:"Status",spNotRead:"read the pedal to see the free space",spCurrent:"Current loop uses",
+  spFree:"Free for a new loop",spReady:"Empty now (no erase needed)",blocksWord:"blocks",scan:"Count",rescan:"Count again",
+  scanning:"counting empty blocks {0}/{1}",scanDone:"{0} empty blocks",
+  fitLoop:"Whole audio",fitSel:"Selection",fits:"fits in the pedal ✓",noFit:"does not fit: max {0}",fitNominal:"Pedal not read yet: compared with the maximum per loop.",
+  toLibrary:"To library",library:"Library",libImport:"Import files…",archiveAll:"Archive pedal history",
+  libEmpty:"No loops in the library yet. Add them from the editor (“To library”) or with “Import files…”.",
+  thName:"name",sendShort:"Send",setlist:"setlist",addSetTip:"Add to the setlist",rename:"Rename",
+  setlistTitle:"Setlist",setEmpty:"Empty. Add loops from the library with “+ setlist”.",setReset:"Back to the first",
+  loadNext:"Send next to pedal ({0}/{1})",setDone:"Setlist finished",nextTag:"next",setNextTip:"Make this the next one",
+  renamePrompt:"New name:",libNamePrompt:"Name in the library:",confirmLibDel:"Delete this loop from the library?",
+  libAdded:"added to the library: {0}",libUnavailable:"library not available in this browser: {0}",
+  nothingToArchive:"No recoverable versions to archive.",confirmArchive:"Copy {0} recoverable versions from the pedal into the library? It may take a while.",
+  archived:"{0} versions archived in the library",archName:"Pedal rec. {0}{1}",
+  oPedal:"pedal",oFile:"file",oEditor:"edit",
+  deleteBtn:"Delete",deleteTip:"Erase this version's audio blocks to free space",deleteAll:"Delete all old history ({0} blocks)",
+  confirmDelete:"Erase {0} memory blocks used by {1} old history entr(y/ies)?\n\nThe audio of those versions is lost for good. The current loop is never touched. The rows stay in the list as “overwritten”.",
+  confirmMakeRoom:"Not enough empty memory blocks: {0} found, {1} needed.\n\nErase {2} blocks that do not belong to the current loop? Blocks without any history are erased first, recoverable history last. The current loop is never touched.",
+  erasing:"erasing {2} {0}/{1}",eraseUnsupported:"the pedal did not erase the block: erasing over USB seems not to be supported. Nothing else was changed.",
+  eraseFailBlock:"block {0} not erased, skipped",checkingBlocks:"checking history blocks {0}/{1}",deleted:"{0} blocks erased"
+},
+it:{
+  tagline:"editor e gestore dei loop per la famiglia Twin Looper · non tocca mai il firmware",
+  notConnected:"non connesso",connection:"Connessione",enableMidi:"Abilita MIDI",midiEnabled:"MIDI abilitato",
+  outPort:"Uscita verso il pedale",inPort:"Ingresso dal pedale",deviceInfo:"Info dispositivo",refreshPorts:"Aggiorna porte",
+  device:"Dispositivo",stateLbl:"Stato",model:"Modello",infoReply:"Risposta info",infoBlock:"Blocco info",unknown:"sconosciuto",noReply:"nessuna risposta",
+  advanced:"Strumenti avanzati",memory:"Memoria",area0:"0 · sistema",area1:"1 · NAND loop",address:"Indirizzo",lengthBytes:"Lunghezza (byte)",
+  pInfo:"Blocco info",pProgram:"Programma leggibile",pSettings:"Impostazioni",pIndex:"Indice loop",
+  readShow:"Leggi e mostra",saveBin:"Salva in .bin",checksum:"Checksum",rawMode:"trasmissione senza impacchettamento 7 bit (solo per prove)",noData:"Nessun dato letto.",
+  note:"Funziona in Chrome, Edge e Opera, su Mac e su PC (Safari non supporta il MIDI). Su Windows chiudi il Looper Software prima di connetterti. L'editor funziona anche senza pedale, con i WAV del computer. La scrittura tocca solo la memoria dei loop, mai il firmware.",
+  stop:"Interrompi",pedalLoops:"Loop nel pedale",once:"Una volta",loop:"In loop",stopPlayback:"Ferma l'ascolto",readPedal:"Leggi dal pedale",
+  history:"Cronologia",showTech:"mostra dettagli tecnici",
+  historyNote:"Il pedale tiene un solo loop alla volta e annota ogni operazione. Le righe vecchie sono istantanee del passato: «recuperabile» vuol dire che i blocchi audio non sono ancora stati riusati.",
+  editor:"Editor",noFile:"nessun file",openWav:"Apri audio…",saveWav:"Salva WAV",sendPedal:"Invia al pedale",
+  edEmpty:"Apri un loop dal pedale con «Editor», oppure trascina qui un file audio (WAV, MP3, AIFF, FLAC…).",
+  play:"▶ Ascolta",cut:"Taglia",copy:"Copia",paste:"Incolla",delete:"Elimina",crop:"Ritaglia",normalize:"Normalizza",zoomSel:"Zoom selezione",fullView:"Vista intera",undo:"Annulla",
+  volL:"Volume L",volR:"Volume R",rateNative:"originale",rate48:"48 kHz (per altri strumenti)",fileRateLbl:"Frequenza del WAV:",
+  srcLbl:"Sorgente",editLbl:"Nell'editor",pedalLbl:"Al pedale come",fileSize:"{0} · {1}",
+  pedalTarget:"46.875 Hz · PCM 24 bit · stereo (L/R){0}",resampleNote:" · ricampionato da {0} Hz",monoNote:" · mono copiato su L e R",
+  fromPedal:"loop del Twin Looper · 46.875 Hz · PCM 24 bit · stereo",editorFmt:"{0} Hz · 32 bit virgola mobile · {1}",
+  chMono:"mono",chStereo:"stereo",chN:"{0} canali",cbr:"CBR",vbr:"VBR",avg:"media",
+  compressed:"compresso (decodificato a 32 bit virgola mobile)",logTitle:"Registro",
+  connectHint:"Collega il pedale e premi «Leggi dal pedale».",
+  ready:"Pronto. Premi «Abilita MIDI», collega il pedale e poi «Leggi dal pedale». L'editor funziona anche senza pedale.",
+  noMidi:"Questo browser non supporta il MIDI. Usa Chrome, Edge oppure Opera.",unsupported:"browser non supportato",
+  midiOk:"Accesso MIDI con SysEx concesso.",midiDenied:"Accesso MIDI negato: {0}",denied:"accesso negato",
+  noPorts:"nessuna porta",port:"porta: {0}",connected:"connesso: {0}",noReplyPedal:"nessuna risposta dal pedale",
+  deviceIs:"Dispositivo: {0}",readBytes:"letti {0} byte da {1}",saved:"salvato {0}",reading:"lettura {0}/{1} byte",
+  indexPage:"lettura indice: pagina {0}/{1}",indexRead:"indice letto: {0} record",noLoops:"Nessun loop trovato nell'indice.",
+  noActive:"Nessun loop attivo",noActiveSub:"L'ultima operazione sul pedale è stata una cancellazione. Il loop cancellato è nella cronologia.",
+  current:"Loop attuale · {0}",currentSub:"registrazione {0}{1} · è quello che il pedale suona adesso",
+  overdubsN:" · {0} sovraincisioni",alt:"Versione alternativa · {0}",
+  altSub:"la stessa registrazione prima (o dopo) l'ultima sovraincisione: quella che otterresti con «annulla» o «ripristina»",notRecoverable:" · non più recuperabile",
+  recording:"Registrazione {0} · {1}",beforeHistory:"Prima dell'inizio della cronologia",
+  evNew:"nuova registrazione",evOver:"sovraincisione {0}",evUndo:"annulla / ripristina",evNone:"nessuna modifica audio",evClear:"cancellato",evUpload:"inviato dal computer",evRestore:"reso attuale dal computer",
+  now:"ora",recoverable:"recuperabile",overwritten:"sovrascritto",blocksReused:"blocchi già riusati",
+  thEvent:"evento",thDur:"durata",thState:"stato",thPage:"pag.",thSeq:"seq.",thFlag:"flag",thBlocks:"blocchi",
+  editBtn:"Editor",wavBtn:"WAV",makeCurrent:"Rendi attuale",
+  downloading:"scarico il loop: {0}% · mancano circa {1} s",wavSaved:"WAV salvato",inEditor:"nell'editor: {0} ({1}, {2} Hz)",
+  durStat:"durata {0} · {1} Hz · {2} · appunti {3}",selStat:"selezione {0} → {1} ({2})",curStat:"cursore {0}",empty:"vuoti",
+  needSel:"Seleziona prima una parte della forma d'onda.",clipEmpty:"Gli appunti sono vuoti: usa prima Copia o Taglia.",silent:"La parte scelta è silenziosa.",
+  normDone:"normalizzato a −0,3 dB ({0} dB)",nothingUndo:"Niente da annullare.",
+  clipWarn:"attenzione: {0} campioni oltre il massimo sono stati tagliati. Abbassa il volume o normalizza.",openErr:"apertura file: {0}",
+  confirmSend:"Inviare l'audio dell'editor al pedale come nuovo loop attuale?\n\n• Durata: {0}\n• Vengono usati solo blocchi di memoria vuoti: il loop attuale resta nella cronologia e si può rendere di nuovo attuale.\n• Il firmware non viene toccato.\n\nDopo la scrittura devi staccare e riattaccare il pedale prima di usarlo.",
+  confirmRestore:"Rendere di nuovo attuale questa versione?\n\n{0} · {1}\n\nNon viene scritto audio, solo una nuova voce nell'indice. Dopo stacca e riattacca il pedale prima di usarlo.",
+  tooLong:"Troppo lungo: il pedale tiene al massimo {0}.",tooShort:"Troppo corto.",
+  idxFull:"L'indice dei loop del pedale è pieno (64 voci). Registra e cancella un loop sul pedale una volta: lo compatterà da solo. Poi rileggi il pedale.",
+  idxPageNotEmpty:"La prossima pagina dell'indice non è vuota: scrittura fermata. Rileggi il pedale.",
+  backupFirst:"Prima salvo una copia WAV del loop attuale…",
+  searching:"cerco blocchi vuoti: {0} trovati su {1} necessari · {2} controllati",
+  noSpace:"Blocchi vuoti insufficienti ({0} su {1}). Registrare e cancellare loop sul pedale libera spazio col tempo.",
+  writing:"scrittura: pagina {0}/{1} · mancano circa {2} s",verifyFail:"verifica fallita nel blocco {0} pagina {1}: provo un altro blocco",
+  writeErr:"scrittura rifiutata dal pedale a {0}",recordWritten:"voce dell'indice scritta a pagina {0}",
+  sendDone:"Fatto: il nuovo loop è sul pedale.",restoreDone:"Fatto: la versione scelta è di nuovo il loop attuale.",
+  replugTitle:"Stacca e riattacca il pedale",
+  replugText:"Il pedale tiene in memoria la sua posizione nell'indice. <b>Prima di premere qualsiasi interruttore</b>, scollega USB e alimentazione, aspetta qualche secondo e ricollega: all'accensione legge il nuovo loop. Poi premi «Leggi dal pedale» per controllare.",
+  replugDone:"Fatto, l'ho riattaccato",
+  mustReadFirst:"Leggi prima il pedale («Leggi dal pedale»).",
+  writeAborted:"scrittura fermata: {0}",
+  pause:"Pausa",toStart:"Vai all'inizio (Home)",toEnd:"Vai alla fine (Fine)",rewind:"Indietro 1 s (←, tieni premuto per ripetere)",forward:"Avanti 1 s (→, tieni premuto per ripetere)",stopBtn:"Ferma e torna indietro",
+  zoomIn:"Ingrandisci (Ctrl/Cmd +)",zoomOut:"Riduci (Ctrl/Cmd −)",
+  loopTools:"Loop:",xfade:"Giunzione incrociata",beatsBar:"battiti/battuta",barsLbl:"battute",selectBars:"Seleziona battute",estimateBpm:"Stima BPM",
+  bpmGuess:"Tempi possibili:",barsShort:"battute",noBpm:"Nessun tempo tra 60 e 200 BPM per 1–32 battute.",badBpm:"Controlla BPM, battiti e battute.",
+  barsTooLong:"Le battute sono più lunghe dell'audio ({0}): la selezione si ferma alla fine.",tooShortXf:"Troppo corto per questa dissolvenza.",xfDone:"giunzione del loop con dissolvenza incrociata ({0} ms): la fine ora sfuma nell'inizio",
+  edHelp:"Clic: cursore · trascina: seleziona · trascina i bordi arancioni: allarga o riduci la selezione (la vista segue) · Ctrl/Cmd + rotella: zoom · Maiusc + rotella: scorri · Spazio: play/pausa · Home/Fine · ←/→: 1 s (Maiusc: 5 s) · Ctrl/Cmd+A: seleziona tutto",
+  spaceTitle:"Memoria del pedale",spMax:"Massimo per loop",spState:"Stato",spNotRead:"leggi il pedale per vedere lo spazio libero",spCurrent:"Il loop attuale usa",
+  spFree:"Libero per un nuovo loop",spReady:"Vuoti ora (senza cancellare)",blocksWord:"blocchi",scan:"Conta",rescan:"Riconta",
+  scanning:"conto i blocchi vuoti {0}/{1}",scanDone:"{0} blocchi vuoti",
+  fitLoop:"Audio intero",fitSel:"Selezione",fits:"ci sta nel pedale ✓",noFit:"non ci sta: massimo {0}",fitNominal:"Pedale non ancora letto: confronto con il massimo per loop.",
+  toLibrary:"In libreria",library:"Libreria",libImport:"Importa file…",archiveAll:"Archivia la cronologia del pedale",
+  libEmpty:"Ancora nessun loop in libreria. Aggiungili dall'editor («In libreria») o con «Importa file…».",
+  thName:"nome",sendShort:"Invia",setlist:"scaletta",addSetTip:"Aggiungi alla scaletta",rename:"Rinomina",
+  setlistTitle:"Scaletta",setEmpty:"Vuota. Aggiungi loop dalla libreria con «+ scaletta».",setReset:"Torna al primo",
+  loadNext:"Invia il prossimo al pedale ({0}/{1})",setDone:"Scaletta finita",nextTag:"prossimo",setNextTip:"Rendi questo il prossimo",
+  renamePrompt:"Nuovo nome:",libNamePrompt:"Nome in libreria:",confirmLibDel:"Eliminare questo loop dalla libreria?",
+  libAdded:"aggiunto in libreria: {0}",libUnavailable:"libreria non disponibile in questo browser: {0}",
+  nothingToArchive:"Nessuna versione recuperabile da archiviare.",confirmArchive:"Copiare in libreria {0} versioni recuperabili dal pedale? Può richiedere un po' di tempo.",
+  archived:"{0} versioni archiviate in libreria",archName:"Pedale reg. {0}{1}",
+  oPedal:"pedale",oFile:"file",oEditor:"modifica",
+  deleteBtn:"Elimina",deleteTip:"Cancella i blocchi audio di questa versione per liberare spazio",deleteAll:"Elimina tutta la cronologia vecchia ({0} blocchi)",
+  confirmDelete:"Cancellare {0} blocchi di memoria usati da {1} voci vecchie della cronologia?\n\nL'audio di quelle versioni va perso definitivamente. Il loop attuale non viene mai toccato. Le righe restano nell'elenco come «sovrascritto».",
+  confirmMakeRoom:"Blocchi di memoria vuoti insufficienti: {0} trovati, {1} necessari.\n\nCancello {2} blocchi che non appartengono al loop attuale? Prima quelli senza cronologia, per ultimi quelli di versioni ancora recuperabili. Il loop attuale non viene mai toccato.",
+  erasing:"cancello {2} {0}/{1}",eraseUnsupported:"il pedale non ha cancellato il blocco: la cancellazione via USB sembra non supportata. Nient'altro è stato modificato.",
+  eraseFailBlock:"blocco {0} non cancellato, saltato",checkingBlocks:"controllo i blocchi della cronologia {0}/{1}",deleted:"{0} blocchi cancellati"
+}};
+let lang="en";
+try{const s=localStorage.getItem("twl.lang");if(s&&I18N[s])lang=s;}catch(e){}
+function t(k,...a){let s=(I18N[lang]&&I18N[lang][k])??I18N.en[k]??k;a.forEach((v,i)=>{s=s.split("{"+i+"}").join(v);});return s;}
+function applyLang(){
+  document.documentElement.lang=lang;$("selLang").value=lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
+  document.querySelectorAll("[data-i18n-title]").forEach(el=>el.title=t(el.dataset.i18nTitle));
+  if(access){$("btnAccess").textContent=t("midiEnabled");}
+  if(!devRows)setDev(null);else setDev(devRows);
+  if(recs.length)renderLoops();else $("current").textContent=t("connectHint");
+  if(!$("hex").dataset.filled)$("hex").textContent=t("noData");
+  $("edName").textContent=ed.L?ed.name:t("noFile");
+  drawWave();refreshStatus();renderSpace();renderLib();updTransport();
+}
+
+/* =====================================================================
+   PROTOCOL (reverse engineered from Looper Software V1.7)
+   SysEx: F0 <packet packed 8->7 bit, LSB first> F7
+   packet: 00 59 | CMD | LEN(24 LE) | PAYLOAD | CHK   CHK = ~sum(payload)
+   0x11 info · 0x22 write(area,addr32,len24,data) · 0x23 read(area,addr32,len24)
+   0x24 checksum(area,addr32,len32) -> echo 9 bytes + u16 LE sum
+   Area 1 (loop NAND) only is ever written. Area 0 (MCU flash) is never written.
+   ===================================================================== */
+const CMD={INFO:0x11,WRITE:0x22,READ:0x23,SUM:0x24};
+const MAX_READ=0x3F0;
+const MODELS={0x2711:"LM-01",0x2712:"BEAT LOOP",0x2713:"MINI LOOPER",0x2714:"PLAY BACK",0x2715:"NANO LOOPER",0x2716:"TWIN LOOPER",0x2717:"LM-01",0x2718:"LM-01"};
+
+function pack7(d){const o=[];let a=0,b=0;for(const x of d){a|=x<<b;b+=8;while(b>=7){o.push(a&0x7f);a>>>=7;b-=7;}}if(b)o.push(a&0x7f);return o;}
+function unpack7(d){const o=[];let a=0,b=0;for(const x of d){a|=(x&0x7f)<<b;b+=7;if(b>=8){o.push(a&0xff);a>>>=8;b-=8;}}return Uint8Array.from(o);}
+const sum8=p=>{let s=0;for(let i=0;i<p.length;i++)s+=p[i];return s;};
+const chk=p=>(~sum8(p))&0xff;
+function build(cmd,payload=[]){const n=payload.length,out=new Uint8Array(7+n);out.set([0x00,0x59,cmd,n&255,(n>>8)&255,(n>>16)&255]);out.set(payload,6);out[6+n]=chk(payload);return out;}
+function parse(p){
+  if(p.length<7||p[0]!==0x00||p[1]!==0x59)throw new Error("bad header: "+hex(p.slice(0,8)));
+  const n=p[3]|(p[4]<<8)|(p[5]<<16),pl=p.slice(6,6+n);
+  if(pl.length!==n||p.length<7+n)throw new Error(`length: expected ${n}, got ${Math.max(0,p.length-7)}`);
+  if(p[6+n]!==chk(pl))throw new Error("checksum error");
+  return {cmd:p[2],pl};
+}
+const u32le=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+const u24le=v=>[v&255,(v>>>8)&255,(v>>>16)&255];
+const rd32=(a,i)=>(a[i]|(a[i+1]<<8)|(a[i+2]<<16)|(a[i+3]<<24))>>>0;
+const u16=(a,i)=>a[i]|(a[i+1]<<8);
+const hex=a=>Array.from(a,x=>x.toString(16).padStart(2,"0")).join(" ");
+const h8=v=>"0x"+(v>>>0).toString(16).toUpperCase().padStart(8,"0");
+const num=s=>{const v=Number(String(s).trim());if(!Number.isFinite(v)||v<0)throw new Error("bad number: "+s);return v>>>0;};
+const fmtTime=s=>{const m=Math.floor(s/60),r=s-m*60;return (m?m+":"+r.toFixed(2).padStart(5,"0"):r.toFixed(2))+" s";};
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;};
+
+/* =====================================================================
+   BASIC UI
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+function log(msg,cls="l-dim"){const tm=new Date().toLocaleTimeString();const el=$("log");el.insertAdjacentHTML("beforeend",`<span class="${cls}">[${tm}] ${String(msg).replace(/</g,"&lt;")}</span>\n`);el.scrollTop=el.scrollHeight;}
+let statusState={k:"notConnected",a:[],cls:""};
+function status(k,a=[],cls=""){statusState={k,a,cls};refreshStatus();}
+function refreshStatus(){const s=$("status");s.textContent=t(statusState.k,...statusState.a);s.className="pill "+statusState.cls;}
+function hexdump(data,base){const L=[];for(let i=0;i<data.length;i+=16){const c=data.slice(i,i+16);L.push(`${(base+i).toString(16).toUpperCase().padStart(8,"0")}  ${hex(c).padEnd(47)}  ${Array.from(c,x=>x>=32&&x<127?String.fromCharCode(x):".").join("")}`);}return L.join("\n")||"(empty)";}
+let devRows=null;
+function setDev(rows){devRows=rows;const r=rows||[["stateLbl","—"]];$("devKv").innerHTML=r.map(([k,v])=>`<div>${t(k)}</div><div>${v}</div>`).join("");}
+let isBusy=false;
+function busy(on){
+  isBusy=on;
+  for(const id of ["btnInfo","btnRead","btnDump","btnSum","btnRefresh","btnLoops"])$(id).disabled=on||!port.out;
+  $("btnSend").disabled=on||!port.out||!ed.L;
+  $("btnArchive").disabled=on||!port.out;
+  document.querySelectorAll("#current button[data-act],#history button[data-act]").forEach(b=>b.disabled=on||b.dataset.dis==="1");
+  $("progBox").classList.toggle("hidden",!on);
+  if(typeof renderLib==="function"){renderSpace();renderLib();}
+}
+function progress(v,max,txt){const p=$("prog");p.max=max;p.value=v;$("progTxt").textContent=txt;}
+function download(bytes,name,type){const url=URL.createObjectURL(new Blob([bytes],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
+$("selLang").onchange=()=>{lang=$("selLang").value;try{localStorage.setItem("twl.lang",lang);}catch(e){}applyLang();};
+
+/* =====================================================================
+   MIDI
+   ===================================================================== */
+let access=null,port={in:null,out:null},rx=[],waiter=null,stopFlag=false;
+
+$("btnAccess").onclick=async()=>{
+  if(!navigator.requestMIDIAccess){log(t("noMidi"),"l-err");status("unsupported",[],"err");return;}
+  try{
+    access=await navigator.requestMIDIAccess({sysex:true});
+    access.onstatechange=fillPorts;fillPorts();
+    log(t("midiOk"),"l-ok");$("btnAccess").textContent=t("midiEnabled");$("btnAccess").disabled=true;
+  }catch(e){log(t("midiDenied",e.message),"l-err");status("denied",[],"err");}
+};
+$("btnRefresh").onclick=fillPorts;
+function fillPorts(){
+  const outs=[...access.outputs.values()],ins=[...access.inputs.values()];
+  const fill=(sel,list)=>{const prev=sel.value;sel.innerHTML=list.map(p=>`<option value="${p.id}">${p.name}</option>`).join("")||`<option>${t("noPorts")}</option>`;
+    const g=list.find(p=>p.id===prev)||list.find(p=>/loop|twin|dfu|stm32|gd32/i.test(p.name))||list[0];if(g)sel.value=g.id;sel.disabled=!list.length;};
+  fill($("selOut"),outs);fill($("selIn"),ins);bindPorts();
+}
+$("selOut").onchange=bindPorts;$("selIn").onchange=bindPorts;
+function bindPorts(){
+  if(port.in)port.in.onmidimessage=null;
+  port.out=access.outputs.get($("selOut").value)||null;
+  port.in=access.inputs.get($("selIn").value)||null;
+  if(port.in)port.in.onmidimessage=onMsg;
+  if(port.in&&port.out)status("port",[port.out.name],"on");else status("noPorts");
+  if(!isBusy)busy(false);
+}
+function onMsg(ev){
+  for(const b of ev.data)rx.push(b);
+  const s=rx.indexOf(0xF0),e=rx.indexOf(0xF7,s+1);
+  if(s>=0&&e>s&&waiter){const inner=rx.slice(s+1,e);rx=rx.slice(e+1);const w=waiter;waiter=null;w.resolve(inner);}
+}
+function xfer(pkt,timeout=2000){
+  return new Promise((resolve,reject)=>{
+    if(!port.out)return reject(new Error(t("noPorts")));
+    rx=[];const raw=$("chkRaw").checked;
+    const tm=setTimeout(()=>{waiter=null;reject(new Error(t("noReplyPedal")));},timeout);
+    waiter={resolve:inner=>{clearTimeout(tm);try{resolve(parse(raw?Uint8Array.from(inner):unpack7(inner)));}catch(e){reject(e);}}};
+    const body=raw?Array.from(pkt):pack7(pkt);port.out.send([0xF0,...body,0xF7]);
+  });
+}
+async function readBlock(area,addr,n){
+  const {cmd,pl}=await xfer(build(CMD.READ,[area,...u32le(addr),...u24le(n)]));
+  if(cmd!==CMD.READ)throw new Error(`unexpected reply 0x${cmd.toString(16)}`);
+  return pl.slice(8,8+(pl[5]|(pl[6]<<8)|(pl[7]<<16)));
+}
+async function readBytes(area,addr,len,onChunk){
+  const out=new Uint8Array(len);let got=0;
+  while(got<len){
+    if(stopFlag)throw new Error("stopped");
+    const n=Math.min(MAX_READ,len-got);let blk,tries=0;
+    for(;;){try{blk=await readBlock(area,addr+got,n);break;}catch(e){if(++tries>=3)throw new Error(`${e.message} @ ${h8(addr+got)}`);}}
+    if(!blk.length)throw new Error("empty reply @ "+h8(addr+got));
+    out.set(blk,got);got+=blk.length;if(onChunk)onChunk(got,len);
+  }
+  return out;
+}
+async function devSum(area,addr,len){
+  const {cmd,pl}=await xfer(build(CMD.SUM,[area,...u32le(addr),...u32le(len)]),30000);
+  if(cmd!==CMD.SUM||pl.length<11)throw new Error("checksum reply "+hex(pl));
+  return u16(pl,9);
+}
+async function devWrite(area,addr,data){  // area 1 only
+  if(area!==1)throw new Error("refused: only the loop memory can be written");
+  const pl=new Uint8Array(8+data.length);pl.set([area,...u32le(addr),...u24le(data.length)]);pl.set(data,8);
+  let tries=0;
+  for(;;){
+    try{const {cmd,pl:r}=await xfer(build(CMD.WRITE,pl),5000);
+      if((cmd===0x00&&r[0]===0)||cmd===CMD.WRITE)return;
+      throw new Error(t("writeErr",h8(addr))+` (0x${cmd.toString(16)} ${hex(r)})`);
+    }catch(e){if(++tries>=2)throw e;}
+  }
+}
+/* erase one NAND block (loop memory only), then check that it reads back empty */
+const erased=new Set();
+function protectedBlocks(){const p=new Set([0,NAND.idxBlock]);const last=recs[recs.length-1];if(last){last.lists.A.forEach(b=>p.add(b));last.lists.B.forEach(b=>p.add(b));}return p;}
+async function isEmptyBlock(b){
+  const head=await readBytes(1,b*NAND.blk,16);if(!head.every(x=>x===0xFF))return false;
+  return await devSum(1,b*NAND.blk,NAND.blk-1)===((0xFF*(NAND.blk-1))&0xFFFF);
+}
+async function devErase(b){
+  if(!(b>=1&&b<NAND.idxBlock))throw new Error("refused: block "+b);
+  if(protectedBlocks().has(b))throw new Error("refused: block "+b+" belongs to the current loop");
+  try{await xfer(build(0x21,[1,...u32le(b*NAND.blk)]),10000);}catch(e){if(!/reply|risposta/.test(e.message))throw e;}
+  const ok=await isEmptyBlock(b);if(ok)erased.add(b);return ok;
+}
+async function eraseBlocks(list,label){
+  let done=0;
+  for(const b of list){
+    if(stopFlag)throw new Error("stopped");
+    progress(done,list.length,t("erasing",done+1,list.length,label||""));
+    const ok=await devErase(b);
+    if(!ok){if(done===0)throw new Error(t("eraseUnsupported"));log(t("eraseFailBlock",b),"l-err");continue;}
+    done++;
+  }
+  return done;
+}
+$("btnStop").onclick=()=>{stopFlag=true;};
+
+/* ---------- device info ---------- */
+$("btnInfo").onclick=async()=>{
+  busy(true);stopFlag=false;
+  try{
+    const {pl}=await xfer(build(CMD.INFO));
+    const b=await readBlock(0,0x2180,16);
+    const id=rd32(b,4),model=MODELS[id&0xffff];
+    setDev([["model",model||t("unknown")+" ("+h8(id)+")"],["infoReply",`${pl.length} B`],["infoBlock",hex(b)]]);
+    status("connected",[model||port.out.name],"on");log(t("deviceIs",model||t("unknown")),"l-ok");
+  }catch(e){log("info: "+e.message,"l-err");setDev([["stateLbl",t("noReply")]]);status("noReply",[],"err");}
+  busy(false);
+};
+
+/* ---------- advanced ---------- */
+document.querySelectorAll("#advanced button[data-p]").forEach(b=>b.onclick=()=>{const [i,a,l]=b.dataset.p.split(",");$("selIdx").value=i;$("inAddr").value=a;$("inLen").value=l;});
+const params=()=>({area:num($("selIdx").value),addr:num($("inAddr").value),len:num($("inLen").value)});
+$("btnRead").onclick=async()=>{
+  busy(true);stopFlag=false;
+  try{const p=params(),len=Math.min(p.len,0x10000);
+    const d=await readBytes(p.area,p.addr,len,(g,n)=>progress(g,n,t("reading",g,n)));
+    $("hex").className="";$("hex").dataset.filled="1";$("hex").textContent=hexdump(d,p.addr);log(t("readBytes",d.length,h8(p.addr)),"l-ok");
+  }catch(e){log(e.message,"l-err");}
+  busy(false);
+};
+$("btnDump").onclick=async()=>{
+  busy(true);stopFlag=false;
+  try{const p=params();
+    const d=await readBytes(p.area,p.addr,p.len,(g,n)=>progress(g,n,t("reading",g,n)));
+    const name=`twinlooper_mem${p.area}_${p.addr.toString(16)}_${d.length}.bin`;download(d,name,"application/octet-stream");log(t("saved",name),"l-ok");
+  }catch(e){log(e.message,"l-err");}
+  busy(false);
+};
+$("btnSum").onclick=async()=>{
+  busy(true);
+  try{const p=params();const s=await devSum(p.area,p.addr,p.len);log(`checksum ${h8(p.addr)} +${p.len}: 0x${s.toString(16).padStart(4,"0")}`,"l-ok");}
+  catch(e){log("checksum: "+e.message,"l-err");}
+  busy(false);
+};
+
+/* =====================================================================
+   NAND AND LOOP INDEX
+   block 256 KiB, page 4 KiB, 64 pages/block, 4092 audio bytes/page, 46875 Hz, 2 ch, 24-bit LE.
+   Index: block 1980 (0x1EF00000), one 0xA40-byte record per page, appended.
+   Record (as built by the pedal firmware, fcn 0x080048A6): "looper\0" @0, 8 bytes @8 = state, 0,
+   seq u16, A u16, B u8, C u8; list A u16[650] @0x10; list B u16[650] @0x524; "looper\0" @0xA38.
+   Byte 7 is never set by the firmware (leftover). length = (A*64+B)*4092 + (C+1)*372.
+   The pedal erases the index itself when page 64 is reached.
+   First block of a loop is rotated by one page: chunk 0 -> page 63, chunk k -> page k-1.
+   ===================================================================== */
+const NAND={blk:0x40000,page:0x1000,ppb:64,apb:4092,rate:46875,unit:372,idxBlock:1980,maxBlk:650};
+const IDX_ADDR=NAND.idxBlock*NAND.blk;
+const MAX_LEN=NAND.maxBlk*NAND.ppb*NAND.apb;
+let recs=[];
+const audioCache=new Map();
+
+function parseRecord(r,page){
+  const seq=u16(r,0x0a),A=u16(r,0x0c),B=r[0x0e],C=r[0x0f];
+  const len=(A*NAND.ppb+B)*NAND.apb+(C+1)*NAND.unit;
+  const nblk=Math.max(1,Math.ceil(len/(NAND.ppb*NAND.apb)));
+  const list=off=>Array.from({length:nblk},(_,i)=>u16(r,off+2*i));
+  return {page,seq,state:r[8],len,nblk,frames:Math.floor(len/6),lists:{A:list(0x10),B:list(0x524)},b7:r[7]};
+}
+const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+
+function analyse(rs){
+  let take=0,step=0,prev=null;
+  const writes=new Map(),seen=new Set();
+  const mark=(b,i)=>{if(!writes.has(b))writes.set(b,[]);writes.get(b).push(i);};
+  rs.forEach((r,i)=>{
+    r.act=r.state===1?"A":"B";r.oth=r.act==="A"?"B":"A";
+    if(r.state===0){r.ev=["evClear"];r.take=take;r.step=step;prev=r;return;}
+    const act=r.lists[r.act];
+    const pa=prev?prev.lists[prev.state===0?"B":prev.act]:[],po=prev?prev.lists[prev.oth]:[];
+    const fresh=act.filter(b=>!pa.includes(b)&&!po.includes(b));
+    const restored=act.every(b=>seen.has(b));
+    r.lists.A.forEach(b=>seen.add(b));r.lists.B.forEach(b=>seen.add(b));
+    if(!prev||prev.state===0||prev.len!==r.len){
+      take++;step=0;r.ev=[r.b7===0xFF&&same(r.lists.A,r.lists.B)?(restored?"evRestore":"evUpload"):"evNew"];if(!restored)act.forEach(b=>mark(b,i));
+    }else if(same(act,pa))r.ev=["evNone"];
+    else if(same(act,po))r.ev=["evUndo"];
+    else if(r.b7===0xFF&&same(r.lists.A,r.lists.B)){take++;step=0;r.ev=[restored?"evRestore":"evUpload"];if(!restored)fresh.forEach(b=>mark(b,i));}
+    else{step++;r.ev=["evOver",step];fresh.forEach(b=>mark(b,i));}
+    r.take=take;r.step=step;prev=r;
+  });
+  rs.forEach((r,i)=>{r.ok={};for(const L of ["A","B"])r.ok[L]=r.lists[L].every(b=>b<NAND.idxBlock&&!erased.has(b)&&!(writes.get(b)||[]).some(k=>k>i));});
+  return rs;
+}
+
+/* blocks of old history that read back empty (FF) have been erased: mark them so the rows show "overwritten" */
+async function detectErased(rs){
+  const last=rs[rs.length-1],cur=new Set(last?[...last.lists.A,...last.lists.B]:[]),todo=new Set();
+  rs.slice(0,-1).forEach(r=>["A","B"].forEach(L=>r.lists[L].forEach(b=>{if(b>=1&&b<NAND.idxBlock&&!cur.has(b)&&!erased.has(b))todo.add(b);})));
+  let i=0;
+  for(const b of todo){
+    if(stopFlag)throw new Error("stopped");
+    progress(++i,todo.size,t("checkingBlocks",i,todo.size));
+    const head=await readBytes(1,b*NAND.blk,16);
+    if(head.every(x=>x===0xFF))erased.add(b);
+  }
+}
+async function readIndex(){
+  const found=[];
+  for(let p=0;p<NAND.ppb;p++){
+    progress(p,NAND.ppb,t("indexPage",p+1,NAND.ppb));
+    const head=await readBytes(1,IDX_ADDR+p*NAND.page,16);
+    if(String.fromCharCode(...head.slice(0,6))!=="looper")continue;
+    found.push(parseRecord(await readBytes(1,IDX_ADDR+p*NAND.page,0xA40),p));
+  }
+  await detectErased(found);
+  return found;
+}
+$("btnLoops").onclick=async()=>{
+  busy(true);stopFlag=false;
+  try{recs=analyse(await readIndex());audioCache.clear();log(t("indexRead",recs.length),"l-ok");renderLoops();}
+  catch(e){log(e.message,"l-err");}
+  busy(false);
+};
+
+function delBlocks(rows){ // blocks of these rows that can be erased: not current, not already erased
+  const prot=protectedBlocks(),out=new Set();
+  rows.forEach(r=>["A","B"].forEach(L=>r.lists[L].forEach(b=>{if(b>=1&&b<NAND.idxBlock&&!prot.has(b)&&!erased.has(b))out.add(b);})));
+  return [...out];
+}
+async function deleteRows(rows){
+  const list=delBlocks(rows);if(!list.length)return;
+  if(!confirm(t("confirmDelete",list.length,rows.length)))return;
+  busy(true);stopFlag=false;
+  try{const n=await eraseBlocks(list,t("thBlocks"));recs=analyse(recs);[...audioCache.keys()].forEach(k=>audioCache.delete(k));log(t("deleted",n),"l-ok");renderLoops();}
+  catch(e){log(e.message,"l-err");}
+  busy(false);
+}
+function btns(r,L,restore){
+  const dis=r.ok[L]?"0":"1",d=dis==="1"?`disabled title="${t("blocksReused")}"`:"";
+  return `<div class="row">
+    <button data-act="play" data-p="${r.page}" data-l="${L}" data-dis="${dis}" ${d}>▶</button>
+    <button data-act="edit" data-p="${r.page}" data-l="${L}" data-dis="${dis}" ${d}>${t("editBtn")}</button>
+    <button data-act="wav"  data-p="${r.page}" data-l="${L}" data-dis="${dis}" ${d}>${t("wavBtn")}</button>
+    ${restore?`<button data-act="restore" data-p="${r.page}" data-l="${L}" data-dis="${dis}" ${d}>${t("makeCurrent")}</button>`:""}</div>`;
+}
+const evText=r=>t(...r.ev);
+function renderLoops(){
+  updateSpace();
+  const cur=$("current");
+  if(!recs.length){cur.textContent=t("noLoops");$("histBox").classList.add("hidden");return;}
+  const last=recs[recs.length-1];let html="";
+  if(last.state===0){
+    html=`<div class="slot"><div class="grow"><div class="t">${t("noActive")}</div><div class="s">${t("noActiveSub")}</div></div></div>`;
+  }else{
+    const dur=fmtTime(last.frames/NAND.rate);
+    html+=`<div class="slot"><div class="grow"><div class="t">${t("current",dur)}</div>
+      <div class="s">${t("currentSub",last.take,last.step?t("overdubsN",last.step):"")}</div></div>${btns(last,last.act,false)}</div>`;
+    if(!same(last.lists.A,last.lists.B))
+      html+=`<div class="slot"><div class="grow"><div class="t">${t("alt",dur)}</div>
+        <div class="s">${t("altSub")}${last.ok[last.oth]?"":t("notRecoverable")}</div></div>${btns(last,last.oth,true)}</div>`;
+  }
+  cur.className="";cur.innerHTML=html;
+  const tech=$("chkTech").checked;let rows="",curTake=null;
+  [...recs].reverse().forEach(r=>{
+    if(r.take!==curTake){curTake=r.take;rows+=`<tr class="take"><td colspan="${tech?8:4}">${r.take?t("recording",r.take,fmtTime(r.frames/NAND.rate)):t("beforeHistory")}</td></tr>`;}
+    const L=r.state===0?(r.ok.B?"B":"A"):r.act,ok=r.ok[L];
+    rows+=`<tr><td>${evText(r)}${r===last?` <span class="tag ok">${t("now")}</span>`:""}</td>
+      <td class="num">${fmtTime(r.frames/NAND.rate)}</td>
+      <td>${ok?`<span class="tag ok">${t("recoverable")}</span>`:`<span class="tag bad">${t("overwritten")}</span>`}</td>
+      ${tech?`<td class="tech">${r.page}</td><td class="tech">${r.seq}</td><td class="tech">${r.state} (${r.state?r.act:"–"}) b7=${r.b7.toString(16)}</td><td class="tech">A ${r.lists.A.join(",")}<br>B ${r.lists.B.join(",")}</td>`:""}
+      <td><div class="row">${ok?btns(r,L,r!==last||r.state===0):""}${r!==last&&delBlocks([r]).length?`<button data-act="del" data-p="${r.page}" data-l="${L}" title="${t("deleteTip")}">${t("deleteBtn")}</button>`:""}</div></td></tr>`;
+  });
+  const allOld=delBlocks(recs.slice(0,-1));
+  $("history").innerHTML=(allOld.length?`<div class="row" style="margin-bottom:8px"><button data-act="delall" data-p="-1" data-l="A">${t("deleteAll",allOld.length)}</button></div>`:"")+`<table><tr><th>${t("thEvent")}</th><th>${t("thDur")}</th><th>${t("thState")}</th>${tech?`<th>${t("thPage")}</th><th>${t("thSeq")}</th><th>${t("thFlag")}</th><th>${t("thBlocks")}</th>`:""}<th></th></tr>${rows}</table>`;
+  $("histBox").classList.remove("hidden");
+  document.querySelectorAll("#current button[data-act],#history button[data-act]").forEach(b=>b.onclick=()=>loopAction(b.dataset.act,+b.dataset.p,b.dataset.l));
+}
+$("chkTech").onchange=()=>recs.length&&renderLoops();
+
+function s24(a,i){const v=a[i]|(a[i+1]<<8)|(a[i+2]<<16);return v&0x800000?v-0x1000000:v;}
+function chunkAddr(list,p){const bi=Math.floor(p/NAND.ppb),k=p%NAND.ppb,page=bi===0?(k===0?NAND.ppb-1:k-1):k;return list[bi]*NAND.blk+page*NAND.page;}
+async function fetchLoop(r,L){
+  const key=r.page+":"+L;if(audioCache.has(key))return audioCache.get(key);
+  const list=r.lists[L],nPages=Math.ceil(r.len/NAND.apb),raw=new Uint8Array(r.len),t0=performance.now();
+  for(let p=0;p<nPages;p++){
+    const n=Math.min(NAND.apb,r.len-p*NAND.apb);
+    raw.set(await readBytes(1,chunkAddr(list,p),n),p*NAND.apb);
+    const el=(performance.now()-t0)/1000;progress(p+1,nPages,t("downloading",Math.round((p+1)/nPages*100),Math.round(el/(p+1)*(nPages-p-1))));
+  }
+  const fr=Math.floor(raw.length/6),Lc=new Float32Array(fr),Rc=new Float32Array(fr);
+  for(let f=0;f<fr;f++){Lc[f]=s24(raw,f*6)/8388608;Rc[f]=s24(raw,f*6+3)/8388608;}
+  const a={L:Lc,R:Rc,sr:NAND.rate};audioCache.set(key,a);return a;
+}
+async function loopAction(act,page,L){
+  if(act==="delall")return deleteRows(recs.slice(0,-1));
+  const r=recs.find(x=>x.page===page);if(!r)return;
+  if(act==="restore")return restoreVersion(r,L);
+  if(act==="del")return deleteRows([r]);
+  const cached=audioCache.has(page+":"+L);
+  if(!cached){busy(true);stopFlag=false;}
+  try{
+    const a=await fetchLoop(r,L),label=`rec${r.take}${r.step?"_od"+r.step:""}`;
+    if(act==="play")playBuffer(a.L,a.R,a.sr,0,a.L.length,null);
+    if(act==="edit")loadEditor(a.L.slice(),a.R.slice(),a.sr,`TwinLooper_${stamp()}_${label}`,{pedal:true});
+    if(act==="wav"){download(encodeWav([a.L,a.R],a.sr),`TwinLooper_${stamp()}_${label}.wav`,"audio/wav");log(t("wavSaved"),"l-ok");}
+  }catch(e){log(e.message,"l-err");}
+  if(!cached)busy(false);
+}
+
+/* =====================================================================
+   WRITING TO THE PEDAL (loop NAND only)
+   ===================================================================== */
+function lengthFields(len){ // len multiple of 372, >=372
+  const u=len/NAND.unit,pages=Math.floor((u-1)/11),C=(u-1)%11;
+  return {A:Math.floor(pages/NAND.ppb),B:pages%NAND.ppb,C};
+}
+function buildRecord(len,list,seq){
+  const r=new Uint8Array(0xA40).fill(0xFF),{A,B,C}=lengthFields(len),enc=new TextEncoder().encode("looper\0");
+  r.set(enc,0);r.set(enc,0xA38);
+  r[8]=2;r[9]=0;r[10]=seq&255;r[11]=(seq>>8)&255;r[12]=A&255;r[13]=(A>>8)&255;r[14]=B;r[15]=C;
+  for(let i=0;i<NAND.maxBlk;i++){const b=i<list.length?list[i]:0;r[0x10+2*i]=b&255;r[0x11+2*i]=b>>8;r[0x524+2*i]=b&255;r[0x525+2*i]=b>>8;}
+  return r;
+}
+async function freshIndex(){
+  const rs=analyse(await readIndex());recs=rs;renderLoops();
+  const used=rs.length?Math.max(...rs.map(r=>r.page)):-1;
+  if(used>=NAND.ppb-1)throw new Error(t("idxFull"));
+  const next=used+1,addr=IDX_ADDR+next*NAND.page;
+  const head=await readBytes(1,addr,16);
+  if(!head.every(x=>x===0xFF)||await devSum(1,addr,NAND.page)!==((0xFF*NAND.page)&0xFFFF))throw new Error(t("idxPageNotEmpty"));
+  const seq=rs.length?((rs[rs.length-1].seq+1)&0xFFFF):1;
+  return {next,addr,seq};
+}
+async function writeRecord(nx,len,list){
+  const rec=buildRecord(len,list,nx.seq);
+  await devWrite(1,nx.addr,rec);
+  const back=await readBytes(1,nx.addr,rec.length);
+  if(!back.every((x,i)=>x===rec[i]))throw new Error("index entry verify failed");
+  log(t("recordWritten",nx.next),"l-ok");
+}
+function showReplug(){$("replug").classList.remove("hidden");$("replug").scrollIntoView({behavior:"smooth",block:"start"});}
+$("btnReplugOk").onclick=()=>{$("replug").classList.add("hidden");recs=[];audioCache.clear();updateSpace();renderSpace();$("current").textContent=t("connectHint");$("histBox").classList.add("hidden");};
+
+async function restoreVersion(r,L){
+  if(!confirm(t("confirmRestore",evText(r),fmtTime(r.frames/NAND.rate))))return;
+  busy(true);stopFlag=false;
+  try{
+    const nx=await freshIndex();
+    const again=recs.find(x=>x.page===r.page);
+    if(!again||!again.ok[L])throw new Error(t("blocksReused"));
+    await writeRecord(nx,r.len,r.lists[L]);
+    log(t("restoreDone"),"l-ok");showReplug();
+  }catch(e){log(t("writeAborted",e.message),"l-err");}
+  busy(false);
+}
+
+function encodePCM(L,R,gl,gr){ // -> interleaved 24-bit stereo, length padded to a multiple of 372 bytes
+  const frames=Math.ceil(L.length/62)*62,out=new Uint8Array(frames*6);
+  for(let f=0;f<L.length;f++){for(const [c,g,o] of [[L,gl,0],[R,gr,3]]){
+    const x=Math.max(-8388608,Math.min(8388607,Math.round(c[f]*g*8388608)));const i=f*6+o;out[i]=x&255;out[i+1]=(x>>8)&255;out[i+2]=(x>>16)&255;}}
+  return out;
+}
+async function findFreeBlocks(n,avoid){
+  const found=[],start=1+Math.floor(Math.random()*(NAND.idxBlock-1));let checked=0;
+  const FF=(0xFF*(NAND.blk-1))&0xFFFF; // 0xFF01: distinguishes all-FF from all-zero
+  for(let k=0;k<NAND.idxBlock-1&&found.length<n;k++){
+    if(stopFlag)throw new Error("stopped");
+    const b=1+((start-1+k)%(NAND.idxBlock-1));if(avoid.has(b))continue;
+    checked++;progress(found.length,n,t("searching",found.length,n,checked));
+    const head=await readBytes(1,b*NAND.blk,16);
+    if(!head.every(x=>x===0xFF))continue;
+    if(await devSum(1,b*NAND.blk,NAND.blk-1)!==FF)continue;
+    found.push(b);
+  }
+  return {found,checked};
+}
+
+/* =====================================================================
+   PLAYBACK
+   - preview player for history/library rows (whole loop, once or looped)
+   - editor transport with position, seek, pause, rewind/forward
+   ===================================================================== */
+let actx=null,src=null,playInfo=null,mode="once";
+document.querySelectorAll(".modeSeg button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll(".modeSeg button").forEach(x=>x.classList.toggle("on",x.dataset.m===mode));if(playInfo&&playInfo.editor)edRestart();});
+function ctx(){if(!actx)actx=new AudioContext();if(actx.state==="suspended")actx.resume();return actx;}
+function stopSrc(){if(src){try{src.onended=null;src.stop();}catch(e){}src=null;}}
+function stopPlay(){ // full stop: editor goes back to where playback started
+  if(playInfo&&playInfo.editor)ed.cur=playInfo.home;
+  stopSrc();playInfo=null;updTransport();drawWave();
+}
+function startSource(L,R,sr,a,b,g,offset,info){
+  stopSrc();const c=ctx(),n=Math.max(1,b-a);
+  const buf=c.createBuffer(2,n,sr),gl=g?g[0]:1,gr=g?g[1]:1,bl=buf.getChannelData(0),br=buf.getChannelData(1);
+  for(let i=0;i<n;i++){bl[i]=L[a+i]*gl;br[i]=R[a+i]*gr;}
+  src=c.createBufferSource();src.buffer=buf;src.loop=mode==="loop";src.connect(c.destination);
+  const me=src;src.onended=()=>{if(src===me){src=null;if(playInfo&&playInfo.editor)ed.cur=playInfo.home;playInfo=null;updTransport();drawWave();}};
+  const off=Math.max(0,Math.min(n-1,offset||0));
+  src.start(0,off/sr);playInfo=Object.assign({t0:c.currentTime-off/sr,a,n,sr},info||{});
+  requestAnimationFrame(tick);updTransport();
+}
+function playBuffer(L,R,sr,a,b,g){startSource(L,R,sr,a,b,g,0,{editor:false});}
+function playPos(){ // current frame of the editor playback
+  if(!playInfo||!actx)return ed.cur;
+  const el=(actx.currentTime-playInfo.t0)*playInfo.sr;
+  return playInfo.a+(src&&src.loop?el%playInfo.n:Math.min(el,playInfo.n));
+}
+$("btnStopPlay").onclick=stopPlay;
+
+/* =====================================================================
+   EDITOR
+   ===================================================================== */
+const ed={L:null,R:null,sr:46875,name:"",sel:null,cur:0,view:[0,0],clip:null,undo:[],src:null};
+const wave=$("wave");
+const EDGE_PX=7;            // how close to a selection border the grip appears
+let drag=null;              // {mode:"new"|"edge", anchor, edge:0|1, moved}
+
+function loadEditor(L,R,sr,name,source){
+  stopPlay();Object.assign(ed,{L,R,sr,name,sel:null,cur:0,view:[0,L.length],undo:[],src:source||null});
+  $("edEmpty").classList.add("hidden");$("edMain").classList.remove("hidden");
+  $("btnSave").disabled=false;$("btnLib").disabled=false;$("btnSend").disabled=isBusy||!port.out;
+  $("edName").textContent=name;$("gL").value=0;$("gR").value=0;gainLabels();
+  drawWave();$("edCard").scrollIntoView({behavior:"smooth",block:"start"});
+  log(t("inEditor",name,fmtTime(L.length/sr),sr),"l-ok");
+}
+const dB=v=>Math.pow(10,v/20);
+const gains=()=>[dB(+$("gL").value),dB(+$("gR").value)];
+function gainLabels(){$("gLo").textContent=(+$("gL").value).toFixed(1)+" dB";$("gRo").textContent=(+$("gR").value).toFixed(1)+" dB";}
+$("gL").oninput=$("gR").oninput=()=>{gainLabels();drawWave();if(playInfo&&playInfo.editor)edRestart();};
+
+/* ---------- drawing ---------- */
+function f2x(f){const [v0,v1]=ed.view;return (f-v0)/Math.max(1,v1-v0)*wave.clientWidth;}
+function x2f(x){const [v0,v1]=ed.view;return v0+x/wave.clientWidth*(v1-v0);}
+function drawWave(){
+  renderSpace();
+  if(!ed.L)return;
+  const dpr=window.devicePixelRatio||1,w=wave.clientWidth,h=wave.clientHeight;if(!w)return;
+  if(wave.width!==w*dpr||wave.height!==h*dpr){wave.width=w*dpr;wave.height=h*dpr;}
+  const g=wave.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const ruler=16,lane=(h-ruler)/2,[gl,gr]=gains();
+  // time ruler
+  g.fillStyle="#1a1c1f";g.fillRect(0,0,w,ruler);
+  const span=(ed.view[1]-ed.view[0])/ed.sr,steps=[0.01,0.05,0.1,0.25,0.5,1,2,5,10,15,30,60,120];
+  const step=steps.find(s=>s*w/span>=70)||300;
+  g.fillStyle="#9a968d";g.font="10px sans-serif";g.strokeStyle="#3a3f45";
+  for(let s=Math.ceil(ed.view[0]/ed.sr/step)*step;s<=ed.view[1]/ed.sr;s+=step){
+    const x=f2x(s*ed.sr);g.beginPath();g.moveTo(x+.5,ruler-5);g.lineTo(x+.5,ruler);g.stroke();
+    g.fillText(fmtClock(s,step<1),x+3,10);
+  }
+  // selection
+  if(ed.sel){const a=f2x(ed.sel[0]),b=f2x(ed.sel[1]);
+    g.fillStyle="rgba(232,162,58,.18)";g.fillRect(Math.max(a,0),ruler,Math.min(b,w)-Math.max(a,0),h-ruler);
+    g.fillStyle="#e8a23a";for(const x of [a,b])if(x>=-2&&x<=w+2){g.fillRect(x-1,ruler,2,h-ruler);g.fillRect(x-4,ruler,8,8);}
+  }
+  // waveforms
+  [[ed.L,gl,"#e8a23a",ruler],[ed.R,gr,"#7fb2e5",ruler+lane]].forEach(([d,gain,col,y0])=>{
+    const mid=y0+lane/2;g.strokeStyle="#2a2e33";g.beginPath();g.moveTo(0,mid);g.lineTo(w,mid);g.stroke();
+    for(let x=0;x<w;x++){const a=Math.floor(x2f(x)),b=Math.max(a+1,Math.floor(x2f(x+1)));let mn=0,mx=0;const st=Math.max(1,Math.floor((b-a)/400));
+      for(let i=Math.max(0,a);i<b&&i<d.length;i+=st){const v=d[i]*gain;if(v<mn)mn=v;if(v>mx)mx=v;}
+      g.fillStyle=(mx>1||mn<-1)?"#e5675d":col;mn=Math.max(mn,-1);mx=Math.min(mx,1);
+      g.fillRect(x,mid-mx*lane*0.46,1,Math.max(1,(mx-mn)*lane*0.46));}
+    g.fillStyle="#9a968d";g.font="11px sans-serif";g.fillText(y0===ruler?"L":"R",6,y0+14);
+  });
+  g.strokeStyle="#30353b";g.beginPath();g.moveTo(0,ruler+lane);g.lineTo(w,ruler+lane);g.stroke();
+  // cursor and playhead
+  const cx=f2x(ed.cur);if(cx>=0&&cx<=w){g.strokeStyle="#e6e3dc";g.beginPath();g.moveTo(cx+.5,ruler);g.lineTo(cx+.5,h);g.stroke();}
+  if(playInfo&&playInfo.editor){const px=f2x(playPos());g.strokeStyle="#6cc08b";g.lineWidth=2;g.beginPath();g.moveTo(px,0);g.lineTo(px,h);g.stroke();g.lineWidth=1;}
+  updTransport();renderSrc();renderFit();
+}
+function fmtClock(s,ms){const m=Math.floor(s/60),r=s-m*60;return `${m}:${(ms?r.toFixed(2):Math.round(r).toString()).padStart(ms?5:2,"0")}`;}
+function tick(){if(playInfo){if(playInfo.editor){followPlayhead();drawWave();}requestAnimationFrame(tick);}}
+function followPlayhead(){ // keep the playhead in view when zoomed
+  const p=playPos(),[v0,v1]=ed.view,span=v1-v0;
+  if(span<ed.L.length&&(p<v0||p>v1)){const n0=Math.max(0,Math.min(ed.L.length-span,p-span*0.1));ed.view=[n0,n0+span];}
+}
+window.addEventListener("resize",drawWave);
+
+/* ---------- mouse: click = cursor, drag = selection, borders = grips ---------- */
+function frameAt(ev){const r=wave.getBoundingClientRect();return Math.round(Math.min(Math.max(x2f(ev.clientX-r.left),0),ed.L.length));}
+function nearEdge(ev){
+  if(!ed.sel)return -1;const r=wave.getBoundingClientRect(),x=ev.clientX-r.left;
+  const a=f2x(ed.sel[0]),b=f2x(ed.sel[1]);
+  if(Math.abs(x-a)<=EDGE_PX)return 0;if(Math.abs(x-b)<=EDGE_PX)return 1;return -1;
+}
+wave.addEventListener("mousemove",ev=>{if(!ed.L||drag)return;wave.style.cursor=nearEdge(ev)>=0?"ew-resize":"text";});
+wave.addEventListener("mousedown",ev=>{
+  if(!ed.L)return;ev.preventDefault();
+  const e=nearEdge(ev);
+  if(e>=0)drag={mode:"edge",edge:e,anchor:ed.sel[1-e],moved:true};
+  else{const f=frameAt(ev);drag={mode:"new",anchor:f,moved:false,startX:ev.clientX};}
+});
+window.addEventListener("mousemove",ev=>{
+  if(!drag||!ed.L)return;
+  if(drag.mode==="new"&&!drag.moved&&Math.abs(ev.clientX-drag.startX)<3)return;
+  drag.moved=true;
+  const f=frameAt(ev);ed.sel=[Math.min(f,drag.anchor),Math.max(f,drag.anchor)];
+  // the view follows: zoom out when the border goes past the visible area
+  const [v0,v1]=ed.view;
+  if(f<v0||f>v1){const n0=Math.max(0,Math.min(v0,f-(v1-v0)*0.05)),n1=Math.min(ed.L.length,Math.max(v1,f+(v1-v0)*0.05));ed.view=[n0,n1];}
+  drawWave();
+});
+window.addEventListener("mouseup",ev=>{
+  if(!drag)return;
+  if(!drag.moved){ // simple click: move cursor (and playback)
+    ed.sel=null;ed.cur=drag.anchor;
+    if(playInfo&&playInfo.editor){playInfo.home=ed.cur;edRestart(ed.cur);}
+  }else if(ed.sel&&ed.sel[1]-ed.sel[0]<ed.sr*0.003)ed.sel=null;
+  else if(ed.sel)ed.cur=ed.sel[0];
+  drag=null;drawWave();
+});
+// ctrl/cmd + wheel = zoom at the mouse; horizontal wheel or shift + wheel = scroll
+wave.addEventListener("wheel",ev=>{
+  if(!ed.L)return;
+  const [v0,v1]=ed.view,span=v1-v0,r=wave.getBoundingClientRect(),fx=x2f(ev.clientX-r.left);
+  if(ev.ctrlKey||ev.metaKey){ev.preventDefault();zoomAt(fx,ev.deltaY>0?1.25:0.8);}
+  else if(ev.shiftKey||Math.abs(ev.deltaX)>Math.abs(ev.deltaY)){ev.preventDefault();const d=(ev.shiftKey?ev.deltaY:ev.deltaX)/r.width*span;edScrollTo(v0+d);}
+},{passive:false});
+function zoomAt(f,k){
+  const [v0,v1]=ed.view,len=ed.L.length,span=Math.min(len,Math.max(ed.sr*0.005,(v1-v0)*k));
+  const p=(f-v0)/(v1-v0||1);let n0=f-p*span;n0=Math.max(0,Math.min(len-span,n0));ed.view=[n0,n0+span];drawWave();
+}
+function edScrollTo(n0){const span=ed.view[1]-ed.view[0];n0=Math.max(0,Math.min(ed.L.length-span,n0));ed.view=[n0,n0+span];drawWave();}
+
+/* ---------- transport ---------- */
+function edStart(from){ // play the selection (or from the cursor to the end)
+  if(!ed.L)return;
+  const [a,b]=ed.sel?ed.sel:[0,ed.L.length];
+  const pos=from!=null?from:(ed.sel?a:ed.cur>=ed.L.length?0:ed.cur);
+  startSource(ed.L,ed.R,ed.sr,a,b,gains(),Math.max(0,pos-a),{editor:true,home:ed.sel?a:pos});
+}
+function edRestart(at){const p=at!=null?at:playPos(),home=playInfo?playInfo.home:ed.cur;edStart(p);if(playInfo)playInfo.home=home;}
+function edPause(){if(!playInfo||!playInfo.editor)return;ed.cur=Math.round(playPos());stopSrc();playInfo=null;updTransport();drawWave();}
+function edSeek(f){
+  if(!ed.L)return;f=Math.max(0,Math.min(ed.L.length,Math.round(f)));
+  const playing=playInfo&&playInfo.editor;ed.cur=f;
+  if(ed.sel&&(f<ed.sel[0]||f>ed.sel[1]))ed.sel=null;
+  if(playing){edStart(f);playInfo.home=f;}
+  const [v0,v1]=ed.view;if(f<v0||f>v1)edScrollTo(f-(v1-v0)*0.1);else drawWave();
+}
+const curPos=()=>playInfo&&playInfo.editor?playPos():ed.cur;
+$("edPlay").onclick=()=>{if(playInfo&&playInfo.editor)edPause();else edStart();};
+$("edStop").onclick=stopPlay;
+$("edHome").onclick=()=>edSeek(ed.sel?ed.sel[0]:0);
+$("edEnd").onclick=()=>edSeek(ed.sel?ed.sel[1]:ed.L.length);
+// rewind / fast forward: one step per click, repeated while held
+function holdRepeat(btn,fn){let tm=null;const stop=()=>{clearInterval(tm);tm=null;};
+  btn.addEventListener("mousedown",()=>{fn();tm=setInterval(fn,120);});btn.addEventListener("mouseup",stop);btn.addEventListener("mouseleave",stop);}
+holdRepeat($("edRew"),()=>edSeek(curPos()-ed.sr*1));
+holdRepeat($("edFwd"),()=>edSeek(curPos()+ed.sr*1));
+function updTransport(){
+  if(!ed.L){$("edTime").textContent="";return;}
+  const playing=playInfo&&playInfo.editor;
+  $("edPlay").textContent=playing?"❚❚":"▶";$("edPlay").title=t(playing?"pause":"play");
+  $("edTime").textContent=`${fmtClock(curPos()/ed.sr,true)} / ${fmtClock(ed.L.length/ed.sr,true)}`;
+}
+$("edZoomIn").onclick=()=>ed.L&&zoomAt(ed.sel?(ed.sel[0]+ed.sel[1])/2:curPos(),0.5);
+$("edZoomOut").onclick=()=>ed.L&&zoomAt(ed.sel?(ed.sel[0]+ed.sel[1])/2:curPos(),2);
+
+/* ---------- editing ---------- */
+function pushUndo(){ed.undo.push({L:ed.L,R:ed.R,sel:ed.sel,cur:ed.cur});if(ed.undo.length>20)ed.undo.shift();}
+const cat=(...a)=>{const o=new Float32Array(a.reduce((s,x)=>s+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length;}return o;};
+function needSel(){if(!ed.sel){log(t("needSel"),"l-err");return false;}return true;}
+function edit(fn){stopPlay();pushUndo();fn();ed.view=[0,ed.L.length];ed.cur=Math.min(ed.cur,ed.L.length);drawWave();}
+$("edCopy").onclick=()=>{if(!needSel())return;const [a,b]=ed.sel;ed.clip={L:ed.L.slice(a,b),R:ed.R.slice(a,b)};drawWave();};
+$("edCut").onclick=()=>{if(!needSel())return;const [a,b]=ed.sel;ed.clip={L:ed.L.slice(a,b),R:ed.R.slice(a,b)};
+  edit(()=>{ed.L=cat(ed.L.subarray(0,a),ed.L.subarray(b));ed.R=cat(ed.R.subarray(0,a),ed.R.subarray(b));ed.sel=null;ed.cur=a;});};
+$("edDel").onclick=()=>{if(!needSel())return;const [a,b]=ed.sel;
+  edit(()=>{ed.L=cat(ed.L.subarray(0,a),ed.L.subarray(b));ed.R=cat(ed.R.subarray(0,a),ed.R.subarray(b));ed.sel=null;ed.cur=a;});};
+$("edPaste").onclick=()=>{if(!ed.clip){log(t("clipEmpty"),"l-err");return;}const [a,b]=ed.sel||[ed.cur,ed.cur];
+  edit(()=>{ed.L=cat(ed.L.subarray(0,a),ed.clip.L,ed.L.subarray(b));ed.R=cat(ed.R.subarray(0,a),ed.clip.R,ed.R.subarray(b));ed.sel=[a,a+ed.clip.L.length];ed.cur=a;});};
+$("edCrop").onclick=()=>{if(!needSel())return;const [a,b]=ed.sel;edit(()=>{ed.L=ed.L.slice(a,b);ed.R=ed.R.slice(a,b);ed.sel=null;ed.cur=0;});};
+$("edNorm").onclick=()=>{if(!ed.L)return;const [a,b]=ed.sel||[0,ed.L.length];let pk=0;
+  for(let i=a;i<b;i++)pk=Math.max(pk,Math.abs(ed.L[i]),Math.abs(ed.R[i]));
+  if(pk<1e-6){log(t("silent"),"l-err");return;}
+  const k=dB(-0.3)/pk;edit(()=>{ed.L=ed.L.slice();ed.R=ed.R.slice();for(let i=a;i<b;i++){ed.L[i]*=k;ed.R[i]*=k;}ed.sel=ed.sel&&[a,b];});
+  log(t("normDone",(20*Math.log10(k)).toFixed(1)),"l-ok");};
+$("edZoom").onclick=()=>{if(!needSel())return;const m=(ed.sel[1]-ed.sel[0])*0.03;ed.view=[Math.max(0,ed.sel[0]-m),Math.min(ed.L.length,ed.sel[1]+m)];drawWave();};
+$("edFull").onclick=()=>{if(!ed.L)return;ed.view=[0,ed.L.length];drawWave();};
+$("edUndo").onclick=()=>{const u=ed.undo.pop();if(!u){log(t("nothingUndo"));return;}stopPlay();Object.assign(ed,u);ed.view=[0,ed.L.length];drawWave();};
+
+/* loop join crossfade: the last N ms are blended into the first N ms and removed, so the loop restarts without a click */
+$("edXfade").onclick=()=>{
+  if(!ed.L)return;const ms=Math.max(1,Math.min(1000,+$("xfMs").value||30)),n=Math.round(ed.sr*ms/1000);
+  if(ed.L.length<n*3){log(t("tooShortXf"),"l-err");return;}
+  edit(()=>{const len=ed.L.length-n,L=ed.L.slice(0,len),R=ed.R.slice(0,len);
+    for(let i=0;i<n;i++){const a=Math.sin(i/n*Math.PI/2),b=Math.cos(i/n*Math.PI/2);
+      L[i]=ed.L[i]*a+ed.L[len+i]*b;R[i]=ed.R[i]*a+ed.R[len+i]*b;}
+    ed.L=L;ed.R=R;ed.sel=null;ed.cur=0;});
+  log(t("xfDone",ms),"l-ok");
+};
+
+/* bars and tempo */
+const barFrames=()=>{const bpm=+$("bpm").value,beats=+$("beats").value,bars=+$("bars").value;
+  if(!(bpm>=20&&bpm<=400)||!(beats>=1)||!(bars>0))return 0;return Math.round(bars*beats*60/bpm*ed.sr);};
+$("edBars").onclick=()=>{if(!ed.L)return;const n=barFrames();if(!n){log(t("badBpm"),"l-err");return;}
+  const a=Math.min(ed.sel?ed.sel[0]:ed.cur,ed.L.length),b=Math.min(ed.L.length,a+n);
+  if(a+n>ed.L.length)log(t("barsTooLong",fmtTime(n/ed.sr)),"l-err");
+  ed.sel=[a,b];const [v0,v1]=ed.view;if(a<v0||b>v1){ed.view=[Math.max(0,a-(b-a)*0.05),Math.min(ed.L.length,b+(b-a)*0.05)];}drawWave();};
+$("edBpm").onclick=()=>{if(!ed.L)return;
+  const dur=(ed.sel?ed.sel[1]-ed.sel[0]:ed.L.length)/ed.sr,beats=+$("beats").value||4,out=[];
+  for(const bars of [1,2,4,8,16,32]){const bpm=bars*beats*60/dur;if(bpm>=60&&bpm<=200)out.push({bars,bpm});}
+  if(!out.length){$("bpmGuess").innerHTML=t("noBpm");return;}
+  $("bpmGuess").innerHTML=t("bpmGuess")+" "+out.map(o=>`<button data-b="${o.bpm.toFixed(2)}" data-n="${o.bars}">${o.bpm.toFixed(1)} BPM · ${o.bars} ${t("barsShort")}</button>`).join(" ");
+  $("bpmGuess").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("bpm").value=b.dataset.b;$("bars").value=b.dataset.n;});
+};
+
+document.addEventListener("keydown",ev=>{
+  if(!ed.L||["INPUT","SELECT","TEXTAREA"].includes(ev.target.tagName))return;
+  const m=ev.metaKey||ev.ctrlKey;
+  if(ev.code==="Space"){ev.preventDefault();$("edPlay").click();}
+  else if(ev.key==="Home"){ev.preventDefault();edSeek(0);}
+  else if(ev.key==="End"){ev.preventDefault();edSeek(ed.L.length);}
+  else if(ev.key==="ArrowLeft"){ev.preventDefault();edSeek(curPos()-ed.sr*(ev.shiftKey?5:1));}
+  else if(ev.key==="ArrowRight"){ev.preventDefault();edSeek(curPos()+ed.sr*(ev.shiftKey?5:1));}
+  else if(m&&(ev.key==="="||ev.key==="+")){ev.preventDefault();$("edZoomIn").click();}
+  else if(m&&ev.key==="-"){ev.preventDefault();$("edZoomOut").click();}
+  else if(m&&ev.key==="z"){ev.preventDefault();$("edUndo").click();}
+  else if(m&&ev.key==="x"){ev.preventDefault();$("edCut").click();}
+  else if(m&&ev.key==="c"){ev.preventDefault();$("edCopy").click();}
+  else if(m&&ev.key==="v"){ev.preventDefault();$("edPaste").click();}
+  else if(m&&ev.key==="a"){ev.preventDefault();ed.sel=[0,ed.L.length];drawWave();}
+  else if(ev.key==="Delete"||ev.key==="Backspace"){if(ed.sel){ev.preventDefault();$("edDel").click();}}
+});
+
+/* =====================================================================
+   SPACE ON THE PEDAL AND FIT OF THE EDITOR AUDIO
+   ===================================================================== */
+const space={known:false,curBlocks:0,usable:NAND.maxBlk,ready:null};
+function updateSpace(){
+  const last=recs[recs.length-1];
+  const cur=last?new Set([...last.lists.A,...last.lists.B]):new Set();
+  space.known=recs.length>0;space.curBlocks=cur.size;
+  space.usable=Math.min(NAND.maxBlk,NAND.idxBlock-1-cur.size);
+}
+const blkSec=NAND.ppb*NAND.apb/6/NAND.rate; // seconds of stereo audio per block
+function blocksFor(frames,sr){const f=Math.ceil(frames*NAND.rate/sr/62)*62;return Math.ceil(f*6/(NAND.ppb*NAND.apb));}
+function renderSpace(){
+  const el=$("spaceKv");if(!el)return;
+  const rows=[];
+  if(!space.known)rows.push(["spMax",`${NAND.maxBlk} ${t("blocksWord")} · ${fmtTime(NAND.maxBlk*blkSec)}`],["spState",t("spNotRead")]);
+  else{
+    rows.push(["spCurrent",`${space.curBlocks} ${t("blocksWord")}`]);
+    rows.push(["spFree",`<b class="ok">${space.usable} ${t("blocksWord")} · ${fmtTime(space.usable*blkSec)}</b>`]);
+    rows.push(["spReady",space.ready==null?`— <button id="btnScan">${t("scan")}</button>`:`${space.ready} ${t("blocksWord")} · ${fmtTime(Math.min(space.ready,NAND.maxBlk)*blkSec)} <button id="btnScan">${t("rescan")}</button>`]);
+  }
+  el.innerHTML=rows.map(([k,v])=>`<div>${t(k)}</div><div>${v}</div>`).join("");
+  const b=$("btnScan");if(b){b.disabled=isBusy||!port.out;b.onclick=scanEmpty;}
+}
+async function scanEmpty(){
+  busy(true);stopFlag=false;let n=0;
+  try{for(let b=1;b<NAND.idxBlock;b++){
+      if(stopFlag)throw new Error("stopped");
+      if(b%20===1)progress(b,NAND.idxBlock-1,t("scanning",b,NAND.idxBlock-1));
+      const h=await readBytes(1,b*NAND.blk,16);if(h.every(x=>x===0xFF))n++;}
+    space.ready=n;log(t("scanDone",n),"l-ok");
+  }catch(e){log(e.message,"l-err");}
+  busy(false);renderSpace();
+}
+function renderFit(){
+  const el=$("edFit");if(!el||!ed.L)return;
+  const cap=space.known?space.usable:NAND.maxBlk;
+  const line=(label,frames)=>{const nb=blocksFor(frames,ed.sr),ok=nb<=cap&&frames>0,d=fmtTime(frames/ed.sr);
+    return `<div class="${ok?"fitok":"fitno"}">${label}: ${d} → ${nb} ${t("blocksWord")} / ${cap} · ${ok?t("fits"):t("noFit",fmtTime(cap*blkSec))}</div>`;};
+  let h=line(t("fitLoop"),ed.L.length);
+  if(ed.sel)h+=line(t("fitSel"),ed.sel[1]-ed.sel[0]);
+  if(!space.known)h+=`<div class="l-dim">${t("fitNominal")}</div>`;
+  el.innerHTML=h;
+}
+/* =====================================================================
+   SENDING (shared by editor, library and setlist)
+   ===================================================================== */
+async function sendAudio(Lsrc,Rsrc,sr,gl,gr,ask=true){
+  if(!recs.length){log(t("mustReadFirst"),"l-err");return false;}
+  let L=Lsrc,R=Rsrc;
+  if(sr!==NAND.rate){[L,R]=await resample([L,R],sr,NAND.rate);}
+  const pcm=encodePCM(L,R,gl,gr);
+  if(pcm.length<NAND.unit){log(t("tooShort"),"l-err");return false;}
+  if(pcm.length>MAX_LEN){log(t("tooLong",fmtTime(MAX_LEN/6/NAND.rate)),"l-err");return false;}
+  if(ask&&!confirm(t("confirmSend",fmtTime(pcm.length/6/NAND.rate))))return false;
+  busy(true);stopFlag=false;let done=false;
+  try{
+    const nx=await freshIndex();
+    const last=recs[recs.length-1];
+    if(last&&last.state!==0&&last.ok[last.act]){ // backup of the current loop
+      log(t("backupFirst"));const a=await fetchLoop(last,last.act);
+      download(encodeWav([a.L,a.R],a.sr),`TwinLooper_${stamp()}_backup.wav`,"audio/wav");
+    }
+    const avoid=new Set([0,NAND.idxBlock]);recs.forEach(r=>{r.lists.A.forEach(b=>avoid.add(b));r.lists.B.forEach(b=>avoid.add(b));});
+    const nPages=Math.ceil(pcm.length/NAND.apb),nBlk=Math.ceil(nPages/NAND.ppb);
+    let {found}=await findFreeBlocks(nBlk+2,avoid);
+    if(found.length<nBlk+2){
+      // make room: erase blocks that are not part of the current loop, recoverable history last
+      const prot=protectedBlocks(),inHist=new Set(),recov=new Set();
+      recs.forEach(r=>["A","B"].forEach(L=>r.lists[L].forEach(b=>{inHist.add(b);if(r.ok[L])recov.add(b);})));
+      const pool=[];for(let b=1;b<NAND.idxBlock;b++)if(!prot.has(b)&&!found.includes(b))pool.push(b);
+      const rank=b=>recov.has(b)?2:inHist.has(b)?1:0;pool.sort((a,b)=>rank(a)-rank(b));
+      const need=nBlk+2-found.length;
+      if(ask&&!confirm(t("confirmMakeRoom",found.length,nBlk,need)))throw new Error(t("noSpace",found.length,nBlk));
+      const cand=pool.slice(0,need+8),got=[];
+      for(const b of cand){if(got.length>=need)break;if(stopFlag)throw new Error("stopped");
+        progress(got.length,need,t("erasing",got.length+1,need,""));
+        const ok=await devErase(b);
+        if(ok)got.push(b);else if(!got.length)throw new Error(t("eraseUnsupported"));}
+      found=found.concat(got);recs=analyse(recs);
+      if(found.length<nBlk)throw new Error(t("noSpace",found.length,nBlk));
+    }
+    const list=found.slice(0,nBlk),spare=found.slice(nBlk);
+    const t0=performance.now();
+    for(let bi=0;bi<nBlk;bi++){
+      for(;;){ // write one block, verify each page, switch to a spare block on failure
+        let ok=true;
+        for(let k=0;k<NAND.ppb;k++){
+          const p=bi*NAND.ppb+k;if(p>=nPages)break;
+          if(stopFlag)throw new Error("stopped");
+          const chunk=pcm.subarray(p*NAND.apb,Math.min(pcm.length,(p+1)*NAND.apb)),addr=chunkAddr(list,p);
+          await devWrite(1,addr,chunk);
+          if(await devSum(1,addr,chunk.length)!==(sum8(chunk)&0xFFFF)){ok=false;log(t("verifyFail",list[bi],k),"l-err");break;}
+          const el=(performance.now()-t0)/1000;progress(p+1,nPages,t("writing",p+1,nPages,Math.round(el/(p+1)*(nPages-p-1))));
+        }
+        if(ok)break;
+        if(!spare.length){const more=await findFreeBlocks(1,new Set([...avoid,...list,...found]));if(!more.found.length)throw new Error(t("noSpace",bi,nBlk));spare.push(...more.found);}
+        found.push(list[bi]);list[bi]=spare.shift();
+      }
+    }
+    list.forEach(b=>erased.delete(b));
+    if(space.ready!=null)space.ready=Math.max(0,space.ready-nBlk);
+    await writeRecord(nx,pcm.length,list);
+    log(t("sendDone"),"l-ok");showReplug();done=true;
+  }catch(e){log(t("writeAborted",e.message),"l-err");}
+  busy(false);return done;
+}
+$("btnSend").onclick=()=>{if(ed.L){const [gl,gr]=gains();sendAudio(ed.L,ed.R,ed.sr,gl,gr);}};
+
+/* =====================================================================
+   LIBRARY AND SETLIST (stored in this browser with IndexedDB)
+   ===================================================================== */
+const lib={db:null,items:[],setlist:[],next:0};
+function idb(){
+  return new Promise((res,rej)=>{
+    if(lib.db)return res(lib.db);
+    let rq;try{rq=indexedDB.open("twinlooper-web",1);}catch(e){return rej(e);}
+    rq.onupgradeneeded=()=>{const d=rq.result;d.createObjectStore("loops",{keyPath:"id"});d.createObjectStore("meta");};
+    rq.onsuccess=()=>{lib.db=rq.result;res(lib.db);};rq.onerror=()=>rej(rq.error);
+  });
+}
+function tx(store,mode,fn){return idb().then(d=>new Promise((res,rej)=>{const t_=d.transaction(store,mode),s=t_.objectStore(store);const r=fn(s);t_.oncomplete=()=>res(r&&r.result);t_.onerror=()=>rej(t_.error);}));}
+async function libLoad(){
+  try{
+    lib.items=(await tx("loops","readonly",s=>s.getAll()))||[];
+    lib.items.forEach(it=>{delete it.L;delete it.R;}); // keep only metadata in memory
+    const meta=await tx("meta","readonly",s=>s.get("setlist"));
+    lib.setlist=(meta&&meta.ids||[]).filter(id=>lib.items.some(i=>i.id===id));lib.next=Math.min(meta&&meta.next||0,lib.setlist.length);
+  }catch(e){lib.items=[];log(t("libUnavailable",e.message),"l-err");}
+  renderLib();
+}
+async function libSaveMeta(){try{await tx("meta","readwrite",s=>s.put({ids:lib.setlist,next:lib.next},"setlist"));}catch(e){log(e.message,"l-err");}}
+async function libAdd(name,L,R,sr,origin){
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const it={id,name,sr,frames:L.length,created:Date.now(),origin:origin||"",L:L.buffer.slice(L.byteOffset,L.byteOffset+L.byteLength),R:R.buffer.slice(R.byteOffset,R.byteOffset+R.byteLength)};
+  await tx("loops","readwrite",s=>s.put(it));
+  delete it.L;delete it.R;lib.items.push(it);renderLib();log(t("libAdded",name),"l-ok");return id;
+}
+async function libGet(id){const it=await tx("loops","readonly",s=>s.get(id));return {L:new Float32Array(it.L),R:new Float32Array(it.R),sr:it.sr,name:it.name};}
+async function libDelete(id){
+  await tx("loops","readwrite",s=>s.delete(id));lib.items=lib.items.filter(i=>i.id!==id);
+  const p=lib.setlist.indexOf(id);if(p>=0){lib.setlist.splice(p,1);if(lib.next>p)lib.next--;}
+  lib.next=Math.min(lib.next,lib.setlist.length);await libSaveMeta();renderLib();
+}
+async function libRename(id){
+  const it=lib.items.find(i=>i.id===id);const n=prompt(t("renamePrompt"),it.name);if(!n)return;
+  const full=await tx("loops","readonly",s=>s.get(id));full.name=n;await tx("loops","readwrite",s=>s.put(full));it.name=n;renderLib();
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderLib(){
+  const el=$("libList");if(!el)return;
+  if(!lib.items.length){el.innerHTML=`<div class="l-dim">${t("libEmpty")}</div>`;}
+  else{
+    const cap=space.known?space.usable:NAND.maxBlk;
+    el.innerHTML=`<table><tr><th>${t("thName")}</th><th>${t("thDur")}</th><th>${t("thBlocks")}</th><th></th></tr>`+
+    [...lib.items].sort((a,b)=>b.created-a.created).map(it=>{const nb=blocksFor(it.frames,it.sr),ok=nb<=cap;
+      return `<tr><td>${esc(it.name)}${it.origin?` <span class="tag">${esc(t(it.origin))}</span>`:""}</td><td class="num">${fmtTime(it.frames/it.sr)}</td>
+      <td class="num ${ok?"fitok":"fitno"}">${nb}</td>
+      <td><div class="row">
+        <button data-la="play" data-id="${it.id}">▶</button>
+        <button data-la="edit" data-id="${it.id}">${t("editBtn")}</button>
+        <button data-la="send" data-id="${it.id}" class="needport">${t("sendShort")}</button>
+        <button data-la="set" data-id="${it.id}" title="${t("addSetTip")}">+ ${t("setlist")}</button>
+        <button data-la="wav" data-id="${it.id}">${t("wavBtn")}</button>
+        <button data-la="ren" data-id="${it.id}" title="${t("rename")}">✎</button>
+        <button data-la="del" data-id="${it.id}" title="${t("delete")}">✕</button></div></td></tr>`;}).join("")+`</table>`;
+  }
+  // setlist
+  const sl=$("setList");
+  if(!lib.setlist.length)sl.innerHTML=`<div class="l-dim">${t("setEmpty")}</div>`;
+  else sl.innerHTML=`<ol class="setol">`+lib.setlist.map((id,i)=>{const it=lib.items.find(x=>x.id===id);
+      return `<li class="${i===lib.next?"next":""}"><span class="grow">${esc(it?it.name:"?")} <span class="l-dim">${it?fmtTime(it.frames/it.sr):""}</span>${i===lib.next?` <span class="tag ok">${t("nextTag")}</span>`:""}</span>
+        <button data-sa="up" data-i="${i}">↑</button><button data-sa="down" data-i="${i}">↓</button><button data-sa="go" data-i="${i}" title="${t("setNextTip")}">⇥</button><button data-sa="rm" data-i="${i}">✕</button></li>`;}).join("")+`</ol>`;
+  $("btnSetNext").disabled=isBusy||!port.out||lib.next>=lib.setlist.length;
+  $("btnSetNext").textContent=lib.next<lib.setlist.length?t("loadNext",lib.next+1,lib.setlist.length):t("setDone");
+  document.querySelectorAll("#libList button[data-la]").forEach(b=>{b.onclick=()=>libAction(b.dataset.la,b.dataset.id);if(b.classList.contains("needport"))b.disabled=isBusy||!port.out;});
+  document.querySelectorAll("#setList button[data-sa]").forEach(b=>b.onclick=()=>setAction(b.dataset.sa,+b.dataset.i));
+}
+async function libAction(a,id){
+  try{
+    if(a==="del"){if(confirm(t("confirmLibDel")))await libDelete(id);return;}
+    if(a==="ren")return libRename(id);
+    if(a==="set"){lib.setlist.push(id);await libSaveMeta();renderLib();return;}
+    const x=await libGet(id);
+    if(a==="play")playBuffer(x.L,x.R,x.sr,0,x.L.length,null);
+    if(a==="edit")loadEditor(x.L,x.R,x.sr,x.name,{lib:true});
+    if(a==="wav")download(encodeWav([x.L,x.R],x.sr),x.name.replace(/[^\w\- ]+/g,"_")+".wav","audio/wav");
+    if(a==="send")await sendAudio(x.L,x.R,x.sr,1,1);
+  }catch(e){log(e.message,"l-err");}
+}
+async function setAction(a,i){
+  const s=lib.setlist;
+  if(a==="up"&&i>0){[s[i-1],s[i]]=[s[i],s[i-1]];if(lib.next===i)lib.next--;else if(lib.next===i-1)lib.next++;}
+  if(a==="down"&&i<s.length-1){[s[i+1],s[i]]=[s[i],s[i+1]];if(lib.next===i)lib.next++;else if(lib.next===i+1)lib.next--;}
+  if(a==="rm"){s.splice(i,1);if(lib.next>i)lib.next--;lib.next=Math.min(lib.next,s.length);}
+  if(a==="go")lib.next=i;
+  await libSaveMeta();renderLib();
+}
+$("btnSetNext").onclick=async()=>{
+  const id=lib.setlist[lib.next];if(!id)return;
+  try{const x=await libGet(id);
+    if(await sendAudio(x.L,x.R,x.sr,1,1)){lib.next++;await libSaveMeta();renderLib();}
+  }catch(e){log(e.message,"l-err");}
+};
+$("btnSetReset").onclick=async()=>{lib.next=0;await libSaveMeta();renderLib();};
+$("btnLib").onclick=async()=>{
+  if(!ed.L)return;const name=prompt(t("libNamePrompt"),ed.name);if(!name)return;
+  const [gl,gr]=gains();const L=gl===1?ed.L.slice():ed.L.map(x=>x*gl),R=gr===1?ed.R.slice():ed.R.map(x=>x*gr);
+  try{await libAdd(name,L,R,ed.sr,ed.src&&ed.src.pedal?"oPedal":ed.src&&ed.src.fmt?"oFile":"oEditor");}catch(e){log(t("libUnavailable",e.message),"l-err");}
+};
+$("btnLibImport").onclick=()=>$("libFiles").click();
+$("libFiles").onchange=async()=>{
+  const files=[...$("libFiles").files];$("libFiles").value="";
+  for(const f of files){try{const d=await decodeFile(f);await libAdd(f.name.replace(/\.[^.]+$/,""),d.L,d.R,d.sr,"oFile");}catch(e){log(t("openErr",f.name+": "+e.message),"l-err");}}
+};
+/* archive every recoverable version of the pedal history into the library */
+$("btnArchive").onclick=async()=>{
+  if(!recs.length){log(t("mustReadFirst"),"l-err");return;}
+  const seen=new Set(),todo=[];
+  recs.forEach(r=>["A","B"].forEach(L=>{if(!r.ok[L])return;const k=r.lists[L].join(",")+":"+r.len;if(seen.has(k))return;seen.add(k);todo.push([r,L]);}));
+  if(!todo.length){log(t("nothingToArchive"));return;}
+  if(!confirm(t("confirmArchive",todo.length)))return;
+  busy(true);stopFlag=false;let n=0;
+  try{for(const [r,L] of todo){if(stopFlag)throw new Error("stopped");
+      const a=await fetchLoop(r,L);await libAdd(`${t("archName",r.take,r.step?" · "+t("evOver",r.step):"")} · ${stamp()}`,a.L,a.R,a.sr,"oPedal");n++;}
+  }catch(e){log(e.message,"l-err");}
+  busy(false);log(t("archived",n),"l-ok");
+};
+/* ---------- WAV in/out ---------- */
+async function resample(chs,from,to){
+  const len=Math.ceil(chs[0].length*to/from),s=new AudioBuffer({numberOfChannels:chs.length,length:chs[0].length,sampleRate:from});
+  chs.forEach((c,i)=>s.copyToChannel(c,i));
+  const oc=new OfflineAudioContext(chs.length,len,to),n=oc.createBufferSource();n.buffer=s;n.connect(oc.destination);n.start();
+  const out=await oc.startRendering();return chs.map((_,i)=>out.getChannelData(i));
+}
+function encodeWav(chs,sr){
+  const nc=chs.length,fr=chs[0].length,data=fr*nc*3,buf=new ArrayBuffer(44+data),v=new DataView(buf),b=new Uint8Array(buf);
+  const str=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i);};
+  str(0,"RIFF");v.setUint32(4,36+data,true);str(8,"WAVE");str(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);
+  v.setUint16(22,nc,true);v.setUint32(24,sr,true);v.setUint32(28,sr*nc*3,true);v.setUint16(32,nc*3,true);v.setUint16(34,24,true);
+  str(36,"data");v.setUint32(40,data,true);
+  let o=44;for(let f=0;f<fr;f++)for(let c=0;c<nc;c++){const x=Math.max(-8388608,Math.min(8388607,Math.round(chs[c][f]*8388608)));b[o++]=x&255;b[o++]=(x>>8)&255;b[o++]=(x>>16)&255;}
+  return b;
+}
+$("btnSave").onclick=async()=>{
+  if(!ed.L)return;const [gl,gr]=gains();
+  let chs=[ed.L.map(x=>x*gl),ed.R.map(x=>x*gr)],sr=ed.sr,clip=0;
+  for(const c of chs)for(const x of c)if(Math.abs(x)>1)clip++;
+  if(clip)log(t("clipWarn",clip),"l-err");
+  if($("selRate").value!=="native"&&+$("selRate").value!==sr){sr=+$("selRate").value;chs=await resample(chs,ed.sr,sr);}
+  const name=`${ed.name.replace(/\.wav$/i,"")}_edit.wav`;download(encodeWav(chs,sr),name,"audio/wav");log(t("saved",name),"l-ok");
+};
+$("btnOpen").onclick=()=>$("fileIn").click();
+$("fileIn").onchange=()=>{const f=$("fileIn").files[0];if(f)openFile(f);$("fileIn").value="";};
+document.addEventListener("dragover",e=>e.preventDefault());
+document.addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)openFile(f);});
+async function decodeFile(f){
+  const ab=await f.arrayBuffer(),info=probeAudio(ab);
+  let res=parseWav(ab)||parseAiff(ab);
+  if(!res){ // compressed: decode at the file's own rate when known, so nothing is resampled twice
+    const rate=info.sr||ctx().sampleRate;
+    let dec;try{dec=await new OfflineAudioContext(1,1,rate).decodeAudioData(ab.slice(0));}catch(e){dec=await ctx().decodeAudioData(ab.slice(0));}
+    res={sr:dec.sampleRate,chs:[...Array(dec.numberOfChannels)].map((_,i)=>dec.getChannelData(i))};
+    if(!info.ch)info.ch=dec.numberOfChannels;if(!info.sr)info.sr=dec.sampleRate;
+  }
+  if(!info.ch)info.ch=res.chs.length;if(!info.sr)info.sr=res.sr;
+  const dur=res.chs[0].length/res.sr;
+  if(!info.kbps&&dur>0){info.kbps=Math.round(f.size*8/dur/1000);info.mode=info.mode==="vbr"?"vbr":(info.pcm?null:"avg");}
+  Object.assign(info,{file:f.name,size:f.size});
+  return {L:Float32Array.from(res.chs[0]),R:Float32Array.from(res.chs[1]||res.chs[0]),sr:res.sr,info};
+}
+async function openFile(f){
+  try{const d=await decodeFile(f);
+    loadEditor(d.L,d.R,d.sr,f.name.replace(/\.[^.]+$/,""),d.info);
+    log(f.name+": "+$("edSrc").children[1].textContent,"l-ok");
+  }catch(e){log(t("openErr",e.message),"l-err");}
+}
+/* identify the container/codec and read rate, bits, channels, bitrate from the headers */
+function probeAudio(ab){
+  const b=new Uint8Array(ab),v=new DataView(ab),s=(o,n)=>String.fromCharCode(...b.subarray(o,o+n));
+  if(s(0,4)==="RIFF"&&s(8,4)==="WAVE"){
+    let p=12;while(p+8<=b.length){const id=s(p,4),sz=v.getUint32(p+4,true);
+      if(id==="fmt "){let tag=v.getUint16(p+8,true);const ch=v.getUint16(p+10,true),sr=v.getUint32(p+12,true),bits=v.getUint16(p+22,true);
+        if(tag===0xFFFE&&sz>=40)tag=v.getUint16(p+32,true);
+        const names={1:"WAV · PCM",3:"WAV · PCM float",2:"WAV · ADPCM",6:"WAV · A-law",7:"WAV · µ-law",0x55:"WAV · MP3"};
+        return {fmt:names[tag]||"WAV · codec 0x"+tag.toString(16),sr,ch,bits:[1,3].includes(tag)?bits:0,float:tag===3,pcm:[1,3].includes(tag),kbps:[1,3].includes(tag)?Math.round(sr*bits*ch/1000):0};}
+      p+=8+sz+(sz&1);}
+    return {fmt:"WAV"};
+  }
+  if(s(0,4)==="FORM"&&(s(8,4)==="AIFF"||s(8,4)==="AIFC")){
+    const a=parseAiff(ab,true);return a?{fmt:s(8,4)==="AIFC"?"AIFF-C · PCM":"AIFF · PCM",sr:a.sr,ch:a.ch,bits:a.bits,pcm:true,kbps:Math.round(a.sr*a.bits*a.ch/1000)}:{fmt:"AIFF"};
+  }
+  if(s(0,4)==="fLaC"){const d=b;const sr=(d[18]<<12)|(d[19]<<4)|(d[20]>>4),ch=((d[20]>>1)&7)+1,bits=(((d[20]&1)<<4)|(d[21]>>4))+1;
+    return {fmt:"FLAC (lossless)",sr,ch,bits};}
+  if(s(0,4)==="OggS"){const i=s(0,Math.min(200,b.length));
+    if(i.includes("OpusHead"))return {fmt:"Ogg · Opus",sr:48000,ch:b[i.indexOf("OpusHead")+9]};
+    const k=i.indexOf("vorbis");if(k>0)return {fmt:"Ogg · Vorbis",ch:b[k+10],sr:v.getUint32(k+11,true)};
+    if(i.includes("FLAC"))return {fmt:"Ogg · FLAC"};return {fmt:"Ogg"};}
+  if(s(4,4)==="ftyp"){const brand=s(8,4);return {fmt:(brand.trim()==="M4A"||brand==="mp42"||brand==="isom"?"MP4/M4A · AAC":"MP4 ("+brand.trim()+")")};}
+  // MP3: skip ID3v2, find the first frame header
+  let o=0;if(s(0,3)==="ID3")o=10+((b[6]&127)<<21|(b[7]&127)<<14|(b[8]&127)<<7|(b[9]&127));
+  for(let n=0;o+4<b.length&&n<65536;o++,n++){
+    if(b[o]!==0xFF||(b[o+1]&0xE0)!==0xE0)continue;
+    const ver=(b[o+1]>>3)&3,layer=(b[o+1]>>1)&3,bi=b[o+2]>>4,si=(b[o+2]>>2)&3,chm=b[o+3]>>6;
+    if(ver===1||layer===0||bi===0||bi===15||si===3)continue;
+    const v1=ver===3,lname={1:"III",2:"II",3:"I"}[layer];
+    const tbl=v1?(layer===1?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:layer===2?[0,32,48,56,64,80,96,112,128,160,192,224,256,320,384]:[0,32,64,96,128,160,192,224,256,288,320,352,384,416,448])
+                :(layer===3?[0,32,48,56,64,80,96,112,128,144,160,176,192,224,256]:[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160]);
+    const sr=[44100,48000,32000][si]/(v1?1:ver===2?2:4);
+    const head=s(o,Math.min(200,b.length-o)),isVbr=head.includes("Xing")||head.includes("VBRI");
+    let kb=tbl[bi];
+    if(head.includes("Info")||isVbr){ // tag frame: read the bitrate of the next (audio) frame
+      const pad=(b[o+2]>>1)&1,flen=layer===3?(Math.floor(12000*kb/sr)+pad)*4:Math.floor((layer===1&&!v1?72000:144000)*kb/sr)+pad,q=o+flen;
+      if(q+4<b.length&&b[q]===0xFF&&(b[q+1]&0xE0)===0xE0)kb=tbl[b[q+2]>>4];
+    }
+    return {fmt:(layer===1?"MP3":"MPEG")+` (MPEG-${v1?"1":ver===2?"2":"2.5"} Layer ${lname})`,sr,ch:chm===3?1:2,bits:0,kbps:isVbr?0:kb,mode:isVbr?"vbr":"cbr"};
+  }
+  return {fmt:"?"};
+}
+/* AIFF / AIFF-C PCM (big endian) */
+function parseAiff(ab,headerOnly){
+  const v=new DataView(ab),b=new Uint8Array(ab),s=(o,n)=>String.fromCharCode(...b.subarray(o,o+n));
+  if(b.length<12||s(0,4)!=="FORM"||!["AIFF","AIFC"].includes(s(8,4)))return null;
+  let p=12,c=null,d=null;
+  while(p+8<=b.length){const id=s(p,4),sz=v.getUint32(p+4);
+    if(id==="COMM"){const e=v.getUint16(p+16),m=v.getUint32(p+18);c={ch:v.getUint16(p+8),fr:v.getUint32(p+10),bits:v.getUint16(p+14),sr:Math.round(m*Math.pow(2,(e&0x7fff)-16383-31)),comp:sz>=22?s(p+26,4):"NONE"};}
+    if(id==="SSND")d={o:p+16+v.getUint32(p+8)};
+    p+=8+sz+(sz&1);}
+  if(!c)return null;
+  if(headerOnly)return c;
+  if(!d||!["NONE","twos","sowt"].includes(c.comp)||![8,16,24,32].includes(c.bits))return null;
+  const le=c.comp==="sowt",by=c.bits/8,chs=[...Array(c.ch)].map(()=>new Float32Array(c.fr));
+  for(let f=0;f<c.fr;f++)for(let k=0;k<c.ch;k++){const o=d.o+(f*c.ch+k)*by;if(o+by>b.length)break;let x;
+    if(c.bits===8)x=v.getInt8(o)/128;else if(c.bits===16)x=v.getInt16(o,le)/32768;
+    else if(c.bits===24){let i=le?(b[o]|b[o+1]<<8|b[o+2]<<16):(b[o]<<16|b[o+1]<<8|b[o+2]);if(i&0x800000)i-=0x1000000;x=i/8388608;}
+    else x=v.getInt32(o,le)/2147483648;chs[k][f]=x;}
+  return {sr:c.sr,chs};
+}
+function parseWav(ab){
+  const v=new DataView(ab),s=(o,n)=>String.fromCharCode(...new Uint8Array(ab,o,n));
+  if(ab.byteLength<12||s(0,4)!=="RIFF"||s(8,4)!=="WAVE")return null;
+  let p=12,fmt=null,data=null;
+  while(p+8<=ab.byteLength){const id=s(p,4),sz=v.getUint32(p+4,true);
+    if(id==="fmt "){fmt={tag:v.getUint16(p+8,true),nc:v.getUint16(p+10,true),sr:v.getUint32(p+12,true),bits:v.getUint16(p+22,true)};
+      if(fmt.tag===0xFFFE&&sz>=40)fmt.tag=v.getUint16(p+32,true);}
+    if(id==="data")data={o:p+8,n:Math.min(sz,ab.byteLength-p-8)};p+=8+sz+(sz&1);}
+  if(!fmt||!data)return null;
+  const tag=fmt.tag,by=fmt.bits/8,fr=Math.floor(data.n/(by*fmt.nc));
+  if(!((tag===1&&[16,24,32].includes(fmt.bits))||(tag===3&&fmt.bits===32)))return null;
+  const chs=[...Array(fmt.nc)].map(()=>new Float32Array(fr));
+  for(let f=0;f<fr;f++)for(let c=0;c<fmt.nc;c++){const o=data.o+(f*fmt.nc+c)*by;let x;
+    if(tag===3)x=v.getFloat32(o,true);
+    else if(fmt.bits===16)x=v.getInt16(o,true)/32768;
+    else if(fmt.bits===24){let i=v.getUint8(o)|(v.getUint8(o+1)<<8)|(v.getUint8(o+2)<<16);if(i&0x800000)i-=0x1000000;x=i/8388608;}
+    else x=v.getInt32(o,true)/2147483648;
+    chs[c][f]=x;}
+  return {sr:fmt.sr,chs};
+}
+
+function renderSrc(){
+  if(!ed.L){$("edSrc").innerHTML="";return;}
+  const s=ed.src||{},chTxt=n=>n===1?t("chMono"):n===2?t("chStereo"):t("chN",n);
+  const rows=[];
+  if(s.pedal)rows.push(["srcLbl",t("fromPedal")]);
+  else if(s.fmt){
+    const parts=[s.fmt];
+    if(s.sr)parts.push(s.sr.toLocaleString()+" Hz");
+    parts.push(s.bits?s.bits+" bit"+(s.float?" float":""):t("compressed"));
+    if(s.ch)parts.push(chTxt(s.ch));
+    if(s.kbps)parts.push(`${s.kbps} kbps${s.mode?" "+t(s.mode):""}`);
+    rows.push(["srcLbl",parts.join(" · ")]);
+    if(s.size)rows.push(["",t("fileSize",s.file,(s.size/1048576).toFixed(2)+" MB")]);
+  }
+  rows.push(["editLbl",t("editorFmt",ed.sr.toLocaleString(),chTxt(s.ch===1?1:2))+" · "+fmtTime(ed.L.length/ed.sr)]);
+  rows.push(["pedalLbl",t("pedalTarget",(ed.sr!==NAND.rate?t("resampleNote",ed.sr.toLocaleString()):"")+(s.ch===1?t("monoNote"):""))]);
+  $("edSrc").innerHTML=rows.map(([k,v])=>`<div>${k?t(k):""}</div><div>${v}</div>`).join("");
+}
+
+applyLang();
+libLoad();
+log(t("ready"));
+
+</script>
+</body>
+</html>
