@@ -1,0 +1,485 @@
+<!-- Pocket SCION Editor - firmware originale Instruo 1.0.x - non ufficiale -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket SCÍON Editor</title>
+<style>
+:root{
+  --bg:#141210; --panel:#1d1a17; --panel2:#25211d; --line:#3a332c;
+  --text:#ece4d8; --mute:#9a8f82; --gold:#d6a84e; --gold2:#f0c977; --red:#d86a5a; --green:#7fb069;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#100e0c;position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:0;letter-spacing:.08em;font-weight:600}
+h1 span{color:var(--gold)}
+.status{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:#555}
+.dot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.wait{background:var(--gold)}
+.dot.err{background:var(--red)}
+.grow{flex:1}
+button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.primary{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:600}
+button.on{background:var(--gold);color:#1a1408;border-color:var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+section h2{margin:0 0 12px;font-size:13px;letter-spacing:.12em;color:var(--gold);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs button{flex:1;min-width:140px}
+.keys{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0}
+.key{height:64px;border-radius:6px;border:1px solid var(--line);background:#eee6d8;color:#3a2f22;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:12px;cursor:pointer;user-select:none}
+.key.black{background:#3b342d;color:#cbbfae}
+.key.on{background:var(--gold);color:#1a1408;border-color:var(--gold2)}
+.key.black.on{background:#b58a3a;color:#1a1408}
+.voices{display:grid;grid-template-columns:110px repeat(5,1fr);gap:8px;align-items:center}
+.voices .h{color:var(--mute);font-size:12px;text-align:center}
+.voices .l{color:var(--mute);font-size:13px}
+.sensor{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.metric{background:var(--panel2);border-radius:8px;padding:8px 10px}
+.metric b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.metric small{color:var(--mute)}
+canvas{width:100%;height:70px;background:var(--panel2);border-radius:8px;margin-top:8px}
+.note{color:var(--mute);font-size:13px}
+.warn{color:var(--gold2)}
+#log{background:#0c0b0a;border-radius:8px;padding:8px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;max-height:220px;overflow:auto;white-space:pre-wrap;color:#b9ad9c}
+details summary{cursor:pointer;color:var(--mute)}
+.ports{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:10px;font-size:13px}
+.save{font-size:12px;color:var(--mute)}
+.save.pending{color:var(--gold2)}
+@media (max-width:640px){
+  .voices{grid-template-columns:80px repeat(5,1fr);gap:4px}
+  .voices select{padding:4px 2px;font-size:13px}
+  .key{height:52px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>POCKET <span>SCÍON</span> EDITOR</h1>
+  <div class="status"><div id="dot" class="dot"></div><span id="statusText">Non collegato</span></div>
+  <div class="grow"></div>
+  <span id="saveState" class="save"></span>
+  <button id="btnConnect" class="primary">Collega</button>
+  <button id="btnSync" disabled>Rileggi</button>
+</header>
+
+<main>
+  <section id="secConn">
+    <h2>COLLEGAMENTO</h2>
+    <div class="note">Collega il Pocket SCÍON via USB (firmware originale Instruō 1.0.x), poi premi <b>Collega</b>. Serve Chrome o Edge su computer, oppure Chrome su Android con cavo OTG. Il browser chiederà il permesso per i messaggi SysEx.</div>
+    <div class="ports">
+      <span>Ingresso MIDI</span><select id="selIn"></select>
+      <span>Uscita MIDI</span><select id="selOut"></select>
+    </div>
+    <div class="note" id="fwInfo" style="margin-top:8px"></div>
+  </section>
+
+  <section>
+    <h2>STRUMENTO</h2>
+    <div class="row tabs" id="instTabs"></div>
+    <div class="note" style="margin-top:8px">Il tasto attivo è lo strumento selezionato sul Pocket SCÍON. Cambiarlo qui lo cambia anche sullo strumento.</div>
+  </section>
+
+  <section>
+    <h2>SCALA E RATCHETING <span id="instName" style="color:var(--text)"></span></h2>
+    <div class="row">
+      <div style="flex:2;min-width:180px"><select id="selScale"></select></div>
+      <div style="flex:1;min-width:90px"><select id="selRoot"></select></div>
+      <button id="btnApplyScale">Applica scala</button>
+      <button id="btnRatchet">Ratcheting: OFF</button>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="note">Tocca i tasti per attivare o disattivare le singole note. Ogni modifica viene inviata subito.</div>
+  </section>
+
+  <section>
+    <h2>VOCI E MIDI</h2>
+    <div class="row" style="margin-bottom:12px">
+      <button id="btnSingle">Canale singolo</button>
+      <button id="btnMulti">Multicanale</button>
+      <span class="note">Singolo = tutte le voci sul canale 1 · Multi = voci sui canali 1–5</span>
+    </div>
+    <div class="voices" id="voices"></div>
+  </section>
+
+  <section>
+    <h2>SENSORE (DAL VIVO)</h2>
+    <div class="sensor">
+      <div class="metric"><small>Min</small><b id="mMin">–</b></div>
+      <div class="metric"><small>Max</small><b id="mMax">–</b></div>
+      <div class="metric"><small>Media</small><b id="mAvg">–</b></div>
+      <div class="metric"><small>Delta</small><b id="mDelta">–</b></div>
+      <div class="metric"><small>Varianza</small><b id="mVar">–</b></div>
+      <div class="metric"><small>Deviazione</small><b id="mDev">–</b></div>
+    </div>
+    <canvas id="graph" width="900" height="70"></canvas>
+    <div class="note">Tempi tra gli impulsi dell'oscillatore del sensore, in millisecondi.</div>
+  </section>
+
+  <section>
+    <details>
+      <summary>Registro messaggi SysEx (per la diagnosi)</summary>
+      <div class="row" style="margin:8px 0"><button id="btnClearLog">Pulisci</button><label class="note"><input type="checkbox" id="chkLogData"> mostra anche i dati del sensore</label></div>
+      <div id="log"></div>
+    </details>
+    <p class="note" style="margin-bottom:0">Editor non ufficiale, ricostruito dall'app Pocket SCION Controller 1.0.4. Protocollo: SysEx Instruō (00 16 19), dati divisi in nibble.</p>
+  </section>
+</main>
+
+<script id="proto">
+// ===== Protocollo Pocket SCION (ricostruito da Pocket SCION Controller 1.0.4) =====
+const PS = (() => {
+  const MFR = [0x00, 0x16, 0x19];             // ID produttore Instruō
+  const CONTROLLER_VERSION = [1, 0, 4, 0];     // versione che l'app dichiara
+  // comandi app -> strumento: [codice, lunghezza dati]
+  const CMD = { HELLO: 0, SELECT_INSTRUMENT: 2, INSTRUMENT: 3, VOICE: 4, CHANNELS: 5, REQUEST_STATE: 7 };
+  // messaggi strumento -> app: tipo -> lunghezza dati
+  const IN_LEN = { 1: 4, 2: 1, 5: 6, 6: 38, 8: 1, 9: 24, 10: 2 };
+
+  // Pacchetto [cmd, ...dati] -> uno o più SysEx (max 16 byte di pacchetto per SysEx)
+  function encode(cmd, data) {
+    const pkt = [cmd, ...data].map(b => b & 0xff);
+    const out = [];
+    for (let i = 0; i < pkt.length; i += 16) {
+      const chunk = pkt.slice(i, i + 16);
+      const nib = [];
+      chunk.forEach(b => { nib.push(b & 0x0f); nib.push((b >> 4) & 0x0f); });
+      if (i === 0) nib[0] |= 0x10;               // inizio pacchetto
+      out.push([0xf0, ...MFR, ...nib, 0xf7]);
+    }
+    return out;
+  }
+
+  // Decodificatore con stato (i pacchetti lunghi arrivano in più SysEx)
+  function Decoder(onMessage) {
+    let lo = null, type = null, need = 0, buf = [];
+    const reset = () => { lo = null; type = null; need = 0; buf = []; };
+    return function feed(bytes) {
+      // bytes: SysEx completo F0 ... F7
+      if (bytes[0] !== 0xf0) return;
+      let end = bytes.length;
+      if (bytes[end - 1] === 0xf7) end--;
+      if (bytes[1] !== MFR[0] || bytes[2] !== MFR[1] || bytes[3] !== MFR[2]) return;
+      for (let i = 4; i < end; i++) {
+        const b = bytes[i];
+        if (((b >> 4) & 3) === 1) reset();       // nuovo pacchetto
+        if (lo === null) { lo = b; continue; }
+        const v = ((b << 4) | (lo & 0x0f)) & 0xff;
+        lo = null;
+        if (type === null) {
+          if (!(v in IN_LEN)) { reset(); continue; }
+          type = v; need = IN_LEN[v]; buf = [];
+          if (need === 0) { onMessage(type, []); reset(); }
+          continue;
+        }
+        buf.push(v);
+        if (buf.length >= need) { onMessage(type, buf.slice()); reset(); }
+      }
+    };
+  }
+
+  const s8 = b => (b > 127 ? b - 256 : b);
+  const u32 = (a, o) => (a[o] | (a[o + 1] << 8) | (a[o + 2] << 16) | (a[o + 3] << 24)) >>> 0;
+  const f32 = (a, o) => new DataView(new Uint8Array(a.slice(o, o + 4)).buffer).getFloat32(0, true);
+
+  // Stato completo (tipo 6, 38 byte)
+  function parseState(d) {
+    const st = { current: d[0], instruments: [], voices: [] };
+    for (let i = 0; i < 4; i++) {
+      const o = 2 + i * 4;
+      st.instruments.push({ mask: (d[o] | (d[o + 1] << 8)) & 0xfff, ratchet: d[o + 2] ? 1 : 0, extra: d[o + 3] });
+    }
+    for (let v = 0; v < 5; v++) {
+      const o = 18 + v * 4;
+      st.voices.push({ range: d[o], offset: s8(d[o + 1]), channel: d[o + 2], cc: d[o + 3] });
+    }
+    return st;
+  }
+
+  function parseSample(d) {
+    return {
+      min: u32(d, 0) / 1000, max: u32(d, 4) / 1000, avg: u32(d, 8) / 1000,
+      delta: f32(d, 12) / 1000, variance: f32(d, 16) / 1e6, deviation: f32(d, 20) / 1000,
+    };
+  }
+
+  const msg = {
+    hello: () => encode(CMD.HELLO, CONTROLLER_VERSION),
+    requestState: () => encode(CMD.REQUEST_STATE, [0]),
+    selectInstrument: i => encode(CMD.SELECT_INSTRUMENT, [i]),
+    instrument: (i, ins) => encode(CMD.INSTRUMENT, [i, 0, ins.mask & 0xff, (ins.mask >> 8) & 0x0f, ins.ratchet ? 1 : 0, ins.extra || 0]),
+    voice: (v, vo) => encode(CMD.VOICE, [v, vo.range, vo.offset & 0xff, vo.channel, vo.cc]),
+    channels: chs => encode(CMD.CHANNELS, [chs.every(c => c === chs[0]) ? 0 : 1, ...chs]),
+  };
+
+  return { encode, Decoder, parseState, parseSample, msg, IN_LEN };
+})();
+if (typeof module !== 'undefined') module.exports = PS;
+</script>
+
+<script>
+// ===== Dati dell'app =====
+const INSTRUMENTS = ["SECRET GARDEN", "FUNGAL WAVES", "TREEBEARD'S KOTO", "SOIL CIRCUITS"];
+const NOTE_NAMES = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+const BLACK = [1, 3, 6, 8, 10];
+// maschere delle scale come nell'app (bit n = semitono n sopra la tonica)
+const SCALES = [
+  ["Chromatic", 0xfff], ["Major Triad", 0x091], ["Major Pentatonic", 0x295], ["Major 7th", 0x891],
+  ["Ionian", 0xab5], ["Lydian", 0xad5], ["Mixolydian", 0x6b5], ["Augmented Ionian #5", 0xb35],
+  ["Whole Tone", 0x555], ["Minor Triad", 0x089], ["Minor 7th", 0x489], ["Minor Pentatonic", 0x4a9],
+  ["Diminished", 0x249], ["Aeolian", 0x5ad], ["Harmonic Minor", 0x9ad], ["Dorian", 0x6ad],
+  ["Phrygian", 0x5ab], ["Locrian", 0x56b], ["Super Locrian", 0x35b], ["Gypsy Minor", 0xcf3],
+  ["Melodic Minor", 0xaad],
+];
+const rotate = (mask, root) => ((mask << root) | (mask >> (12 - root))) & 0xfff;
+
+const state = {
+  current: 0,
+  instruments: Array.from({ length: 4 }, () => ({ mask: 0xfff, ratchet: 0, extra: 0 })),
+  voices: Array.from({ length: 5 }, (_, i) => ({ range: 2, offset: 0, channel: 0, cc: 20 + i })),
+  synced: false,
+};
+
+let midi = null, input = null, output = null, connected = false, helloTimer = null;
+const $ = id => document.getElementById(id);
+const hex = a => a.map(b => b.toString(16).padStart(2, "0")).join(" ");
+
+function log(dir, bytes, note = "") {
+  const el = $("log");
+  el.textContent += `${dir} ${hex(bytes)}${note ? "  · " + note : ""}\n`;
+  if (el.textContent.length > 40000) el.textContent = el.textContent.slice(-30000);
+  el.scrollTop = el.scrollHeight;
+}
+
+function setStatus(kind, text) {
+  $("dot").className = "dot " + kind;
+  $("statusText").textContent = text;
+}
+
+// coda di invio con piccola pausa tra i messaggi
+const queue = [];
+let sending = false;
+function send(sysexList, note) {
+  for (const s of sysexList) queue.push([s, note]);
+  pump();
+}
+function pump() {
+  if (sending) return;
+  const item = queue.shift();
+  if (!item) return;
+  if (!output) { queue.length = 0; return; }
+  sending = true;
+  const [s, note] = item;
+  try { output.send(s); log("→", s, note); } catch (e) { log("!", [], "errore invio: " + e.message); }
+  setTimeout(() => { sending = false; pump(); }, 25);
+}
+
+// ===== Ricezione =====
+const decoder = PS.Decoder((type, d) => {
+  switch (type) {
+    case 1: {
+      const [ma, mi, pa] = d;
+      $("fwInfo").textContent = `Firmware Pocket SCÍON: v${ma}.${mi}.${pa}`;
+      if (ma === 1 && mi === 0) {
+        connected = true; clearTimeout(helloTimer);
+        setStatus("ok", "Collegato");
+        $("btnSync").disabled = false;
+        send(PS.msg.requestState(), "richiesta stato");
+      } else {
+        setStatus("err", `Versione non supportata (v${ma}.${mi}.${pa})`);
+      }
+      break;
+    }
+    case 2: state.current = d[0]; render(); break;
+    case 5: {
+      for (let v = 0; v < 5; v++) state.voices[v].channel = d[v + 1];
+      render(); break;
+    }
+    case 6: {
+      const st = PS.parseState(d);
+      state.current = st.current; state.instruments = st.instruments; state.voices = st.voices; state.synced = true;
+      render(); break;
+    }
+    case 9: showSample(PS.parseSample(d)); break;
+    case 10: {
+      const s = $("saveState");
+      s.textContent = d[0] ? "Salvataggio in corso…" : "Salvato";
+      s.className = "save" + (d[0] ? " pending" : "");
+      break;
+    }
+  }
+});
+
+let lastType = null;
+function onMidiMessage(e) {
+  const bytes = Array.from(e.data);
+  if (bytes[0] !== 0xf0) return;
+  // tipo del pacchetto (i pezzi successivi ereditano quello dell'inizio)
+  if (bytes.length > 5 && ((bytes[4] >> 4) & 3) === 1) lastType = ((bytes[5] & 0x0f) << 4) | (bytes[4] & 0x0f);
+  if (lastType !== 9 || $("chkLogData").checked) log("←", bytes, lastType !== null ? "tipo " + lastType : "");
+  decoder(bytes);
+}
+
+// ===== Collegamento =====
+function fillPorts() {
+  const ins = [...midi.inputs.values()], outs = [...midi.outputs.values()];
+  const pick = list => list.find(p => /scion|instruo/i.test(p.name)) || list[0];
+  for (const [sel, list] of [[$("selIn"), ins], [$("selOut"), outs]]) {
+    const prev = sel.value;
+    sel.innerHTML = list.map(p => `<option value="${p.id}">${p.name}</option>`).join("") || "<option value=''>(nessuna porta)</option>";
+    const keep = list.find(p => p.id === prev);
+    sel.value = keep ? keep.id : (pick(list)?.id || "");
+  }
+}
+
+function openPorts() {
+  if (input) input.onmidimessage = null;
+  input = midi.inputs.get($("selIn").value) || null;
+  output = midi.outputs.get($("selOut").value) || null;
+  connected = false; $("btnSync").disabled = true;
+  if (!input || !output) { setStatus("err", "Porte MIDI non trovate"); return; }
+  input.onmidimessage = onMidiMessage;
+  setStatus("wait", "In attesa del Pocket SCÍON…");
+  send(PS.msg.hello(), "saluto (controller 1.0.4)");
+  clearTimeout(helloTimer);
+  helloTimer = setTimeout(() => {
+    if (!connected) setStatus("err", "Nessuna risposta: firmware originale installato? Porta giusta?");
+  }, 2500);
+}
+
+$("btnConnect").onclick = async () => {
+  if (!navigator.requestMIDIAccess) {
+    setStatus("err", "Questo browser non supporta Web MIDI (usa Chrome o Edge)");
+    return;
+  }
+  try {
+    midi = await navigator.requestMIDIAccess({ sysex: true });
+  } catch (e) {
+    setStatus("err", "Permesso SysEx negato");
+    return;
+  }
+  midi.onstatechange = () => { fillPorts(); };
+  fillPorts();
+  openPorts();
+};
+$("selIn").onchange = $("selOut").onchange = () => midi && openPorts();
+$("btnSync").onclick = () => send(PS.msg.requestState(), "richiesta stato");
+
+// ===== Interfaccia =====
+function buildUI() {
+  $("instTabs").innerHTML = INSTRUMENTS.map((n, i) => `<button data-i="${i}">${n}</button>`).join("");
+  $("instTabs").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    state.current = +b.dataset.i; render();
+    send(PS.msg.selectInstrument(state.current), "strumento " + INSTRUMENTS[state.current]);
+  };
+
+  $("selScale").innerHTML = `<option value="-1" id="optCustom" hidden>— personalizzata —</option>` +
+    SCALES.map((s, i) => `<option value="${i}">${s[0]}</option>`).join("");
+  $("selRoot").innerHTML = NOTE_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+  $("btnApplyScale").onclick = () => {
+    const ins = state.instruments[state.current];
+    if (+$("selScale").value < 0) return;
+    ins.mask = rotate(SCALES[+$("selScale").value][1], +$("selRoot").value);
+    render(); sendInstrument();
+  };
+  $("btnRatchet").onclick = () => {
+    const ins = state.instruments[state.current];
+    ins.ratchet = ins.ratchet ? 0 : 1; render(); sendInstrument();
+  };
+
+  $("keys").innerHTML = NOTE_NAMES.map((n, i) => `<div class="key${BLACK.includes(i) ? " black" : ""}" data-n="${i}">${n}</div>`).join("");
+  $("keys").onclick = e => {
+    const k = e.target.closest(".key"); if (!k) return;
+    const ins = state.instruments[state.current];
+    const m = ins.mask ^ (1 << +k.dataset.n);
+    if (!m) return; // almeno una nota
+    ins.mask = m; render(); sendInstrument();
+  };
+
+  const opt = (vals, lab = v => v) => vals.map(v => `<option value="${v}">${lab(v)}</option>`).join("");
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  let html = `<div></div>` + range(1, 5).map(v => `<div class="h">Voce ${v}</div>`).join("");
+  const rows = [
+    ["range", "Ottave", opt(range(1, 5))],
+    ["offset", "Spostamento", opt(range(-2, 2), v => (v > 0 ? "+" : "") + v)],
+    ["channel", "Canale MIDI", opt(range(0, 15), v => v + 1)],
+    ["cc", "CC MIDI", opt(range(0, 127))],
+  ];
+  for (const [key, label, options] of rows) {
+    html += `<div class="l">${label}</div>` + range(0, 4).map(v => `<select data-k="${key}" data-v="${v}">${options}</select>`).join("");
+  }
+  $("voices").innerHTML = html;
+  $("voices").onchange = e => {
+    const s = e.target; if (s.tagName !== "SELECT") return;
+    const v = +s.dataset.v, k = s.dataset.k;
+    state.voices[v][k] = +s.value;
+    if (k === "channel") sendChannels();
+    else send(PS.msg.voice(v, state.voices[v]), `voce ${v + 1}`);
+  };
+  $("btnSingle").onclick = () => { state.voices.forEach(v => v.channel = 0); render(); sendChannels(); };
+  $("btnMulti").onclick = () => { state.voices.forEach((v, i) => v.channel = i); render(); sendChannels(); };
+  $("btnClearLog").onclick = () => { $("log").textContent = ""; };
+}
+
+function sendInstrument() {
+  const i = state.current;
+  send(PS.msg.instrument(i, state.instruments[i]), "scala/ratcheting " + INSTRUMENTS[i]);
+}
+function sendChannels() {
+  send(PS.msg.channels(state.voices.map(v => v.channel)), "canali MIDI");
+}
+
+function render() {
+  [...$("instTabs").children].forEach((b, i) => b.classList.toggle("on", i === state.current));
+  const ins = state.instruments[state.current];
+  $("instName").textContent = "· " + INSTRUMENTS[state.current];
+  [...$("keys").children].forEach((k, i) => k.classList.toggle("on", !!(ins.mask & (1 << i))));
+  $("btnRatchet").textContent = "Ratcheting: " + (ins.ratchet ? "ON" : "OFF");
+  $("btnRatchet").classList.toggle("on", !!ins.ratchet);
+  // scala riconosciuta?
+  let found = null;
+  for (let s = 0; s < SCALES.length && !found; s++)
+    for (let r = 0; r < 12; r++) if (rotate(SCALES[s][1], r) === ins.mask) { found = [s, r]; break; }
+  $("optCustom").hidden = !!found;
+  if (found) { $("selScale").value = found[0]; $("selRoot").value = found[1]; }
+  else $("selScale").value = "-1";
+  document.querySelectorAll("#voices select").forEach(s => {
+    const val = state.voices[+s.dataset.v][s.dataset.k];
+    s.value = val;
+  });
+  const chs = state.voices.map(v => v.channel);
+  const single = chs.every(c => c === chs[0]);
+  $("btnSingle").classList.toggle("on", single);
+  $("btnMulti").classList.toggle("on", !single);
+}
+
+// ===== Sensore =====
+const hist = [];
+function showSample(s) {
+  const f = (x, d = 2) => (isFinite(x) ? x.toFixed(d) : "–");
+  $("mMin").textContent = f(s.min); $("mMax").textContent = f(s.max); $("mAvg").textContent = f(s.avg);
+  $("mDelta").textContent = f(s.delta, 3); $("mVar").textContent = f(s.variance, 4); $("mDev").textContent = f(s.deviation, 3);
+  hist.push(s.avg); if (hist.length > 300) hist.shift();
+  const c = $("graph"), g = c.getContext("2d");
+  g.clearRect(0, 0, c.width, c.height);
+  if (hist.length < 2) return;
+  const lo = Math.min(...hist), hi = Math.max(...hist), span = hi - lo || 1;
+  g.strokeStyle = "#d6a84e"; g.lineWidth = 2; g.beginPath();
+  hist.forEach((v, i) => {
+    const x = (i / (hist.length - 1)) * c.width, y = c.height - 6 - ((v - lo) / span) * (c.height - 12);
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  });
+  g.stroke();
+}
+
+buildUI();
+render();
+</script>
+</body>
+</html>
