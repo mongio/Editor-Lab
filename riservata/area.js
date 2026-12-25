@@ -86,6 +86,6 @@
     };
     $('see').onchange = () => { $('pw').type = $('see').checked ? 'text' : 'password'; };
   }
-  $('exit').onclick = ev => { ev.preventDefault(); store.set(null); location.href = location.pathname; };
+  $('exit').onclick = ev => { ev.preventDefault(); store.set(null); location.replace(LOCAL ? location.pathname : '../'); };   /* locked, and back to Editor Lab */
   start();
 })();
