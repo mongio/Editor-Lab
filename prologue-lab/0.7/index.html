@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prologue Lab</title>
+<style>
+:root{--bg:#f4f2ee;--card:#fff;--ink:#1d1c1a;--dim:#66625b;--line:#d9d4ca;--acc:#8a4b1f;--ok:#24683f;--bad:#a3271b;--okbg:#e6f1e9;--badbg:#f8e7e4}
+@media(prefers-color-scheme:dark){:root{--bg:#161513;--card:#201e1b;--ink:#efece5;--dim:#a8a297;--line:#3a3732;--acc:#e0a06a;--ok:#86cf9f;--bad:#f2978c;--okbg:#1c2c22;--badbg:#36201d}}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}p{margin:0 0 10px}.dim{color:var(--dim)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
+section[inert]{opacity:.45}
+label.op{display:block;border:1px solid var(--line);border-radius:8px;padding:12px 12px 12px 40px;margin-bottom:8px;position:relative;cursor:pointer}
+label.op input{position:absolute;left:14px;top:17px}label.op:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+label.op b{display:block}label.op span{color:var(--dim);font-size:14px}
+button{font:inherit;font-weight:600;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:8px;padding:10px 16px;cursor:pointer}
+button.main{background:var(--acc);color:var(--card)}button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{border-radius:8px;padding:10px 12px;margin:12px 0 0;border:1px solid var(--line)}.msg.ok{background:var(--okbg);color:var(--ok);border-color:transparent}.msg.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.msg:empty{display:none}
+progress{width:100%;height:14px;accent-color:var(--acc);margin-top:12px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px}.chk input{margin-top:5px;flex:none}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+kbd{font:600 14px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--bg)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:20px;border-bottom:1px solid var(--line)}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--dim);padding:10px 14px}nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+ul.el{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}ul.el li{border-bottom:1px solid var(--line);padding:7px 0;display:flex;gap:10px;align-items:baseline;overflow-wrap:anywhere}
+ul.el .p{flex:0 0 108px;color:var(--dim);font-size:14px}ul.el label{display:flex;gap:10px;align-items:baseline;flex:1;cursor:pointer}ul.el:empty{display:none}
+input[type=file]{font:inherit;max-width:100%}details>summary{cursor:pointer}
+main:has(#pl:not([hidden])){max-width:1080px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.bar button{padding:8px 12px}.bar input[type=number],.bar input[type=search],.bar input[type=text],.ls input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.bar input[type=number]{width:84px}.sep{width:1px;align-self:stretch;background:var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;color:var(--dim)}.seg button[aria-pressed=true]{background:var(--acc);color:var(--card)}
+.lista{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:auto}
+.lista li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 12px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.lista li:last-child{border-bottom:0}.lista li[aria-selected=true]{background:color-mix(in srgb,var(--acc) 20%,var(--card))}.lista li.vuoto b{color:var(--dim);font-weight:400}.lista li.sopra{outline:2px dashed var(--acc);outline-offset:-2px}
+.lista .n{color:var(--dim);font-variant-numeric:tabular-nums}.lista b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lista .i{color:var(--dim);font-size:13px;text-align:right}.lista li.mod .n::after{content:'•';color:var(--acc);font-weight:700;margin-left:4px}
+.due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}.due h3,.ls h3{font-size:15px;margin:0 0 6px}
+#vp .lista{max-height:560px}#lt .lista{max-height:260px}
+.ls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}.ls label{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ls input{width:76px}.ls label>span{flex:0 0 12px;color:var(--dim)}.ls output{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a{color:var(--acc)}table.k{border-collapse:collapse;width:100%;font-size:15px}table.k td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}table.k td:first-child{width:42%}
+code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
+</style></head><body><main>
+<h1>Prologue Lab</h1>
+<p class="dim">Librarian, backup e firmware per Korg prologue 8 e 16 con sistema 2.10. Da aprire in Chrome su Mac o PC. Progetto personale, non legato a Korg.</p>
+<nav role="tablist" aria-label="Funzioni">
+<button role="tab" id="tl" aria-controls="pl" aria-selected="true">Librarian</button><button role="tab" id="tb" aria-controls="pb" aria-selected="false">Backup</button><button role="tab" id="tr" aria-controls="pr" aria-selected="false">Ripristino</button><button role="tab" id="tf" aria-controls="pf" aria-selected="false">Firmware</button></nav>
+
+<div role="tabpanel" id="pl" aria-labelledby="tl">
+<section><h2>Librarian</h2>
+<p>Leggi il prologue, riordina qui programmi, unità logue e Live Set, poi scrivi. Finché non premi «Scrivi» sullo strumento non cambia niente.</p>
+<div class="bar"><button class="main" id="lr">Leggi dal prologue</button><button id="lf">Apri file…</button><button id="lu" disabled>Annulla l’ultima modifica</button><button id="lw" disabled>Scrivi sul prologue</button></div>
+<input type="file" id="lfi" multiple hidden accept=".prologuelab,.prlgunit,.mnlgxdunit,.ntkdigunit,.prlgprog,.prlglib,.prlgpreset,.prog_bin,.syx">
+<progress id="lbar" max="1" value="0" hidden aria-label="Avanzamento"></progress>
+<div class="msg" id="ml" role="status" aria-live="polite"></div></section>
+<section id="lt" hidden><h2>Dai file aperti</h2><p class="dim">Seleziona qui che cosa ti serve, poi scegli la posizione di arrivo nell’elenco sotto.</p>
+<ul class="lista" id="tl2" role="listbox" aria-multiselectable="true" aria-label="Contenuto dei file"></ul>
+<div class="bar" style="margin:12px 0 0"><button id="tp">Metti nel librarian</button><button id="tt">Seleziona tutto</button><button id="tc">Chiudi i file</button></div></section>
+<section id="lv" hidden><div class="bar"><span class="seg" role="group" aria-label="Che cosa mostrare"><button id="gu" aria-pressed="true">Unità logue</button><button id="gp" aria-pressed="false">Programmi</button><button id="gl" aria-pressed="false">Live Set</button></span></div>
+<div class="bar" id="lb"><button id="le">Esporta</button><button id="lc">Carica file qui…</button><button id="ln">Rinomina</button><button id="ld">Svuota</button><span class="sep"></span><label for="lq">Posizione</label><input type="number" id="lq" min="1" max="500" value="1"><button id="ls">Scambia</button><button id="lk">Copia</button><span class="sep" id="lz"></span><input type="search" id="lh" placeholder="Cerca un programma" aria-label="Cerca un programma"></div>
+<label class="chk" id="su"><input type="checkbox" id="suc" checked><span>Quando sposto un’unità, aggiorno i programmi che la usano.</span></label>
+<label class="chk" id="sp"><input type="checkbox" id="spc" checked><span>Quando scambio due programmi, aggiorno i Live Set.</span></label>
+<div id="vu" class="due"></div><div id="vp" hidden><ul class="lista" id="pl2" role="listbox" aria-multiselectable="true" aria-label="Programmi"></ul></div><div id="vl" class="ls" hidden></div></section></div>
+
+<div role="tabpanel" id="pb" aria-labelledby="tb" hidden>
+<section><h2>Salva in un file</h2>
+<p>Scegli che cosa salvare. Con tutte le spunte il backup è completo. La pagina legge soltanto, due volte ogni dato, e non scrive niente sul prologue.</p>
+<ol><li>Accendi il prologue normalmente e collega il cavo USB.</li><li>Chiudi il Librarian Korg e gli altri programmi MIDI.</li><li>Salva il programma che stai modificando: suono e sequenza non salvati non entrano nel backup.</li></ol>
+<fieldset id="bp" style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:600;padding:0;margin-bottom:4px">Che cosa salvare</legend>
+<label class="chk"><input type="checkbox" value="p" checked><span>Programmi, con sequenze, Live Set, accordature e impostazioni</span></label>
+<label class="chk"><input type="checkbox" value="4" checked><span>Oscillatori</span></label>
+<label class="chk"><input type="checkbox" value="1" checked><span>Modulazioni</span></label>
+<label class="chk"><input type="checkbox" value="2" checked><span>Delay</span></label>
+<label class="chk"><input type="checkbox" value="3" checked><span>Riverberi</span></label>
+<div class="bar" style="margin:8px 0 0"><button id="bpt" type="button">Tutto</button><button id="bpn" type="button">Niente</button></div></fieldset>
+<details id="bm" style="margin-bottom:14px"><summary>Se le unità arrivano spezzate</summary>
+<p style="margin-top:8px">Leggile con il programma per Mac, poi scegli qui il file <code>Prologue_unita_….syx</code> e crea il backup. La pagina usa il codice del file solo per le unità che sul prologue hanno la stessa intestazione.</p>
+<input type="file" id="bmf" accept=".syx" aria-label="File delle unità lette dal Mac"><div class="msg" id="mbm" role="status"></div></details>
+<button class="main" id="bk">Crea il backup completo</button>
+<progress id="bbar" max="1" value="0" hidden aria-label="Avanzamento backup"></progress>
+<div class="msg" id="mb" role="status" aria-live="polite"></div>
+<p id="bdl" hidden style="margin-top:12px"><button id="bs">Scarica di nuovo il file</button></p>
+<ul class="el" id="bl"></ul></section></div>
+
+<div role="tabpanel" id="pr" aria-labelledby="tr" hidden>
+<section id="r1"><h2>1. File di backup</h2><input type="file" id="rf" accept=".prologuelab" aria-label="File di backup">
+<div class="msg" id="mr1" role="status"></div></section>
+<section id="r2" inert><h2>2. Confronto</h2>
+<p>Con il prologue acceso normalmente. Il confronto legge soltanto e trova che cosa è diverso dal file.</p>
+<button id="cf">Confronta con il prologue</button>
+<progress id="cbar" max="1" value="0" hidden aria-label="Avanzamento confronto"></progress>
+<div class="msg" id="mr2" role="status" aria-live="polite"></div></section>
+<section id="r3" hidden><h2>3. Ripristino</h2>
+<p>Qui c’è solo ciò che è diverso dal file. Togli la spunta a ciò che vuoi lasciare com’è. Il contenuto del file sostituisce quello che è ora nella stessa posizione.</p>
+<ul class="el" id="rl"></ul>
+<p style="margin-top:14px">Prima di scrivere scarico un backup dello stato attuale. Non spegnere e non staccare il cavo fino al messaggio finale.</p>
+<button class="main" id="rg">Ripristina</button>
+<progress id="rbar" max="1" value="0" hidden aria-label="Avanzamento ripristino"></progress></section>
+<section id="r4" hidden><h2>Esito</h2><div class="msg" id="mr3" role="status" aria-live="polite"></div></section></div>
+
+<div role="tabpanel" id="pf" aria-labelledby="tf" hidden>
+
+<section id="s1"><h2>1. Firmware</h2>
+<div id="kf" hidden><p>Questa pagina non contiene firmware Korg: serve il tuo file ufficiale 2.10. Dal <a href="https://www.korg.com/us/support/download/product/0/778/" target="_blank" rel="noopener">sito Korg</a> scarica «System Updater 2.10» per Win, anche se usi un Mac, e scegli qui lo ZIP. Va bene anche il file .vsb che contiene. Il file resta sul tuo computer. Conservalo: serve anche per tornare all’originale.</p>
+<div class="bar"><button class="main" id="kb">Scegli il file Korg…</button></div><input type="file" id="ki" hidden accept=".zip,.vsb"></div>
+<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.2</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. HOLD, nuovi arpeggi, lettura completa di unità e sequenze. Sperimentale: provato su un solo prologue-8.</span></label>
+<label class="op"><input type="radio" name="fw" value="prova"><b>Prova 2.11</b><span>Cambia solo una scritta: «Voice Spread» diventa «Mario Spread».</span></label>
+<label class="op"><input type="radio" name="fw" value="orig"><b>Originale Korg 2.10</b><span>Il file Korg intatto. Serve per tornare indietro o rimediare a un caricamento interrotto.</span></label>
+<div class="msg" id="m1">Controllo dei file…</div>
+<details style="margin-top:14px"><summary>Comandi di Prologue Lab 1.2</summary>
+<table class="k"><tbody>
+<tr><td><kbd>SHIFT</kbd> + <kbd>EDIT MODE</kbd></td><td>Entra nella pagina SEQ. Di nuovo: esce e ferma la sequenza.</td></tr>
+<tr><td><kbd>EXIT</kbd> in SEQ</td><td>Esce e la sequenza continua. Fuori dalla pagina non si registra mai.</td></tr>
+<tr><td><kbd>EDIT MODE</kbd> in SEQ</td><td>Registrazione. Da fermo scorre: tempo reale, che parte alla prima nota; a passi; spento.</td></tr>
+<tr><td><kbd>ON/LATCH</kbd> in SEQ</td><td>Avvia e ferma.</td></tr>
+<tr><td><kbd>1</kbd>–<kbd>8</kbd> in SEQ</td><td>Accende e spegne i passi. <kbd>RANGE</kbd> cambia pagina. Nella registrazione a passi scelgono il passo da scrivere.</td></tr>
+<tr><td><kbd>TYPE</kbd> in registrazione</td><td>Tempo reale: finché lo tieni cancella le note che passano. A passi: pausa, oppure legatura se tieni i tasti.</td></tr>
+<tr><td><kbd>SHIFT</kbd> + <kbd>TYPE</kbd> in SEQ</td><td>Motion acceso o spento. Da spento non registra i knob.</td></tr>
+<tr><td><kbd>SHIFT</kbd> + <kbd>1</kbd>–<kbd>8</kbd> in SEQ, poi manopola</td><td>Lunghezza da 1 a 64, durata del passo, direzione, swing, gate, destinazione, smooth, cancella. <kbd>SHIFT</kbd> + <kbd>2</kbd> due volte: quantizzazione. Per confermare la cancellazione premi di nuovo <kbd>SHIFT</kbd> + <kbd>8</kbd>.</td></tr>
+<tr><td><kbd>WRITE</kbd></td><td>Salva il programma e la sua sequenza, anche in un’altra posizione.</td></tr>
+<tr><td>Cambio programma dal pannello</td><td>Con una sequenza non salvata si blocca: <kbd>WRITE</kbd> salva, <kbd>EXIT</kbd> due volte rinuncia. Dal MIDI il programma cambia sempre.</td></tr>
+<tr><td>GLOBAL 5, ultima voce «MIDI Start/Stop»</td><td>Su On la sequenza ubbidisce a Start, Stop e Continue MIDI, se Clock Source segue il MIDI. Su Off li ignora.</td></tr>
+<tr><td><kbd>SHIFT</kbd> + <kbd>ON/LATCH</kbd></td><td>HOLD +/−, HOLD +, spento. Il LATCH Korg resta com’è.</td></tr>
+<tr><td><kbd>TYPE</kbd></td><td>Dopo i sei arpeggi Korg: Fall Rise, Converge, Diverge, Conv-Div, Div-Conv, Stochastic, Up 2, Repeat, Up/Down, Chord.</td></tr>
+</tbody></table><p class="dim">Il Librarian Korg non vede le sequenze. Per salvarle usa il backup di questa pagina.</p></details></section>
+
+<section id="s2" inert><h2>2. Collegamento</h2>
+<ol><li>Chiudi il Librarian Korg e gli altri programmi MIDI.</li>
+<li>Spegni il prologue e collega il cavo USB direttamente al computer.</li>
+<li>Accendilo tenendo premuti <kbd>6</kbd> e <kbd>8</kbd>. Sul display deve comparire «Version Up Mode». Se leggi altro, spegni e fermati.</li></ol>
+<p>La verifica legge solo i dati dello strumento, non scrive niente. Se ti fermi qui, basta spegnere e riaccendere.</p>
+<button id="link">Verifica collegamento</button>
+<div class="msg" id="m2"></div></section>
+
+<section id="s3" inert><h2>3. Installazione</h2>
+<label class="chk"><input type="checkbox" id="c1"><span>Ho fatto il backup di programmi e unità e ho il file sul computer.</span></label>
+<label class="chk"><input type="checkbox" id="c2"><span>Non spegnerò il prologue, non staccherò il cavo e terrò questa pagina in primo piano fino alla fine.</span></label>
+<button class="main" id="go" disabled>Installa</button>
+</section>
+<section id="s4" hidden><h2>Esito</h2><progress id="bar" max="768" value="0" aria-label="Avanzamento"></progress>
+<div class="msg" id="m3" role="status" aria-live="polite"></div></section></div>
+
+<section><details id="reg"><summary>Registro</summary><pre id="log"></pre><button id="save">Salva registro</button></details></section>
+</main>
+<script id="dati" type="text/plain"></script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i);
+const SHA={"orig": "989b5b580f86e69433826296034b5aea073249eb7f11c01ba362d9483cdbdeb8", "prova": "66dd526ff347b52f63007d74c22ce8f40ae20aa58be7fbfe7f68b9d3f8bbe1b4", "lab": "4c5d75d7360581e2d2bdd287d20502c9cf3409294d6a2a4e90a4fc89b6fc91ba"},PATCH={"prova":[[43,"Cw=="],[452707,"TWFyaW8="],[523776,"Orc="]],"lab":[[43,"Cw=="],[87960,"XfBX+g=="],[87982,"XfBM+g=="],[88002,"XfBC+g=="],[88054,"YPCE"],[96532,"Ww=="],[96534,"Wvk="],[96806,"XQ=="],[96808,"Z/4="],[96858,"XQ=="],[96860,"Fg=="],[96874,"XQ=="],[96876,"Dg=="],[96882,"XQ=="],[96884,"Cg=="],[97292,"Ww=="],[97294,"Fvg="],[107178,"WPDVvAC/"],[109814,"Vw=="],[109816,"Y/8="],[110162,"Dw=="],[143058,"Tw=="],[143060,"kL4="],[143130,"Tw=="],[143132,"dr4="],[271428,"MfDF/g=="],[271678,"MfBI/g=="],[272248,"MQ=="],[272250,"xvw="],[280116,"LvDzug=="],[288548,"gHAH"],[307292,"KvB4/A=="],[310708,"KfBy/A=="],[311148,"KfCAuw=="],[311624,"KfBz+g=="],[311632,"KfB8+g=="],[311640,"KfCB+g=="],[315422,"Dw=="],[315426,"ACM="],[331950,"IfCb/Q=="],[331988,"IfCB"],[432424,"BQ=="],[432444,"gHAHCA=="],[432484,"GQ=="],[457190,"Dw=="],[469952,"ELW091n9APDF/BC9ELUA8FX4vegQQKr3B7kQtQHwj/696BBAzfeivwG1A/Ak+L3oAUCd93e6H7UB8Bf7ACi96B9AANBwR873lbkftQDw7g=="],[470032,"ACi96B9AANBwR873T7ot6Q9Q3fgYwC3pAFAA8Do="],[470062,"ArC96A9QLenwT9H3/rwftQLwRv696B9AzvdnuRC1IEYC8NX8lviNMBC9BSsB2Kf3KLsYRgLwnv7CspBG1wDA8wclAZVP8A=="],[470133,"NrFGp/dTu/C1A68t6QAPhbCIIMLyAAAAeAMoQPAFgkDyBQnM8n8JWfgFDETyU1HD8lERiEJA8PiBmfgJACCxACCJ+AkAAPCc+0P2GEbM8n8GMHmgswDwlPvZ+CcACfErAUAasPqA8EAJQfb0UhD7AhAAJMn4JwDJ+BdAyfgbQMn4H0DJ+CNAifgQQIn4A0B0cXRwNHDweDix2fgnAADwqvsQuQEgifgAALRwifgMQIn4C0CJ+AhAifgKQPRwNHGweBCxACCJ+AgAmfgIALCxACSJ+AhAAL8wGRD4RB8JsQDw7fwINMAs9tEAIIb4NwCJ+A8AifgCAAEgifgAAJn4CgDosZn4CkAAIAMsifgKAA/RmfgAAJixlvgxQLWOAPAw+4b4MUC1hgbxNwABIQFwBuCweCC5mfgPAAAoAPACg5n4CwCwsQAgFCFA9pRCifgLAAC/2fgnMFhUMjGRQvnR2fgnAE/w"],[470491,"MQFh2fgnAMFgASAwcJn4DAB4s5n4DDBP9tRSz/Y="],[470521,"ck/0C3UT+wUiYzuz+oPzACABIVsJACWJ+AwAMXAAv9n4J0AsRJT4lEx8sVQbtPqE9GQJHEMJ0Nn4J0AsRIT4lwzZ+CdALESE+JgcBfULdbX1i1/k0Zn4EQAAKGXQACCJ+BEAmfgPAAAoXtAJ8RcDD8sIQxBDGEM50Jn4EwCZ+BQQ2fgnIEMYEngBM5NCTNJKHIn4FCDZ+CcwUPqC9TIhFfsBMwAlHXUDI4n4EjABIzNw2fgnMBD7ATMbfauz07LbAFP6gvI2IwPrwgIaIxD7ATMAv9n4J0ABNeJS2fgnQAYzEPsBRCR9pULz0x3g2fgnAJn4EBAyIhH7AgEAIAh1ASExcJn4EBDZ+CcgATESeJFCA9IBIIn4EBAE4In4AQCJ+A8AAiCJ+BIARfIWSsLyAQqW+EAAmvgAEIhCQPC3gEP2HWvM8n8Lm/gAEJb4BCKRQgDwqICb+AAQBuuBAdH4xCGb+AAQATEB8A8Bi/gAEJn4ABAAKefQlvg3EAAp49CZ+AEQACnf0BEKEAzUsk/wAAxP8AAOBJDZ+CdQBesMCJj4mFzNuQj2lEWV+ACguvEADwrQmPiVPKNCBtGY+JY8MEbOsrNCBkY70Ct4vvEADxi/dUYAKwi/rkYM9Qt8vPWLX9nRvvEADwHQc3hrsZn4DhDJB6jRmfgOEAEgQfABAYn4DhCJ+A0Anuee+AAwa7mO+AEgjvgCEAMhACBO+CEAATELKfrRASCO+AAAnvgDEEmxvvgGEAMpnL8EIK74BgAH4K5G0efZ+CcQCXiJAK74BhAEnAEgrvgIQI74AwAwcJb4MRCyjtn4JzBH8oolW3jA9gcFNfgTMJsIsvvz8gMqKL8DIkLqgQIO60IDnIV8IwPqUQFxRALwHwLLaAD6AvIaQ8pgUOcFsL3oAA/wvW/w"],[471209,"BAC/wbIK60EBCVsBMAH0QEKy9UBPAPB/AIb4QAAH0Zb4QACa+AAQiELr0TDnAL+Z+A8AwfPGGAHwfwtwsbvxAA9P6tEQOtAJ8RcFLs0RQxlDKUNa0Jn4E1Bm4LvxAA8A8LGAmfgBAAAo2dCZ+AIAOLEAIIn4AgCG+DcAASCJ+AAAmfgAAAAoytDZ+CcAR/KKIUB4wPYHATH4EDCxjpb4NwABkQAoA5MA8JOAsetTD4DwoICW+DEAASIAkq7gT+pYEQnxFwJS+CEwAPAfAAElBfoA8ANCo9Aj6gAAQvghAAnxFwMPywhDEEMYQ5jRmfgTAJn4FBDZ+CcgCEQReAEwiEJ+0on4EAABIIDgmfgQUAAkifgTUIn4FEDZ+CcQmfgQIDIjEvsDEQx1yPNBEQnrgQEA8B8A0fgXIAEjA/oA8BBDwfgXAChGQUYC8OM="],[471542,"AChv8A=="],[471547,"BD/0ZK8AIUGAmfgUEDYiAevBAQLrwQGA+ACAgPgBsIGA2fgnENn4JyAyIxX7AyISfRX7AxEC60ICAetCARYxiEIH0dn4JwAyIRX7AQABfQExAXXZ+CcQxfNCEgHrggEF8B8AymgBIwP6APAQQ8hgM3As50BGAPAd+W/w"],[471671,"BCbn2fgnAIB4ASgb0dn4JwAAeLix2fgnAAAhAHgCkQEhATgE4MkalvgyAAKRACEAkQ3gACCJ+AEAifgPAAIgifgSAAXnASAAkAAgACECkUFGBJAC8Hc="],[471758,"BJkAKG/w"],[471765,"BD/0964FRgKYA5wA68AAwACQ+/Tw6HAIRilGAvCe"],[471796,"NiGF+ACAhfgBsKmAlvg3EEGxAJlBsQGZiEJP8AAAyL8BIA7gASAM4AAhsPE="],[471841,"P8i/ASEBmiBEkEJP8AAAyL8BIAhDqHAEm9n4JwDZ+CcQMiIT+wIRCX0T+wIAAetBAQDrQQAWMG/w"],[471899,"BIVCB9HZ+CcAMiET+wEAAX0BMQF12fgnEFoJAeuCAQPwHwDKaAElBfoA8BBDyGAAIDVwAL8G68ABkfgEIRqxATAYKPfRkuawa4H4BYHB+AgBASCB+AYxgfgEAYfmmfgBAJixASwM0QAkMBkQ+EQfCbEA8LH5CDTALPbRACCG+DcAACCJ+AIASEbc5Nn4JwAA8D74ACh/9OCs4+fwtQOvTfgEvUP2SUQAJczyfwRgGRD4Ex8JsQDwj/kINcAt9tEFJczyfwUAJu5zLnGmca5wbnAucKT4A2AmcATrxgCQ+NMQGbGQ+NQAAPA0+AE2GC7z0QAgACHV+CcgCkQB9QtxsfWLX4L4lwz10V34BLvwvQDxFAEAIotc07kyMrL1SG/50QD2mEAAIQAiEPgEPAuxA3hTsQYqAvEBAk/wAAEA9QtwiL8BIQgq79EB8AEAcEcAIHBH8LUDry3pAAdD9hxaQPIsCUfyii7M8n8KT/AADMzyfwnA9gcOT/AyCAAkGvg0EKGzCuvEBnF4gUIv0Vr4zBxyaNn4ADCJGlp4AevBAT74EjDZ+AAgzQAReNn4ACCdQgHSASUH4LX78/UB68EBtevBDyi/zQCxeBH7CCIC8RQBDnhOsRYyE0YT+AYbgUIIv5WAAT4aRvfRCvg0wAE0GCzE0b3oAAfwvfC1A68t6QAPgbCIIMLyAAAAeAMoQPDLgEDyAAvM8n8L2/gAAETyU1HD8lERiEJA8L6Am/gFAAAoAPC5gNv4LABD9klGzPJ/BkB4R/KKKMD2BwjW+AcQOPgQkEgcACTG+AcAAL8xGQhGEPgTLzqx1vgHINH4FxBRGli/APCw+Ag0wCzv0bB5WLG2+AMAATBIRRjStvgDAAAkATCm+AMAJeAAIHBx2/gsEIl4ASlP8AABE9Hb+CwQCXhxsdv4LBAJeAE5CuAAJKb4A0BweDBwMHgA8J34cHAJ4AAhMXCm+AMAMHgA8JT4ASRwcLRxtvgDAAAoYNAweLb4AxAAIiNGT/AACgDw9vhweLb4AxABIgAjASQA8O74tvgDAE/qmQGw+/HyAvsRAAAoQdEyeLb4AwDb+CwQfCNJeE/0C3w4+BEQiQiw+/HwAygovwMgQOqCAADwHwEE+gH+A+pSAk/0SmMAJAC/2/gsUO4YFvgJHLmxBPsMUTb4BFwB60ABofjAXLFYQeoOAbFQm/gGEDGxNvgGHAE5DQQm+AYcAdEG+AmsA/ULc7P18F8E8QEE2tEBsL3oAA/wvZv4BgAAKJrQm/gJAAAoltDb+CwAMXgyIhH7AgAAIQF1ASAG+DEMiuewtQKvBEaAeEvywXXBB8D2AQUE0GJ4AiAAIahHoHiABwPVYngCIAEhqEcAICBwsL0sIczyfwEKaBJ4AioC0gAhCEZwRwloiXgCKRXcASkv0AIpKNFRHkP2TkyBQszyfwxD2QAoUdCc+AAwgkKIv0EeGgYIv0Ec4+cDKSLQBCkS0UP2TkDM8n8A0PgGEIHqQTGB6lFBgepBE7P78vHA+AYwAfsSMcznQRyRQii/ACHH5wFGgkI4vxFGACgIvxFGATm+50P2TkzM8n8M3PgGEIHqQTGB6lFBgepBE8PzASEBKcz4BjAI2AEwCuABI4z4ADCCQoi/QR6j5wIpHL8QRAE4sPvy8QH7EgGa5wAgjPgAAAEhlefwtQOvLekAD4uwBEYGIMzyfwDQ+CYAMiYE+wYIB5NGRhb4FA/N+CiAACgJkgiRAPARgWAJQ/ZcSwaQBPAfAAEhzPJ/CwH6APBP8AAKBZABlAC/CpkK60oAAetACQnxFgUgRilGAvDB/AmZgbGw8Q=="],[473269,"PxzcBiHM8n8B0fgmEEfyiiJJeMD2BwIy+BEQCEQC4LDx"],[473303,"PwPdCJmIQgLQB+AHmCixSEYQ+BgfObEAIQFwMHgK8QEKgkXN083gBiDM8n8A0PgmAAaZAOuBAMBoBZkIQu3QBiHM8n8BCHjgsch4ACjl0ZX4AIAAIQEgAL8L68ECkvjAMBuxkvjBIEJFCNAXKQHxAQFP8AAAOL8BIBgp7dHAB8zRAeCV+ACAmfgXAAYjA5DM8n8DufgaANP4JhBH8ooiSXjA9gcCMvgREEfydgVIQ0j2OWHD9uMBoPsBAdP4JgAJCQB6wvIABSp4SENI8h9RxfLrEaD7ARAisdP4JhDJeAEpUdEBIUAJT/AACQAlBJECkBv4CQAsRgvrCQU4sWh4QEUG0ShG"],[473565,"96n+KHgC4AAgAOABICBDCfEICRi/JUa58cAP5tEduVhG"],[473599,"95j+XUYEmAGcwAcK0AObsUZL8h0mAiAAIUJGwPYBBrBHTkYEmAIoCtMDm7FGS/IdJgIgASFCRsD2AQawR05GBJgCmqhwW/gMDIX4AYABKk/wAQGYvwpGEERoYClwSefT+CYQyXgCKQHRAiGn55X4gxACKRDRqXiV+IggQUVP8AABiL8BIQAqGL8BIlFAT/ABARi/AiGS5wMhkOcLsL3oAA/wvfC1A68t6QALkUZA8og2T/YAUsLyAAbP9g=="],[473787,"crJcAypm0QVGACDM8n8AAmhE8lNUw/JRFKJCW9GCeQAqWNBCeQAqVdDAakB5AChR0EP23FhP9j5gzPJ/CM/2"],[473851,"cBj4AAAAK0XQASlD0QAoQdEoRgDwQvjos0P2HGzM8n8MxevFAJz4ABAG64AAAn5LHAAqA/APAgvQu2gBKw3ZQfI8c8LyAQOT+FRhHrEDJgbgASYE4Bt4A/ABAwEmnkCc+AEwmkIW0ANGM/gQT0xFAtmz+ACQBeAw+BI/S0U4v7D4AJAI64EACPghUEZwoPgCkIz4ACC96AAL8L2g8SMCAUYTKgjYASADIwD6AvLA8gwDGkIA0HBHofFCAAMoPL8BIHBHofFnAA0oT/ABAPLTofFbAgoq7tNXKezQofFJAg0qOL9wR4Y5ACAEKTi/ASBwR9C1Aq8P+oL+iCBzRsLyAAC+8QgPqL8IIwB4E/EID9i/b/AHAwMoQNFA8gAMzPJ/DNz4AABE8lNUw/JRFKBCNNGc+AQAiLOc+ApAAClP8AAAQPD4gAAsAPD1gEHyokDC8gEAkPgEEQEpH9ERBAF4T/AAAADw54AAKUDw5ICc+AoABCgU3QYoQt0HKHjQCCgA8JeACShA8LeA3PgsEAAgvvEAD8i/ASCIca3gACDQvQIoF9wBKELQAihA8KWA3PgsAE/w"],[474287,"MUB4vvEBD7i/ASEIRAgoqL8IINz4LBAg6uBwSHCR4AMoONAEKEDwjYDc+CwAkPkHABhESyiov0sg3PgsEBDxSw/Yv2/wSgDIcXvgBSg+0AYod9Hc+CwAASHAeL7xAQ+4v0/w"],[474387,"MQhEAiiovwIg3PgsECDq4HDIcGTg3PgsAAB4GERAKKi/QCDc+CwQASjYvwEgCHBW4Nz4LAABIYB4vvEBD7i/T/A="],[474453,"MQhEBCiovwQg3PgsECDq4HCIcEPg3PgsEAAgvvEAD8i/ASAIcTrg3PgsAAEiAHrc+CwQCXoB6+NxYynIvwUiAvsDAMgoqL/IINz4LBAFKNi/BSAIciLgnPgMEAEgvvEBD7i/T/A="],[474555,"MEMYT/QLcgP7AvEB9cJhAPsC/hpGAzsHKwnY3PgsMFxcExgALHFE9NCM+AwgA+AKKpi/jPgMIJz4CgAIKAXQQ/YYQMzyfwABIQFwnPgIANz4LBAJeLHrwA8J2Nz4LAAAeAE4gbIA61EwwAiM+AgAAPAC+AEg0L3wtQOvTfgEvQwgzPJ/ABD4AhxE8iwWBCnM8n8GJN0GKWXdBykA8JqACCkA8MaACSlA8C+BAGpH8n8RgHlH8jUiwPYHAcD2BwIAKAi/EUYIeAAoAPAbgQExMkYC+AELEfgBCwAo+dES4QIpKNwBKUzQAilA8A6BR/LaEgAhUyPA9gcCVRhzVAExa3gFKfnRACJyVABqR/LTI0B4wPYHAwDrQAAD60AAATAxI7UYa1SDXAEyACv50bAYACJCVOngAyk00AQpQPDlgEfySSEAIlMjwPYHAQC/jRizVAEya3gGKvnRACGxVABqkPkHEGHgBSlO0AYpQPDNgAFqyXgBKW/RR/JQIcD2BwF34EfynREAIkwjwPYHAY0Ys1QBMmt4Byr50QAhsVQAagF4QuAAagsigXhH8pwjAfsC8MD2BwMYXAAoAPCjgBH7AjEBMTJGAvgBCxH4AQsAKPnRmOAAakfywhEAeUfyciLA9gcBwPYHAgAoCL8RRgh4ACgA8IeAATEyRgL4AQsR+AELACj50X7gR/J0EQAiRyPA9gcBAL+NGLNUATJreAUq+dEAIbFUAGoBerAYAvBW+WvgAXgCKSnYAXgAKVPQAHhH8kgRR/L0AsD2BwHA9gcCASgIvxFGSuAAakfy6BHAeEfy0RLA9gcBwPYHAgIoCL8RRgh4AChF0AExMkYAvwL4AQsR+AELACj50TzgAWoAeE/0C3IDOBD7AhCQ+JUMR/IJMgAhwPYHAgC/U1yDQgvQDDHYKfnRQPKQMcDrwADC8gABUfggAAHgUBgBMAAhQlwasXJUATEKKfnRcBg/IQFwACFBcBHgR/I9EcD2BwEIeECxATEyRgL4AQsR+AELACj50QDgMkYAIBBwR/bVFELyGCXA9gQEBSAxRgAiACPC8gEFoEcoaEP2OEGw9Xp/BL9A8txQKGBE8kRgwvIBAABozPJ/AUBqCGBd+AS78L3QtQKvBEYA8Av4CLEAINC9QvajEcD2BAEgRr3o0EAIR/C1A69N+AS9iCDC8gAAAHgDKBXRACDM8n8AAWhE8lNSw/JREpFCC9FD9hhFzPJ/BSl4KbGpeBm5wGo="],[475491,"94L5ILEAJCBGXfgEu/C9aHkBKETyRGDC8gEACdEBaElq6miJGkny4TLA8gQCkUIc0wEkbHEAaEfyfSFAakLyGCboYEf21RXA9gcBwPYEBQUgACIAI8LyAQaoRzBosPV6fwS/QPLcUDBgzecBJMvngLVvRg=="],[475607,"96c="],[475610,"4LFD9pxOwvIBDr74BhChsULyDCwAIcLyAQwAIwC/3vgAIIpavPgAAIJCDtC++AYAATODQgHxAgHx04C9QfbNMMD2BAC96IBAAEeu+AQwgL3wtQOvLekAB4ggwvIAAAB4AyhA8J+ADEYfKU/wAAAA8pqABCbM8n8GVvgEHETyU1PD8lETmUJA8I6AASAAKgD6BPpW0EHyplXC8gEFKHgBKEDwgIBP9vxgz/Y="],[475781,"cChcACh40UHy1SDA9gIAgEcAKHHRS/JJeMD2BAgI9TlQgEcAKGjRQvIYKcLyAQkJ8WAAwEcAKF/RQ/YaSMzyfwiY+AMACiw50cCzqHgAKD/RRPJEYMLyAQABaElq2PgKIIkaRPY/MsDyTAKRQjDYmPgDEEf21RUBKcD2BAVs0QIhiPgDEABoR/L+EUBqwPYHAcj4CgB84EP2GkDM8n8A0PgaEBHqCg8n0CHqCgERLMD4GhAEvwAgcHEBIB7gACCI+AMAqHgQLBvR0LEA8H/4bOAAIIj4AwCoeKh4qHgKLAXRILEBILByMHgguQXgMHgYsQksFdEA8LH4ACC96AAH8L2oeAgs6dEAKOfQMHgIswEgsHIA8KL4R/LsAcD2BwEP4AosSdEA8Jn4cHhH8l4hR/LsAsD2BwHA9gcCACgIvxFGR/bVFsD2BAYFIAAiACOwRyLgAPDe+CjgACCI+AMAOfgMDJj4ASABIQAqT/ABAgPRcngAKhi/ASKI+AEgiPgAELFyR/I/IQEwwPYHAaj4BAAFIAAiACOoR9n4AACw9Xp/BL9A8txQyfgAANj4GgBA6goAyPgaAH/nCSwD06TxEAACKJnYIEYA8N747uewtQKvQ/YeYMzyfwABeAIpBtEB8FQ="],[476264,"R/LjAcD2BwEi4AF4CgYP0AEiUvqB8kfy4wECcEfy8hDA9gcBwPYHAAIqCL8BRg/gACEBIkMYXHgMsYP4gSABMYAp99EBIQFwR/LQAcD2BwFH9tUUQvIYJcD2BAQFIAAiACPC8gEFoEcoaLD1en8Ev0Dy3FAoYLC98LUDry3pAAtH9h1xwPYEAQQgQ/ZESEj2SDbM8n8AACTM8n8IwPYGBolGAfGwBQRwBHTEcIRwRHGEcQC/2PgAAKFdAfAfAchAAPABAgAgIUaoRwE0CCzx0QAgCCEAIshHACAVIQAiyEcAIBQhACJMRshHR/KhEMLyAAAAeEixRvKhUcD2BAEBIL3oAAu96PBACEdE8lUywPYEAgAgPSGQRwJGACgYvwEiACATISNGvegAC73o8EAYR/C1A69N+AS9QvIYJMLyAQRv8A=="],[476587,"ACBYQ/ZEQQQlzPJ/AczyfwUIYAAg6HGocUfyoRDC8gAAAHhH9tUWwPYEBiixBvWpYwIgEyEAIphHASBH8mURKHDA9gcBBSAAIgAjsEcgaLD1en8Ev0Dy3FAgYF34BLvwvfC1A69N+AS9BiUHKMzyfwUo2ELyGCRP8pAxwvIBBM/2"],[476717,"cWFcACkA8IOAASgA8JWAByhA8JeAKXkIKUDwk4CoeQEoA9hP8AEBqXIE0IEeAyg4v2Mh6XIAIEfy"],[476775,"AShxwPYHAeLgACEQKClxGdwIKADwg4AQKEDwLIEV+AEMQvIYJEf21RbC8gEEACjA9gQGAPDkgAEgR/L5EShywPYHAQzhESgA8J2AEihA8BKBqHjV+CYQATAJeMAAiEI6v6h4ATAAIETyLBRH8toRzPJ/BKhwACBTIsD2BwELGCJUATBaeAUo+dEAISFUqXhC8hgmyQAgRAExwvIBBgHwx/0tIQD4ARupeAgiAuvBAQHwvv1H9tUVwPYEBQUgIUYAIgAjqEcwaLD1en8Ev0Dy3FAwYM/gACEpcal4qntA6sEAACp50NX4JhAJeIhCgPDCgOhzXfgEu73o8EAA8Bi/KXkCKQHRCSAA4AEwKHEAIKhxXfgEu73o8EA="],[477057,"91e7ACBocxX4AQxC8hgkR/bVFsLyAQTA9gQGGLEoeAAoAPCAgCh4ACh00Gh4ACgA8ICAQ/YeYMzyfwAAeAixAfCm/QAgxfgWAMX4GgDF+B4AxfgiAGhwqHhH8iwhwADocwEgqHPA9gcBbOBC8hgkT/KQMMLyAQTP9g=="],[477179,"cCBcAChE0NX4JgBH8jISQXnA9gcCgfABAUFxQ/YYQMzyfwABIQFw1fgmAEfyiBFAecD2BwEAKAi/EUZH9tUWwPYEBkLg1fgmMAHw/AEZRADwHwABIstoAvoA8FhAyGBD9hhAzPJ/AAJwOuCoewixACAocAEg6HEoeEfyWiFH8qUSwPYHAcD2BwIAKAi/EUYc4Kh7QLMBICh0IuABIEfyHiFocChwwPYHAQ/gASBH8lohKHDA9gcBCOAAIEfy4BGoc+hwaHAocMD2BwEFIAAiACOwRyBosPV6fwS/QPLcUCBgXfgEu/C9KHgAKPnQFfgBDAAo9dBH8noRASDA9gcB6HCb5/C1A68t6QAPj7CIJcLyAAUoeAMoQPCBgQQmzPJ/BkTyU1HD8lEhVvgEDAHxf0GIQkDwc4FE8kRgwvIBAABoQ/YYQczyfwHQ+CTAiGqs6wAAsPV6bw/TQ/YYQMzyfwDA+CjAgHg4uUP2GEDM8n8AAHkAKADwEoJB8qZVT/b8ZMLyAQXP9g=="],[477571,"dChdQ/YYSwAozPJ/CwDw1oDb+CQAQ/aYIazrAACIQsDwOYHL+CTAm/gAAFiz2/gQAEH2gCGs6wAAwPIGAYhCIdPL+BDAoka0aqlG4EYAJUDyTVYAvyBGACEqRgLwK/qwQgPTBC0F8QEF9NMEJgAhzPJ/BsRGTUZURrD1nW+IvwEhi/gBECh4ASgD0ShdACgA8DeBMHgAKADw/YAoeAEoQPD0gLB5WLHb+CAARPZBMazrAADA8kwBiEIkvwAgsHFE8kRgwvIBAABoR/Ydc0BqMXnA80BKiAgJkAHwAwDA9gQDT+rACxQgT/TIcs0AEfsCCAAkA/GwCQC/sGoBeCgZiEIK0rFqCZoB64IByWgL6wQC0UAB8AECAOAAIjF8gbFxfFJGiEIM0LFqCXiIQgbSsWoR+AggACoYvwEiAeAAIgC/cXhhsUP2GEPM8n8Dk/g3ECmxk/gxEIhCCL+C8AECACAhRshHATQEJggsCPEyCMzyfwbB0XJ4R/YddgAgEyHA9gQGACSwRwQlzPJ/Bah4ILFoeFDqCgQYvwEkACAIISJGsEcqeQAgFSEAKhi/ASKwR6hqFCFCeQAgsEdr4ET2AAnM8n8JsGqZ+AAQAClm0Lv4CBAAKQDw2oC7+AgAm/gAIKDxAQhP6pgBACB8Kav4CAA/9g6vzekILIv4AACwav73cvyIuQQgzPJ/AIRqACZA8kxZIEYAITJGAvBM+UhFQPLOgwE2BS700QQgzPJ/AIBq/vdZ/AAoAPBLgwAkT/AACkT2AAnM8n8JCfFIAUBGUkYB8Cz8AShA8ECDCJiE8AEBsPqA8EAJBCbd+CTAT/b8ZAhDzPJ/Bs/2"],[478205,"dH/0ya5E9gAJAiDM8n8JNOMAIDB08HCwcDBwD7C96AAP8L1G9qAhR/INM8DyOwECIAn1s2bN+CTAwPYBA4n4AAAB9axgMUZP9IBSmEcAKEDw4oJF9ohQACHM8n8AAL+x9YBvAPDegVb4ISABMQEy9tABaETyU1LD8lEiiRqx+oHxT+pRGM/hsHtC8hgpR/YdeMLyAQnA9gQIGLMAIbB7sXNH8rMSR/IHIcD2BwLA9gcBASgIvxFGqPWpZgUgACIAIyxGZUawRwQm2fgAAKxGJUbM8n8GsPV6fwS/QPLcUMn4AABE9gABzPJ/AYh4ACgA8OyCiHgAIgIoLEZlRopwAPDAggQoQPDCgkfyByHA9gcBx+KZ+AQQykYAKVzQKXgBKVnRACGK+AQQmvgDIFFGQfhQLwwiSPIgMFNGwPICAqlG4EbO9rhQQfgILE/w"],[478539,"MgQjAL8OeHJACCYAvxVGgOpSAuwHCL9qCAE+99EBOwHxAQHv0dBDyvhMAArxSAFP9PpwDCIB8Fb7BCbM8n8GxEZNRk/2/GTP9g=="],[478613,"dP3lQ/YYQ8zyfwMYfgAoWNBE8kRkwvIBBCFoSWpaaYkaRPbwEsDyAgKRQkrTIWjiRklqAThP8AEMWWEYdkTgm/gEEAApf/TbrbF6ACl/9NetBvEsAUTy+RVAGszyfwWw+oDwKnhP6lAYQfb0UAAqGPsAGQDw44K1+AUAtfgDoAAoT/AACGRGAPBzg7X4BxCIQgrR6R1IRgHwtvsosUhG/vcZ+wAoAPCfgwIgaHAAIChwBCZB8qZVzPJ/BqRGwvIBBZrn4kZP8AAMsWpH8oouSXjA9gcOPvgRgAC/k/gxEJP4MiCcjpP4MQCBQvbRsGpP6pgDQHgDkz74EABP8AAJgAi0+/D+T/AAC3NGvvEDDyi/AyND6oEAQxy+8QIPiL+TAAeQAPAfAAEiAvoA8AmQA/AfAAL6APAFkE/0TGAA60MAApDD80UQT/RKYgLrgAAEkHwgAOpRAAD1SmAIkG/qDABP8AAI1EYGkAC/sWoB6wsKmviUDACzmviYDAAoCvaUQALRmviXLPqxmviZHFmxmviXHEG5ASEAImZGAfAt+rRGBCbM8n8GiviZnJr4mAwYsYr4lJyK+JicC/ULe7v1i18I8QEI0dEK5XJ4ACrc0EP2GELM8n8Ckvg3IAAq1NCyalJ5ACrQ0AiaCkRS+AsgCZsaQuHQT/QLcgj7AhIHmwLrQwKy+MDssmoSefqxmviVLMLrwgIF64ICsvgSI4AqFdMEmgpEUvgLIAWbGkIO0AKaA5sRRLT78/Ix+AsQAvsTQqHrDgFRQ5H78/GORJr4mRxJsbr4nhwGmq7rAQGx+oHxSQkKQqjRACFyRmZGzfgE4AHwwvkBmLRGBCbM8n8GqvieDAEgiviZDJbnT/ABCIRopiwc2CBGAfBJ/sCxACALkE/0RBAA6wQwIUYB8H/+ACgA8OGAR/INMMD2AQAA8SwDR/b8cMDyOwALqQQimEdH8g01zekGhgAmT/SqagqsACBP8AAIwPYBBQiQQPbwcMDyMQAA6wgwC6kQIqhHAChA8LaAC5hE8lNRw/JRIYhCStEOmEv2rCHM9q5RiEJD0Q2YQEVA0QiYTUYBME/wAAkIkAC/SvarIAbrCQvK9qogq/sAAUgIAOtAAavrAQEB+wrxAesAMEfyDTMA9UQQIUYEIsD2AQOYRwAofdG9+CgAT/Y="],[479495,"cYhCCdAF69sBC/AHAEp5ASMD+gDwEENIcQnxAQm58QMPztFD9hhLqUZH8g01zPJ/C8D2AQUI8QEIuPGnDwbxAwaa0QiZQfKmVQApGL8BIQaYT/b8ZAhDASgEvwEgifgAAJn4QwBH8g0zwAZG9qAgB5nC8gEFz/Y="],[479615,"dMD2AQPA8jsARNUMIphHAChA0dn4mAUMIcDyAgGIQjnRRPacXMzyfwxjRkjyIDFT+ATroEbO9rhRT/A="],[479675,"NgQlHHhmQAgkMEaB6lYGwgcIv0YIATz30QE9A/EBA/DRhuoOAEHyplUBMMLyAQVERhLRnPgEAADwAQCJ+AMAC+BD9hhLzPJ/C0HyplXC8gEFT/b8ZM/2"],[479763,"dELyGCDC8gEAMPgMDJv4AyAEJt34JMABIQAqT/ABAszyfwYD0XJ4ACoYvwEiATCL+AMgi/gCELFyq/gGAA=="],[479825,"96C7RPYACQMgzPJ/CQiZBCaL+AAQ3fgkwE/2/GQBMMzyfwbP9g=="],[479863,"dIn4AgA="],[479869,"94q7R/IUIcD2BwEK4Efy2QFH8pISwPYHAcD2BwIDKAi/EUao9almBSAAIgAjsEfZ+AAABCbM8n8GrEYlRrD1en8Ev0Dy3FDJ+AAA8HwAKD/0o6sweAAoP/Sfq/B8LEZlRgAhASjxdAzRcHzACDBxcHwA8FL5BCbM8n8GrEYlRg=="],[479997,"94u7R/JsEkfyKCHA9gcCwPYHAQIoCL8RRqj1qWYFIAAiACOwRwQm2fgAAMzyfwasRiVGsPV6fwS/QPLcUMn4AAA="],[480063,"92q7RPYACYJGACBP8A=="],[480077,"MczyfwkJ64ACATCw9ap/kWT40QnxSAEgRjJGAfBm/Ur0gDG68QgAyfhIECPQSPIgMaxGzva4UQnxUAJP8A=="],[480139,"MxZ4c0AIJgC/HEaB6lMD5QcIv2MIAT730QE4AvEBAu/R2EO68QAPZUbJ+EwAP/T4qwEk"],[480191,"9wG8ACBP8AgKASTJ+EwA"],[480207,"9/27u/gGAEHyplUAKMLyAQU/9Niqu/gGAAAlACQJkKv4BlCwaiBEkPiZDICxsGoBISBEgPiZXLBqACIgRAD2lEBmRgDwvA=="],[480278,"tEYEJszyfwYE9Qt0tPWLX+TRCZgBOLD1+n8s0pr4ABABKSjRCuvQAUl5APAHAtFAyQcg0IGySvarIlFDSQwKAwHrQQFAGk/0qmFIQxL6gPAK8UgFR/INMwD1RBDA9gEDKUZP9KpiZEaYRwQmpEbM8n8GACh60ETyRGNB9vRQACFKRsLyAQMBOAL4ARv70RAgifgAAEH29FAY+wBgAiGA+C0QZCGA+DQQASGA+DIQgPgwEID4MRBP8A=="],[480463,"McFjgWMEIIv4GAAYaEHyplVAak/2/GTL+BQAu/gGAMLyAQXP9g=="],[480501,"dAAof/RMqgEgi/gEAA=="],[480515,"90e6ACLpHVBGAPCQ"],[480528,"ASgYvwIwaHCF+ACAQPIEBqRGQfKmVU/2/GTM8n8GwvIBBc/2"],[480565,"dH/0LapC8hggwvIBADD4DAyCRX/0JKqb+AAAACh/9B+qm/gDEAEgAClP8AEBA9FxeAApGL8BIYv4AxCL+AIAsHIK8QEAZ+a1+AUgwudIRilGAfAJ+ETyRGOkRsLyAQOe5/C1A69N+AS9RPIsFEfy2hMAIVMizPJ/BMD2BwMAv10YYlQBMWp4BSn50WIYACNC8hgmY1RBHBBGwvIBBgDwYP5H9tUVwPYEBQUgIUYAIgAjqEcwaLD1en8Ev0Dy3FAwYF34BLvwvYghwvIAAQl4AykT0QAhzPJ/AQpoRPJTU8PyUROaQgnRRPYDAszyfwISeAAqCL9wRwE4yHNwRxkoBdFE9gMAzPJ/AAB4cEdD9okxwPYEAQhHGSgEvwAgcEdD9lkxwPYEAQhHGSgEvwEgcEdD9nExwPYEAQhHGSgO0UT2AwDM8n8AA3gAIgApyL8BIpNCHr8CcAEhQXBwR0P2qTPA9gQDGEdB8qZSwvIBAhJ4CCoh0ULyfCLC8gECE3gEKxrRUngEKhfRR/IQIkfyvxPA9gcCwPYHAwEpyL8aRhF4ObEBMgC/APgBGxL4ARsAKfnRACEBcHBHQfb1AsD2BAIQR/C1A69N+ASNiCLC8gACEngNRgMqBEZh0X8sX9gAIMzyfwAAaETyU1HD8lERiEJV0UP2Hm7M8n8OBOsOAQEiSnCe+AAQAClJ0A7xgQwc+AQQobNH8gMYwvIACJj4thAUKQpGKL8UIkmzACMBIUZGAL8W+AMMoEIC0TB4wAcJ0QEzk0JP8AABOL8BIZpCBvEIBu7RyAcS0J74AAABKCnRSfLtcAAhwPYBAADxDgIgRgz4BBBd+ASLvejwQBBHASAM+AQARPIgEMzyfwABaAExAWAO64QAwPgCEQDwIvhJ8u1ywPYBAiBGKUZd+ASLvejwQBBHASAM+AQARPIgEMzyfwABaAExAWAO64QAwPgCEQDwB/iY+L8AACjg0F34BIvwvdC1Aq9D9iB8Q/YfbszyfwyAIAAjzPJ/DgAiAL8O6wMBkfiAEIGxHvgDEAEyYbmAKAHRGEYI4Fz4IxBc+CBACRux8Q=="],[481371,"P9i/GEYBM4Ar5tEPKji/0L2AKAvSDusAAQAiSfL7c8D2AQOB+IAgvejQQBhH0L2IIcLyAAEJeAMpFtF/KBTYACHM8n8BCWhE8lNSw/JREpFCCtFD9h9hzPJ/AQAjQhhDVJL4gBABsXBHSfL7ccD2AQEIR4C1b0aIIcLyAAEJeAMpN9FA8gAOzPJ/Dt74ABBE8lNSw/JREpFCGL+AvUP2GkxD9p9izPJ/DAAjzPJ/AgAhjPgEMotUATGAKfvRACGO+BQQjvgHEI74BhCc+AEQASNP8AECIbme+AUgACoYvwEiATCM+AEgjPgAMI74DjCs+AQAgL2wtQKvQ/JFYsD2BAINRgRGkEeIIcLyAAEJeAMpCL8ILQDQsL0AIczyfwEJaETyU1LD8lESkUL00QAo8tBD9hpBzPJ/AQp4ACoYv7C9YhzKgLC98LUDry3pAA+JsEfyABXC8gAFlfikEJX4uSDKswHxAQxP8AAIDfEQCgAiBevCAUl5sbG48QAPDtBBRgrrAQMT+AE8FfgzQBX4MmC0QgTZCvgBMAE58dEAIQjxAQgK+AEglfi5EBIqAtgBMopC3dO48QAPDdCV+LgQQ/ZUTszyfw5BsUTyKBHM8n8BACMLYAPgACDy4N740DQI+wzyb/ABAQEkASqIvwHrQgSz+/TxXhwB+xQxCSjO+NBkEd0LKCjdDChY0A0oYtAOKGfRUACz+/DxAfsQM9lDk0Iov0MYxOAHKAjcBig50AcoV9Gz+/LwAPsSMLPgCCg30AkoTtGRQoDwrIBv6lEAExjIBwi/Swir4AooNtALKEDRRPIoEMzyfwABaJux3vgAMIPqQzOD6lNDg+pDE874ADDD8wEjnh4Yv0/w"],[482023,"NgErmL8BJjFEEUSR+/LzA/sSEwNghuDIQ4kaAfEBAzi/Exh/4LP78vAA+xIwwEMJ4FgAsPvy8FBDwOtDA3LgkUJ80shDEERn4FgIsPvy8FBDwOtTA2bgs/v88LjxAQ8A+xwwAPsI813Qs/v48E/wAQsA60AAgAABkwOQAL8a+AsABevACZn4BSAV+DAAA5kIRARGdyig8QwA+tjQBwvQmfgCMEvyHSYAIAAhApIiRsD2AQawRwKaAvADAQIpC9OZ+AIwS/IdJgAgApEBISJGwPYBBrBHApmJ+AFAmfgGAEXyPEIA8PEAQOpBAAgwifgGAMLyAQIQeETwgAEQRAD4IBwQeAvxAQsBMADwHwDDRRBwtNEBmwbgYBpv6lABUxjBBwi/Qwiz+/jwAPsYMRr4ARBB6gAgCbC96AAP8L2IGkEcSwhv6lEBwAcIv1MY6ueAtW9GQPIADszyfw5F9phRACJzRgC/ATkD+AEr+9EO8TAMQfb0UgAjYUYBOgH4ATv70RAhjvgwEAIhjvgxEGQhQfYkYI74OBABIczyfwCO+DYQjvg0EI74NRBP8A=="],[482451,"Mc74QBDO+DwQQfb0UwAhAkYBOwL4ARv70RAhAXACIUFwZCEBcgEhT/A="],[482493,"MoFxAXFBcQJhwmBD9lRAT/KRQszyfwDC8kVSzvgswAJgRfIWQsLyAQISeAJxRPYDAMzyfwABcETyU1DD8lEQzvgAAIC98LUDry3pAA+DsET2DUIMRgVGASjA9gECQPC9gIggwvIAAAB4AyhA8LaAACDM8n8AAGhE8lNRw/JREYhCQPCrgEXyrGDC8gAAAIhE8kQaASjM8n8KBL8AIIr4tACa+LRg9yxA8JGAsB+tKADylICa+AAAQihA8I+AQ/a5S5r4AYDA9gQLkUbYR0DwMABKRkBFQPCBgJr4AgAAKHzRmvgDAAEoeNGa+AQASyh00Zr4BUAKLgi/eix20AEg9yGQR3wsBUZA8FmBmvi0YLQfBSzA8FCBRPKAcszyfwKa+AYAmvgHEJr4CICS+IAgASpA8EGBAJWa+LUgACpA8DqBQOrBFagIfCgA8jSBRvZZOcD2AQkJ9XlwgEe0KMDwKoGm8QgBCvEGAgAgC0YS+AFrATswRPrRUUSJeQDwfwKKQkDwGIEK6wQBSXnA88YQiEJA8BCBuPF/D0DwWoEHLEDwCYGa+AkAmvgKEKr4uFBA6sEQsPWqb6r4ugAA8vuAACCK+LYAASCK+LUAb+GzLp6/cByK+LQACvgGQChGIUYDsL3oAA+96PBAEEcBIPchkEea+AaQBUa58QcPAPLcgEb2WTDA9gEAAPV5cIBHtCjA8NKAufEADwCVOdC58QQPAPK+gEfyAEGp8QECwPYHAZr4BwCJXIhCgPC9gEfy+DFH8ugzwPYHAcD2BwMx+BIQU/giIAH7APObWKHxDAVeHq5CgPCogJr4CWCa+AhQtgNG6sUWCDOzQkDynYAB+wAgmRuAKSi/gCEBkQbrAAgI4ETygHjM8n8IAyDI+AAAACABkEfy4TZG9lk0ACXA9gcGwPYBBAItA9HYR0DwMAEA4HFdASCgRwE1Bi3z0QEgeyGgRwAmACUK6wYAgXkBIA1EoEcBNgQu9tG58QAPC9FE8oBwzPJ/AAFoRvZZMgEgwPYBAg1EkEcBmKiz3fgEsEb2WTYAIcD2AQbZRgKRu/EHDyi/T/AHCQEgufEBD5i/gUYAIAAkGPgAEMkJgUABMIFFROoBBPbRASAhRrBHJUQAJBj4BAAA8H8BASANRLBHATShRfXRApkBmAcxq/EHC4FCCPEHCNDTRvZZMgXwfwEBIMD2AQKQR8XzxhRG9lk1wPYBBQEgIUaoRwEg9yGoRwrgRPKAeMzyfwiY+IAAASgC0Zj4gQBAsQCdtCCK+LQAKEYDsL3oAA/wvbnxBg8A8JCAufEFD0DwkICa+AcQmvgJAEHqwBCCCHwq5dia+AggCirh2Ajr0AOT+IUwAfAHASP6AfHJBz/0S6+Gskr2qyNzQ14MButGA9EBwBpP9KpjwfWqYlhDAesGMRH6gPBH8g0zAPVEEMD2AQNBRoAqKL+AIgGSmEcAKLbRmPiBAAAostEn55gsr9G48QoPrNhP6sgQCusAAbwxACJP8CUMhhg2CVQuGdjWsgb7DPai6xYl7bJtCAXrFia2CKbrxgUK68YGFvgJTxVEVvqF9uuydngk+gPzRurDE4tUATKAKt7RR/LhNQAkwPYHBQIsA9HYR0DwMAEA4CldASDIRwE0Bizz0QEgfSEBJMhHmvgGEAEgyEea+AcQASDIRwEgQUbIR0znCPGFCEAg0+YK8bYIASDP5rC1Aq9A8hMMzPJ/DNz4GeAyIgD7AuITfUuxFjIcRgC/FXiNQiTQATwC8QYC+NFD9hlBzPJ/AQl4cbGc+AAAgAcI1Jz4AABA8AIAjPgAAAIgDPgBDAAiC+AyIQD7AeAD60MBs/EIAgDrQQAYvwDxFgIQRrC9LCLM8n8CE2ibebuxwAcEvwAgcEcQaEfyiiFAeMD2BwEx+BAAEWiR+QcQSENI8h9RxfLrEVD7AfBBERHgkfkDABFoR/KKIkl4wPYHAjL4ERBIQ0j2OWHD9uMBUPsB8AERAevQcHBHsfE="],[483993,"PwPcLSIA+AErSUKAtW9GTPbNTGQpzPbMTAvTSPIfU8Xy6xOh+wMyMCMD61ISAPgBKwHgCikR06H7DCNP6tMOSfaaE8H2mROu+wMyAuuCAq7rQgJC8DACAPgBK6H7DCPaCALrggKh60IBQfAwAQFwACEA+AEfgL3wtQOvLekAD4GwR/KhGEP2HmrC8gAIzPJ/Cpj4AJBJ8vt7ACYK8YEFwPYBCwAkivgAYAC/KF0wsS5VCusEAEB4CLkgRthHATSALPPRufEAD4j4AJAE0AQgzPJ/AAB4GLEBsL3oAA/wvUbyoVHA9gQBASABsL3oAA+96PBACEfwtQOvLekAD4OwzekBEgZGQHhxeMDrwABEKUDyiDHC8gABAeuACwXRR/YCcQEgwvIAAQhwC/EOCgAkT/ABCLB44EDABx3Q2/gAkLr4AFABmAKaOLFxeETyVTIgRsD2BAKQRwJGIEYpRshHcHhH9gJxRDiw+oDwQAkA6ggAwvIAAQhwASQAIF/qyHFP8AAI1tFH9gJxwvIAAQhwA7C96AAP8L3wtQOvLekAD4OwRPYAAwAmzPJ/AwKWHngBLkDwmYCDRkr2qyDK9qogq/sACAxGT+pYCk/0RBBP8gABAOsKMMDy"],[484465,"cQDqAQlH8g01A/WzZgGSwPYBBUhGMUZP9IBSqEcIsQAgduBQRlVGAPAT/ET2AAwAKMzyfwxi0CjwAQAA61gAq+sAAE/0qmHd+ASAAPsBwAjxAwEA9bNgiQgAIgAjqkaLQjS/VPgjYE/w"],[484571,"NlD4I1ABM25As/Wqf0LqBgLw0UfyDTYAKsD2AQZO0AAiikI0v1T4IjBP8A=="],[484615,"M0D4IjABMrL1qn/z0QEgjPgBAEfyAADA8jsAUUZlRgDwDPxP8AAEYLNIRlFGAPAF/DizR/b8cAbxLAPA8jsAAqkEIphHBevbAgvwBwEBIFN5APoB8UPqAQa48QAPCL8j6gEGVnEO4AAgsPWAbwzQVvggEAEwATH30AIgA7C96AAP8L0AIGxw+OcBmAAof/SIrwEg8ufwtQOvLekAD4mwsfgA4ItGgkYAIEH29FEAIgC/CvgCAAEyikL60RAgivgAAAIgivgBAGQgivgIAAEgivgGAIr4BACK+AUArvJRUG/0p2GIQk/w"],[484847,"MMr4EADK+AwAwPA/gbv4AgBP9IAxsesAT0DwN4Hb+ATASPIgMU/qzgkL8QgCrvEIA0/w"],[484899,"MM72uFEVeGhACCUAvwZGgepQAPQHCL9wCAE999EBOwLxAQLv0YDqDAABMEDwFIEAIAAhAL8A8UACSkVP6kEBBtLSCBv4AiDCQALwAQIRQwEwByjv0Yr4ABAAIEchSUVP6kAACNLKCBv4AiAB8AcD2kAC8AECEEMBMUsp79GK+AEAACBLIUlFT+pAAAjSyggb+AIgofFIA9pAAvABAhBDATFOKe/RvvEJD4r4AgAd2Zv4CQACIQHqUBFB6tARUEa+8QoPAPgDHxTQm/gKEAHwAQGK+AQQm/gKEMHzQAGK+AUQm/gKEMHzgAEI4AAhUEYA+AMfACGK+AQQivgFEIr4BhAAIVMiSkVP6kEBCNLTCBv4AzAC8AcG80AD8AEDGUMBMlsq79GK+AcQACFbIkpFT+pBAQjS0wgb+AMwAvAHBvNAA/ABAxlDATJjKu/RivgIEE/wAAhjIQC/SUVP6kgICdLKCBv4AiCh8WAD2kAC8AECSOoCCAExZinu0QAhZiIAv0pFT+pBAQjS0wgb+AMwAvAHBvNAA/ABAxlDATKGKu/RyvgMEAAhhiJKRU/qQQEI0tMIG/gDMALwBwbzQAPwAQMZQwEypirv0cr4EBCa+AAQEbOa+AAQQCke2Jr4ARAIKRrYmvgCEAQpFtgAeAIoE9ia+QcAEPFLDw7bmvkHAEsoCtya+AgABSgG05r4CADIKJi/uPEEDyPZACBB9vRRACIK+AIAATKKQvrRECCK+AAAAiCK+AEAZCCK+AgAASCK+AYAivgEAIr4BQBP8A=="],[485489,"MMr4EADK+AwAACAJsL3oAA/wvaYjACAFkEtFgPC5gNgIG/gAAAPwBwHIQMAHAPCwgAAmASAZGElFT+pGBgnSyggb+AIgAfAHASL6AfEB8AEBDkMBMAQo7dFwHAPxBAQDkIDwjoAD8QsOA/ESABkzACUElgWZMiIB+wKhBetFAgHrQgEHkQHxFgwAIgAhBpUIlKUYTUVP6kEBCdLsCBv4BEAF8AcF7EAE8AEEIUMInAEyByrt0QAiACWM+AAQDusCAUlFT+pFBQnSzggb+AZgAfAHASb6AfEB8AEBDUMBMgcq7NEHmQAiACTNdYEYSUVP6kQECdLOCBv4BmAB8AcBJvoB8QHwAQEMQwEyByrt0QAiT/AADJkYSUVP6kwMCtLOCBv4BmAB8AcBJvoB8QHwAQFM6gEMATINKuzRB56k8SQBKgam+BrAcXY/9D+vSCw/9jyvT/A="],[485831,"MRH6jPGx9ZBfv/Q0rwicBJ4GmSI0sUIB8QEFDvEiDgDxIgAD8SIDf/R5rwWYMiEA+wGgA5kjRgF1AOABMwWYATBAKAWQf/Q9rwAgACYZGElFT+pGBgnSyggb+AIgAfAHASL6AfEB8AEBDkMBMAQo7dEILgSWP/b+rgSYHh0AKADwN4Go8QoAApAK9UxgBZAAIAOQA5hP9AtxAPsBoAAhCJAA9pRAAZAAIDVGKhhKRU/qQQEJ0tMIG/gDMALwBwIj+gLyAvABAhFDATAIKO3RCJoF8QgAAvaVQwaTgviVHAAhACJDGEtFT+pCAgnS3Agb+ARAA/AHAyT6A/MD8AEDGkMBMQIp7dEImID4liwGmAB4/fdd+N34FOAAKE/2"],[486117,"dQeWP/SorgiYAPaWQAB4ACg/9KGuBphP9g=="],[486143,"cgB4B5nA68AACjEHkUDymjHC8gABMfggAAAhBpAHm0tFA/EBACrSHkbbCBv4AzAG8AcE40DbByDQSEU20sMIG/gDMADwBwAj+gDwwAcHmAZGAPECDi3QzkVW0k/q3gAb+AAADvAHAtBAwAcG8QMATNABI0/2"],[486261,"cgeQX+AHm0hFENIeRsMIG/gDMADwBwABJAT6APACNhhAT/ABAweWCL8II0/gAjMHkwgjS+AHmAZGAPECDgAgACMO6wAMzEVP6kMDCtJP6twEG/gEQAzwBwUk+gX1BfABBStDATAFKOvRb/AOABAruL9v8A8AT/Y="],[486381,"dd34FOCqQgeWP/QhrgeeGkQHNgeWAkQBIxzg8BwCmwAiSEVP6kICCNLFCBv4BVAA8AcE5UAF8AEFKkMBMwDxAQDu06brCAANMAeQASPd+BTgT/Y="],[486465,"dVgYsPWAfz/2+K2qQgL6CPAD0AaesEI/9vCtqkIS0C74EQAInkwJBuuEBAHwHwXU+KBsT/ABDAz6BfUuQ0/2"],[486529,"dcT4oGwBOwHxAQHm0Q=="],[486543,"KX/2RK/d6QdgAZmg+J5cASAIcAOZBJgBMYFCDvULfgORzfgU4H/00a5ORT/2v60BINzlsLUCr0T2mF7M8n8O3vjwH0TyU1LD8lEikUIv0UX2jFHM8n8BimhL9qwjzPauU5pCJNFKaIJCIdHR+ADASPIgME/w"],[486661,"Mk/0f2PO9rhQAL+e+AAQSkAIIRRGgOpSAuUHCL9iCAE599EBOw7xAQ7v0YLqDAABMLD6gPBACbC9ACCwvfC1A68t6QAPhbCARkT2mFtE8lNQzPJ/C8PyUSBI8iAzy/jwD0/w"],[486761,"ME/0f2zO9rhTXUYseGBACCQAvwZGg+pQAPIHCL9wCAE899G88QEMBfEBBe7RRfaMVEfyOTnM8n8EwPYBCcBDS/asIsz2rlKE6AcAT+oYMAnxLAGIR5C5CPV/YAv1f2EEIshHWLlARllGT/R/YshHKLkI9vRwIUYMIshHILEAIAWwvegAD/C9T/AACqnxLAkBrQAkCusIAClGECLIRwAo7dEAIFX4IBBb+CAgATBRQAQoROoBBPXRT+oaEArxEAoL8RAL/ijl2bT6hPBACdfn8LUDry3pAA+JsINGQCAHkE/0KlAGkQiQm/gAEAauFEYwRgciAPBg+Zv4ARAwRgQiAPBa+Zv4AhAwRgMiAPBU+Zv4AxAwRgIiAPBO+Zv4BBAwRgEiAPBI+Zv4BRAwRgEiAPBC+Zv4BhAwRgEiAPA8+Zv4BxAwRggiAPA2+Zv4CBAwRggiAPAw+TBGIUYDIgKUAPAq+dv4DBAwRiAiAPAk+dv4EBAwRiAiAPAe+QvxFglP8AAKT/AyCAr7CLABIgR9MEYhRgAsGL8BIQDwDfkMs2EeMEYDIgDwB/lNRhX4BhswRgciAPAA+RX4BRwwRgciAPD6+BX5AwwHIgDxJAEwRgDw8vg1+AIcMEYNIgDw7PgBPOPRCvEBCrrxQA8J8TIJytEAIAAhAL8L6wACkviUPDOxkviYLLL6gvJSCQHgAL8AIgD1C3Cw9YtfEUTs0QasIEYEIgDwyPgCmE/wAQjA8QoAAJAAIM34BLAAv0/0C3EA+wGyA5CS+JQMACgA8KaAkviYDAAoQPChgJL4lRwgRgSSCCIA8Kj4BJgCIpD4lhwgRgDwofgEmk/2"],[487395,"eU/wAApP8AALuvWAfwLRT/A="],[487413,"MBPgT+paEALrgADQ+KAMCvAfAchAwAcG0ALrSgCw+MAMApnIQAHgT/Y="],[487455,"cEhFA9EL8QELZeAAvwWQB5i78QgPGtMGmQiapEYAIwC/UbHEGJRCB9LmCATwBwSNXQj6BPSlQ41VATMCK/DRq/EIC7vxBw8YROjYZEa78QAPB5AH0CBGASECIgDwUfi78QEL99G69YB/PNAFmU/2"],[487567,"cIFCC9EgRgchAyIA8EH4BJpP8AALT/Y="],[487591,"eSXgAL+BRRPQoesJBRXxEA8O2xAtDNwgRgIhAiIA8Cz4DyAALUi/ECBBGSBGBSIH4CBGBiEDIgDwH/gFmQCaIEYA8Br43fgUkASaT/AACwrxAQpA8gEQgkV/9HSvA5jd+ASwATAIKH/0Sa8HmAcwwAgJsL3oAA/wvWqz8LUDry3pAAtDaAE6T/ABDAC/0PgA4L7xAA8W0IRoo0IT0k/q0wkD8AcDHvgJUAz6A/Mh+gL4ReoDBl/qyHQIvyXqAwYO+AlgQ2gBOgEzVhxDYN7RvegAC73o8EBwR01JREkgU3RhcnQvU3RvcACv3wYItt8GCMDfBgi73wYIyt8GCMXfBggHcQcIEXEHCGpyBwgacQcIqnEHCFRxBwjMcQcII3EHCCpxBwhfcQcISE9MRCArLy0AU0VRIEVycm9yAEhPTEQgT0ZGAFNFUSBPRkYAQ2xyIE5vdGVzPwBDbGVhcmVkAEZhbGwgUmlzZQBDb252ZXJnZQBDb252LURpdgBSZXBlYXQAVXAvRG93bgBNb3Rpb24gT0ZGAENsZWFyIEFsbD8AQ2xyIE1vdGlvbj8AU3RvY2hhc3RpYwBDaG9yZABTRVEgT04AUkVDIEVuZABHYXRlIABSRVNUAFF1YW50IE9OAE1vdGlvbiBPTgBTRVEgTm8gTWVtAExlbmd0aCAAUExBWQBEaXYtQ29udgBNb3Rpb24gRnVsbABPbgBTbW9vdGggT04AVXAgMgBQbGF5IFN1YgBTdGVwIABSRUMgT0ZGAFBsYXkgS2V5cwBIT0xEICsAU1RPUABEaXNjYXJkPwBTRVEgRnVsbABPZmYAU0VRIFNhdmVkAFJFQyBSZWFkeQBUaWUAU3RlcCBSRUMAUXVhbnQgT0ZGAERpc2NhcmRlZABTd2luZyAAUGxheSBNYWluAFJFQwBTRVEgUGxheWluZwBEaXZlcmdlAFNtb290aCBPRkYAU0VRIFVuc2F2ZWQA1CQAMABIAGAAkADAACABQAKABEZvcndhcmQAAAAAUmV2ZXJzZQAAAABCb3VuY2UAAAAAAFN0b2NoYXN0aWMAUmFuZG9tAAAAAAAxLzMyAAAxLzE2VAAxLzE2AAAxLzhUAAAxLzgAAAAxLzRUAAAxLzQAAAAxLzIAAAAxLzEAAAAjTU9ERlggU1BEAAAkTU9ERlggRFBUAAA2REwvUlYgRFBUAABKVkNPMSBPQ1QAAABOUEVHIElOVAAAAABQVkNPMiBPQ1QAAABbTVVMVEkgU0hQAABcU0hJRlQgU0hQAABfTVVMVEkgTEVWAABiQ1VUIEVHIElOVABnQUVHIEFUVEFDSwBoQUVHIERFQ0FZAABpQUVHIFNVU1QAAABqQUVHIFJFTAAAAACGTVVMVEkgMQAAAACHTVVMVEkgMgAAAACITVVMVEkgMwAAAACJTVVMVEkgNAAAAADwQjAAAUvUgCVpwIAla8BgJW3AQCVvwAAg/D/8P/yPEAgIEA=="],[523776,"tB4="]]};
+const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11',lab:'Prologue Lab 1.2'};
+const HDR=[0xF0,0x42,0x23,0,1,0x4B],BLK=1024,TOT=0xC0000,N=TOT/BLK;
+const pk=(...b)=>Uint8Array.from([...HDR,...b,0xF7]);
+const u28=v=>[v>>>21&127,v>>>14&127,v>>>7&127,v&127];
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const hex=b=>[...b].slice(0,24).map(x=>x.toString(16).padStart(2,'0')).join(' ');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const say=(id,t,c='')=>{const e=$(id);e.textContent=t.trim();e.className='msg '+c};
+const log=t=>{const e=$('log');e.textContent+=new Date().toLocaleTimeString('it-IT')+'  '+t+'\n';e.scrollTop=e.scrollHeight};
+const need=(ok,t)=>{if(!ok)throw Error(t)};
+const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const img={};let io=null,dev=null,busy=false,scrivo=false,chiuso=false,salva=null,copia=null,attuale=null,diff=null;
+
+// ---- file: impronta, struttura e codifica di ogni blocco, controllate prima di toccare lo strumento
+function frame(file,i){
+ const d=file.subarray(256+i*BLK,256+(i+1)*BLK),b=[];
+ for(let p=0;p<BLK;p+=7){const g=d.subarray(p,p+7);let m=0;g.forEach((x,k)=>m|=(x>>7)<<k);b.push(m,...g.map(x=>x&127))}
+ return pk(6,...u28(i),...b,b.reduce((s,x)=>s+x&127,0));
+}
+function unframe(f){
+ const o=new Uint8Array(BLK);let n=0,m=0,s=0;
+ for(let j=11;j<f.length-2;j++){const x=f[j];s+=x;if((j-11)%8===0){m=x;continue}o[n++]=x|(m&1)<<7;m>>=1}
+ need(n===BLK&&(s&127)===f[f.length-2]&&f.length===1184,'codifica');return o;
+}
+const espandi=async(b,come)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream(come))).arrayBuffer());
+/* il .vsb dentro lo ZIP di Korg, trovato dall'indice in fondo al file */
+async function daZip(b){
+ const v=new DataView(b.buffer,b.byteOffset,b.length);let e=b.length-22;
+ while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+ need(e>=0,'Lo ZIP non è completo. Scaricalo di nuovo.');
+ for(let k=v.getUint16(e+10,true),p=v.getUint32(e+16,true);k--;){
+  need(p+46<=b.length&&v.getUint32(p,true)===0x02014b50,'Lo ZIP non è completo. Scaricalo di nuovo.');
+  const come=v.getUint16(p+10,true),lun=v.getUint32(p+20,true),n=v.getUint16(p+28,true),q=v.getUint32(p+42,true),nome=new TextDecoder().decode(b.subarray(p+46,p+46+n));
+  if(/\.vsb$/i.test(nome)&&!/(^|\/)\._/.test(nome)){const i=q+30+v.getUint16(q+26,true)+v.getUint16(q+28,true),d=b.subarray(i,i+lun);return come===8?espandi(d,'deflate-raw'):d.slice()}
+  p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+ }
+ throw Error('Nello ZIP non c’è nessun file .vsb. Scarica «System Updater 2.10» per Win.');
+}
+async function prepara(file){
+ need(typeof DecompressionStream==='function','Serve una versione recente di Chrome.');
+ const testo=$('dati').textContent.replace(/\s/g,'');let o;
+ if(file){
+  need(file.size<8e6,'Questo non è l’aggiornamento Korg 2.10.');
+  o=new Uint8Array(await file.arrayBuffer());if(o[0]===0x50&&o[1]===0x4B)o=await daZip(o);
+  need(o.length===TOT+256&&await sha(o)===SHA.orig,'Questo non è il firmware Korg prologue 2.10 originale. Non lo uso.');
+ }
+ else if(testo)o=await espandi(Uint8Array.from(atob(testo),c=>c.charCodeAt(0)),'gzip');
+ else return false;
+ const con=p=>{const b=o.slice();for(const [a,t] of p)b.set(Uint8Array.from(atob(t),c=>c.charCodeAt(0)),a);return b};
+ for(const [k,b] of [['orig',o],...Object.entries(PATCH).map(([k,p])=>[k,con(p)])]){
+  need(b.length===TOT+256&&await sha(b)===SHA[k],'File «'+NOME[k]+'» danneggiato. Scarica di nuovo la pagina.');
+  const v=new DataView(b.buffer);let s=0;for(let i=256;i<256+0x80000;i+=2)s=s+v.getUint16(i,true)&65535;
+  need(!s&&v.getUint32(0x34,true)===TOT,'Struttura del file non valida.');
+  for(let i=0;i<N;i++)need(same(unframe(frame(b,i)),b.subarray(256+i*BLK,256+(i+1)*BLK)),'Errore di codifica.');
+  img[k]=b;log(NOME[k]+' · SHA-256 '+SHA[k]);
+ }
+ return true;
+}
+// ---- MIDI
+const nostra=p=>/prologue/i.test(p.name||'')&&p.state==='connected';
+const ERR={1:'modello non riconosciuto',3:'messaggio non valido',4:'indirizzo o richiesta non validi',5:'blocco fuori sequenza',6:'blocco danneggiato durante il trasferimento',9:'errore di scrittura nella memoria',11:'versione rifiutata'};
+let attesa=null;
+function ricevi(e,porta){
+ const b=e.data;if(!attesa)return;if(attesa.filtro){attesa.filtro(b,porta);return}if(!HDR.every((v,i)=>b[i]===v))return;
+ if(!attesa.muto)log('IN   '+hex(b));
+ if(b[6]===5&&b[7]){attesa.no(Object.assign(Error('Il prologue ha risposto con un errore: '+(ERR[b[7]]||b[7])+'.'),{codice:b[7]}));return}
+ attesa.si({b,porta});
+}
+function chiedi(tx,m,ok,ms,muto){
+ return new Promise((si,no)=>{
+  const fine=f=>x=>{clearTimeout(t);attesa=null;f(x)};
+  const t=setTimeout(()=>attesa?.no(Error('Il prologue non ha risposto in tempo.')),ms);
+  attesa={muto,no:fine(no),si:r=>{ok(r.b)?attesa.si2(r):attesa.no(Error('Risposta inattesa: '+hex(r.b)))},si2:fine(si)};
+  if(!muto)log('OUT  '+hex(m)+' · '+tx.name);
+  try{tx.send(m)}catch(e){attesa.no(Error('Invio USB non riuscito.'))}
+ });
+}
+async function porte(cons){
+ if(!io){
+  need(navigator.requestMIDIAccess,'Questo browser non gestisce il MIDI. Apri la pagina con Chrome.');
+  try{io=await navigator.requestMIDIAccess({sysex:true})}catch{throw Error('Permesso MIDI negato. Consentilo dall’icona a sinistra dell’indirizzo e riprova.')}
+  io.onstatechange=e=>{
+   if(!nostra(e.port)&&attesa?.filtro)attesa.no(Error('Il prologue si è scollegato.'));
+   if(!nostra(e.port)&&dev&&(e.port.id===dev.tx.id||e.port.id===dev.rx.id)){attesa?.no(Error('Il prologue si è scollegato.'));if(!busy){dev=null;say('m2','Il prologue si è scollegato. Riaccendilo con 6 + 8 e ripeti la verifica.','bad');ui()}}
+  };
+ }
+ const ins=[...io.inputs.values()].filter(nostra);let outs=[...io.outputs.values()].filter(nostra);
+ log('Porte: '+[...ins.map(p=>'IN '+p.name),...outs.map(p=>'OUT '+p.name)].join(' · '));
+ need(ins.length&&outs.length,'Nessun prologue trovato. Controlla il cavo, chiudi il Librarian e '+cons);
+ for(const p of ins){await p.open();p.onmidimessage=e=>ricevi(e,p)}
+ const snd=outs.filter(p=>/sound/i.test(p.name));return snd.length?snd:outs;
+}
+async function trova(){
+ const outs=await porte('riaccendi con 6 + 8.');
+ for(const tx of outs)for(let k=0;k<2;k++){
+  try{const r=await chiedi(tx,pk(16,0),b=>same(b,pk(17,0)),900);return {tx,rx:r.porta}}catch(e){log(tx.name+' · '+e.message)}
+ }
+ throw Error('Il prologue è collegato ma non è in modalità aggiornamento. Spegnilo e riaccendilo tenendo premuti 6 e 8.');
+}
+async function identifica(d){
+ const v=(await chiedi(d.tx,pk(2,0),b=>b[6]===3&&b.length===10,2000)).b,ver=v[7]+'.'+String(v[8]).padStart(2,'0');
+ await chiedi(d.tx,pk(0),b=>same(b,pk(1,1,0,0,8,0,2)),2000);
+ need(v[7]===2&&v[8]===10||!v[7]&&!v[8],'Versione '+ver+' sul prologue. Questo installer parte solo dalla 2.10: fai prima l’aggiornamento ufficiale Korg.');
+ return {vuoto:!v[7]&&!v[8],ver};
+}
+// ---- interfaccia
+const scelta=()=>document.querySelector('[name=fw]:checked').value;
+function ui(){
+ $('s1').inert=busy||chiuso;$('s2').inert=busy||chiuso||!img.lab;$('s3').inert=!busy&&(!dev||chiuso);
+ for(const i of ['c1','c2'])$(i).disabled=busy||chiuso;
+ $('go').disabled=busy||chiuso||!dev||!$('c1').checked||!$('c2').checked;
+ $('go').textContent='Installa '+NOME[scelta()];
+ etichettaB();$('tl').disabled=busy;disegnaBarra();$('r1').inert=busy;$('r2').inert=busy||!copia;$('r3').inert=busy;for(const t of ['tb','tr','tf'])$(t).disabled=busy;
+ contaScelte();
+}
+document.querySelectorAll('[name=fw],#c1,#c2').forEach(e=>e.onchange=()=>{
+ if(dev?.vuoto&&scelta()!=='orig'){document.querySelector('[value=orig]').checked=true;say('m1','Il firmware sul prologue è incompleto: qui si può caricare solo l’originale.','bad')}
+ ui()});
+$('link').onclick=async()=>{
+ busy=true;dev=null;ui();say('m2','Cerco il prologue…');
+ try{const d=await trova();const i=await identifica(d);dev={...d,...i};
+  if(i.vuoto){document.querySelector('[value=orig]').checked=true;say('m2','Prologue trovato, ma il firmware è incompleto: un caricamento precedente si è interrotto. Ho selezionato l’originale Korg. Puoi installarlo ora.','bad')}
+  else say('m2','Prologue trovato, sistema 2.10, pronto per ricevere. Finora non è stato scritto niente.','ok');
+ }catch(e){log(e.message);say('m2',e.message,'bad')}
+ busy=false;ui();
+};
+$('go').onclick=async()=>{
+ const k=scelta(),f=img[k];
+ if(!confirm('Installare «'+NOME[k]+'» sul prologue?\n\nDa questo momento non spegnere e non staccare il cavo fino al messaggio finale.'))return;
+ busy=true;ui();let sveglia=null;$('s4').hidden=false;$('bar').value=0;$('s4').scrollIntoView({block:'nearest'});
+ try{
+  try{sveglia=await navigator.wakeLock?.request('screen')}catch{}
+  say('m3','Ultimo controllo…');
+  need(await sha(f)===SHA[k],'Il file in memoria è cambiato. Ricarica la pagina.');
+  Object.assign(dev,await identifica(dev));need(!dev.vuoto||k==='orig','Con il firmware incompleto si può caricare solo l’originale.');
+  log('Avvio · '+NOME[k]);scrivo=true;
+  await chiedi(dev.tx,pk(4,0,0,...u28(0),...u28(TOT),f[0x2A],f[0x2B]),b=>same(b,pk(5,0,0)),8000);
+  const ack=pk(5,0);
+  for(let i=0;i<N;i++){
+   await chiedi(dev.tx,frame(f,i),b=>same(b,ack),45000,true);
+   $('bar').value=i+1;
+   if(i%8===7)say('m3','Caricamento… '+Math.floor((i+1)*100/N)+'%. Qualche pausa è normale: il prologue sta scrivendo.');
+   if(i%64===63){log('Confermati '+(i+1)+' blocchi su '+N);await wait(1)}
+  }
+  scrivo=false;chiuso=true;log('Completato. Tutti i blocchi confermati.');
+  say('m3','Fatto. Il prologue ha confermato tutti i blocchi. Quando il display mostra «Completed!», spegni e riaccendi normalmente.'+({prova:' Poi guarda in Program Edit > OTHER SETTINGS: deve esserci «Mario Spread».',lab:' Poi premi SHIFT + EDIT MODE: deve comparire «SEQ ON».'}[k]||''),'ok');
+ }catch(e){
+  log('Interrotto: '+e.message);$('reg').open=true;
+  if(scrivo){scrivo=false;document.querySelector('[value=orig]').checked=true;
+   say('m3',e.message+' Il caricamento non è completo. Niente panico: spegni il prologue, riaccendilo con 6 + 8, ripeti la verifica e installa l’originale Korg, che ho già selezionato.','bad');
+  }else say('m3',e.message+' Non è stato scritto niente.','bad');
+  dev=null;say('m2','Ripeti la verifica del collegamento.');
+ }
+ sveglia?.release?.().catch?.(()=>{});busy=false;ui();
+};
+
+// ---- modalità normale: backup e ripristino. Solo i comandi MIDI ufficiali di lettura e di invio; nessun comando di cancellazione.
+const MOD={4:['Oscillatore',16],1:['Modulazione',16],2:['Delay',8],3:['Riverbero',8]},NP=500;
+const pk7=d=>{const b=[];for(let p=0;p<d.length;p+=7){const g=d.subarray(p,p+7);let m=0;g.forEach((x,k)=>m|=(x>>7)<<k);b.push(m,...g.map(x=>x&127))}return b};
+const un7=b=>{need(b.length%8!==1&&b.every(x=>x<128),'Dati ricevuti incompleti.');const o=[];for(let j=0;j<b.length;j+=8)for(let k=1;k<8&&j+k<b.length;k++)o.push(b[j+k]|(b[j]>>k-1&1)<<7);return Uint8Array.from(o)};
+const u32=(d,o)=>(d[o]|d[o+1]<<8|d[o+2]<<16|d[o+3]<<24)>>>0,le=v=>[v&255,v>>>8&255,v>>>16&255,v>>>24];
+const b64=d=>{let t='';for(let i=0;i<d.length;i+=8192)t+=String.fromCharCode(...d.subarray(i,i+8192));return btoa(t)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const asc=(d,o,n)=>{let t='';for(let i=0;i<n&&d[o+i];i++)t+=d[o+i]>31&&d[o+i]<127?String.fromCharCode(d[o+i]):' ';return t.trim()};
+const crc32=d=>{let c=~0;for(const x of d){c^=x;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0)}return ~c>>>0};
+const progOk=d=>d.length===336&&asc(d,0,4)==='PROG'&&asc(d,332,4)==='PRED';
+const nomeP=d=>asc(d,4,12)||'senza nome',nomeU=d=>asc(d,18,14)||'senza nome';
+const unitOk=(m,d)=>{const t=d[0]|d[1]<<8;return d.length>1024&&d.length<=[0,0x1ff4,0x3ff0,0x3ff0,0x8ff0][m]&&(t&127)===m&&((t&0x7d00)===0x100||(t&0x7f00)===0x200)&&u32(d,1020)<=d.length-1024};
+const NAK={0x24:'il prologue è occupato',0x26:'dati non validi',0x29:'unità non adatta a questo modulo',0x2A:'unità fatta per una versione diversa',0x2B:'unità troppo grande',0x2D:'posizione inesistente',0x2E:'parametri dell’unità non validi',0x2F:'errore di scrittura nella memoria'};
+let nd=null;
+function dialogo(m,ok,ms,muto){
+ return new Promise((si,no)=>{
+  const fine=f=>x=>{clearTimeout(t);attesa=null;f(x)};
+  const t=setTimeout(()=>attesa?.no(Object.assign(Error('Il prologue non ha risposto in tempo.'),{muta:1})),ms);
+  attesa={no:fine(no),filtro:(b,porta)=>{
+   if(b[0]!==0xF0||b[b.length-1]!==0xF7)return;
+   if(ok(b)){if(!muto)log('IN   '+hex(b));attesa.si({b,porta})}
+   else if(nd&&b.length===8&&nd.h.every((v,i)=>b[i]===v)&&b[6]>0x23&&b[6]<0x30)attesa.no(Object.assign(Error('Risposta del prologue: '+(NAK[b[6]]||'errore '+b[6])+'.'),{nak:b[6]}));
+  },si:fine(si)};
+  if(!muto)log('OUT  '+hex(m));
+  try{nd.tx.send(m)}catch{attesa.no(Error('Invio USB non riuscito.'))}
+ });
+}
+async function collega(){
+ const outs=await porte('accendi lo strumento normalmente.');
+ for(const tx of outs)for(let k=0;k<2;k++){
+  nd={tx,h:[]};
+  try{
+   const {b}=await dialogo(Uint8Array.of(0xF0,0x7E,0x7F,6,1,0xF7),b=>b.length===15&&b[1]===0x7E&&b[3]===6&&b[4]===2&&b[5]===0x42&&b[6]===0x4B&&b[7]===1,900);
+   nd.h=[0xF0,0x42,0x30|b[2]&15,0,1,0x4B];nd.ver=b[10]+'.'+String(b[12]).padStart(2,'0');
+   need(nd.ver==='2.10','Sistema '+nd.ver+' sul prologue. Backup e ripristino sono verificati solo con il 2.10.');
+   for(const [m,[n,c]] of Object.entries(MOD)){const x=await leggi([0x18,+m],0x48);need(x[x.length-1]===c,'Numero di posizioni inatteso per '+n+'.')}
+   const vl=(await blocco(0,0,0,2))?.[0]||0;nd.blocchi=vl>1;nd.seq=vl>2;log(nd.seq?'Prologue Lab 1.2: leggo unità e sequenze a blocchi':nd.blocchi?'Prologue Lab 1.1: leggo le unità a blocchi':'Leggo le unità con il comando Korg');
+   return;
+  }catch(e){log(tx.name+' · '+e.message);if(!e.muta)throw e}
+ }
+ throw Error('Il prologue è collegato ma non risponde. Deve essere acceso normalmente, non con 6 + 8. Se sul display vedi «Version Up Mode», spegni e riaccendi.');
+}
+const msg=c=>Uint8Array.from([...nd.h,...c,0xF7]);
+/* Manda una richiesta e restituisce i dati della risposta. Riprova se il prologue è occupato o tace. */
+async function leggi(c,fn,grezzo){
+ const h=[...nd.h,fn,...c.slice(1)];
+ for(let k=0;;k++)try{
+  const {b}=await dialogo(msg(c),b=>b[6]===fn&&h.every((v,i)=>b[i]===v),fn===0x4A?25000:5000,true);
+  let d=b.subarray(h.length,-1);if(!d.length)return null;
+  if(fn>0x47&&fn<0x4B){need(d[0]===0,'Risposta inattesa.');d=d.subarray(1)} // queste tre risposte hanno un byte riservato
+  return grezzo?d.slice():un7(d);
+ }catch(e){if(k>1||ferma(e))throw e;log('Riprovo: '+e.message);await wait(700)}
+}
+/* Il codice di controllo che il prologue mette nelle unità non dipende dai dati: per questo si legge due volte e si confronta. */
+const ferma=e=>/scollegato|Invio/.test(e.message);
+async function doppia(f,che,volte=6){
+ let a,err;
+ for(let k=0;k<volte;k++){
+  let b;try{b=await f()}catch(e){if(ferma(e))throw e;log('Ripeto la lettura: '+e.message);err=e;a=undefined;await wait(300);continue}
+  if(a!==undefined){if(!a&&!b||a&&b&&same(a,b))return a;log('Due letture diverse, ripeto: '+che)}
+  a=b;
+ }
+ throw err||Error('Lettura instabile: '+che+'. Prova un’altra porta USB o un altro cavo.');
+}
+/* Blocchi da 128 byte, solo con Prologue Lab 1.1 o successivo. Senza risposta torna null. */
+async function blocco(m,s,n,volte=4){
+ const h=[...nd.h,0x7B,m,s,n&127,n>>7];
+ for(let k=0;k<volte;k++)try{
+  const {b}=await dialogo(msg([0x7A,m,s,n&127,n>>7]),b=>b.length>=h.length+(m===5?3:4)&&h.every((v,i)=>b[i]===v),k?1200:500,true),d=b.subarray(h.length,-3),z=h.slice(7).reduce((a,x)=>a+x,0)+d.reduce((a,x)=>a+x,0);
+  if((z&0x3FFF)===(b[b.length-3]|b[b.length-2]<<7))return m?un7(d):d.slice();log('Blocco da ripetere: '+(MOD[m]?.[0]||'sequenza')+' '+(s+1)+' / '+n);
+ }catch(e){if(ferma(e))throw e}
+ return null;
+}
+const leggiP=n=>leggi([0x1C,n&127,n>>7],0x4C);
+/* Sequenze di Prologue Lab 1.2: una per programma, lunghezza e controllo in testa. null = nessuna. */
+const seqOk=d=>d.length>=24&&d.length<=1360&&(d[0]|d[1]<<8)===d.length&&(d[2]|d[3]<<8)===1&&u32(d,4)===crc32(d.subarray(8));
+async function leggiS(i){
+ let d=null;for(let k=0,tot=1;k*128<tot;k++){const x=await blocco(5,i&127,k+(i>>7)*128);need(x,'Sequenza del programma '+(i+1)+': il prologue non risponde.');if(!k){if(!x.length)return null;tot=x[0]|x[1]<<8;need(tot>=24&&tot<=1360,'Sequenza del programma '+(i+1)+' non valida.');d=new Uint8Array(tot)}need(k*128+x.length>=Math.min(tot,k*128+128),'Sequenza del programma '+(i+1)+' incompleta.');d.set(x.subarray(0,tot-k*128),k*128)}
+ need(seqOk(d),'Sequenza del programma '+(i+1)+' rovinata.');return d;
+}
+async function leggiSequenze(pr){
+ const m=await doppia(()=>blocco(6,0,0),'elenco delle sequenze');need(m?.length===64,'Elenco delle sequenze non leggibile. Riaccendi il prologue e riprova.');
+ const r={},ii=[];for(let i=0;i<NP;i++)if(m[i>>3]>>(i&7)&1)ii.push(i);
+ for(const [n,i] of ii.entries()){pr?.(n/ii.length,'Leggo le sequenze: '+(n+1)+' di '+ii.length);const d=await doppia(()=>leggiS(i),'sequenza del programma '+(i+1));need(d,'Sequenza del programma '+(i+1)+' non leggibile.');r[i]=b64(d)}return r;
+}
+async function scriviS(i,t){
+ const d=t?un64(t):new Uint8Array,che='Sequenza del programma '+(i+1),manda=async(k,c)=>{const b=[i&127,i>>7,k,...c],z=b.reduce((a,x)=>a+x,0),h=[...nd.h,0x7D,i&127,i>>7,k];
+  for(let n=0;;n++)try{await dialogo(msg([0x7C,...b,z&127,z>>7&127]),b=>b.length===12&&h.every((v,j)=>b[j]===v)&&b[10]===1,1500,true);return}catch(e){if(ferma(e)||n>4)throw Error(che+': '+e.message)}};
+ for(let k=0;k*128<d.length;k++){const b=new Uint8Array(128).fill(255);b.set(d.subarray(k*128,k*128+128));await manda(k,pk7(b))}
+ await manda(127,[d.length&127,d.length>>7]);
+ for(let k=0;;k++){const x=await blocco(7,0,0,12);if(x?.[0]===1)return;need(!x||!x[0],che+': '+(x?.[0]===4?'la memoria è occupata da altri dati':'il prologue non l’ha salvata')+'.');need(k<100,che+': il prologue non risponde.');await wait(100)}
+}
+const daMac=new Map;
+function registraMac(b){
+ let n=0;for(let i=0;i<b.length;){const f=b.indexOf(0xF7,i);if(b[i]!==0xF0||f<0)break;const x=b.subarray(i,f);
+  if([0x42,-1,0,1,0x4B,0x4A].every((v,k)=>v<0||x[k+1]===v)&&MOD[x[7]]&&x[8]<MOD[x[7]][1]){const d=un7(x.subarray(x[9]===0&&(x.length-10)%8!==1&&u32(un7(x.subarray(10,18)),0)===un7(x.subarray(10)).length-8?10:9)),u=d.slice(8);need(u32(d,0)===u.length&&unitOk(x[7],u),'unità non valida nella posizione '+(x[8]+1));daMac.set(x[7]+'/'+x[8],u);n++}i=f+1}
+ return n;
+}
+async function leggiU(m,s){
+ const t=await leggi([0x19,m,s],0x49);if(!t)return null;const che=MOD[m][0]+' '+(s+1);
+ const fm=daMac.get(m+'/'+s);if(!nd.blocchi&&fm&&same(fm.subarray(0,t.length),t))return fm;
+ if(nd.blocchi){
+  let d=null,tot=1;for(let p=0,n=0;p<tot;n++){const x=await blocco(m,s,n);need(x,'Unità '+che+': il prologue non risponde.');if(!n){tot=u32(x,0)+8;need(tot>1032&&tot<=0x8ffc,'Unità '+che+': dimensione inattesa.');d=new Uint8Array(tot)}need(x.length===Math.min(128,tot-p),'Unità '+che+' ricevuta incompleta.');d.set(x,p);p+=x.length}
+  const u=d.slice(8);need(same(u.subarray(0,t.length),t)&&unitOk(m,u),'Unità '+che+': contenuto inatteso.');return u;
+ }
+ const g=await leggi([0x1A,m,s],0x4A,true);need(g,'Unità '+che+' presente ma non leggibile.');
+ const n=g.length>7?u32(un7(g.subarray(0,8)),0)+8:Infinity;
+ // un F7 di troppo in mezzo al messaggio: il browser consegna solo il primo pezzo
+ if(g.length<n+Math.ceil(n/7)){log('Unità '+che+': arrivati '+g.length+' byte'+(n<1e6?' su '+(n+Math.ceil(n/7)):''));throw Object.assign(Error('Unità '+che+' ricevuta incompleta.'),{corta:nomeU(t)})}
+ const d=un7(g);need(u32(d,0)===d.length-8,'Unità '+che+' ricevuta incompleta.');
+ const u=d.slice(8);need(same(u.subarray(0,t.length),t)&&unitOk(m,u),'Unità '+che+': contenuto inatteso.');return u;
+}
+const PARTI=['p','4','1','2','3'],NPARTI={p:'programmi',4:'oscillatori',1:'modulazioni',2:'delay',3:'riverberi'};
+const partiDi=o=>o.parti||PARTI,elencoP=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+async function leggiTutto(passo,parti=PARTI){
+ const conP=parti.includes('p'),mm=[4,1,2,3].filter(m=>parti.includes(String(m)));
+ const o={formato:'prologue-lab-backup',versione:1,creato:new Date().toISOString(),sistema:nd.ver,unita:[],programmi:[],...parti.length<PARTI.length?{parti:PARTI.filter(x=>parti.includes(x))}:{}},tot=mm.reduce((a,m)=>a+MOD[m][1],0)+(conP?NP:0);let n=0;
+ for(const m of mm)for(let s=0;s<MOD[m][1];s++){
+  passo(n++/tot,'Leggo le unità: '+MOD[m][0].toLowerCase()+' '+(s+1));
+  let u;try{u=await doppia(()=>leggiU(m,s),MOD[m][0]+' '+(s+1),o.senzaCodice?2:6)}catch(e){if(!e.corta)throw e;(o.senzaCodice??=[]).push({modulo:m,posizione:s,nome:e.corta});log(MOD[m][0]+' '+(s+1)+' · '+e.corta+' · il codice arriva spezzato, tengo solo il nome');continue}
+  if(u){o.unita.push({modulo:m,posizione:s,nome:nomeU(u),dati:b64(u)});log(MOD[m][0]+' '+(s+1)+' · '+nomeU(u)+' · '+u.length+' byte')}
+ }
+ if(conP){for(let i=0;i<NP;i++){
+  if(i%5===0)passo((n+i)/tot,'Leggo i programmi: '+(i+1)+' di '+NP);
+  const p=await doppia(()=>leggiP(i),'programma '+(i+1));need(p&&p.length===336,'Programma '+(i+1)+' incompleto.');if(!progOk(p))log('Programma '+(i+1)+' non valido sul prologue: lo salvo ma non lo ripristinerò.');
+  o.programmi.push(b64(p));
+ }
+ passo(1,'Leggo Live Set, accordature e impostazioni');
+ o.liveset=b64(await doppia(()=>leggi([0x16],0x46),'Live Set'));
+ o.generali=b64(await doppia(()=>leggi([0x0E],0x51),'impostazioni'));
+ o.scale=[];o.ottave=[];
+ for(let i=0;i<6;i++){o.scale.push(b64(await doppia(()=>leggi([0x14,i],0x44,true),'scala '+(i+1))));o.ottave.push(b64(await doppia(()=>leggi([0x15,i],0x45,true),'ottava '+(i+1))))}
+ if(nd.seq)o.sequenze=await leggiSequenze(passo)}
+ controlla(o);log('Letto: '+o.programmi.length+' programmi, '+o.unita.length+' unità'+(o.sequenze?', '+Object.keys(o.sequenze).length+' sequenze':'')+'.');return o;
+}
+function controlla(o){
+ need(o&&o.formato==='prologue-lab-backup'&&o.versione===1,'Questo non è un backup di Prologue Lab.');
+ need(o.parti===undefined||Array.isArray(o.parti)&&o.parti.length&&o.parti.every(x=>PARTI.includes(x)),'Questo non è un backup di Prologue Lab.');const conP=partiDi(o).includes('p');
+ need(Array.isArray(o.programmi)&&o.programmi.length===(conP?NP:0)&&o.programmi.every(p=>un64(p).length===336),'Il file non contiene 500 programmi completi.');
+ need(Array.isArray(o.unita)&&o.unita.length<=48,'Elenco unità non valido.');const v=new Set;
+ for(const u of o.unita){const k=u.modulo+'/'+u.posizione;need(MOD[u.modulo]&&partiDi(o).includes(String(u.modulo))&&Number.isInteger(u.posizione)&&u.posizione>=0&&u.posizione<MOD[u.modulo][1]&&!v.has(k)&&unitOk(u.modulo,un64(u.dati)),'Unità non valida nel file.');v.add(k)}
+ need(!conP||un64(o.liveset).length===128,'Live Set non validi nel file.');
+ need(o.sequenze===undefined||conP&&o.sequenze&&typeof o.sequenze==='object'&&Object.entries(o.sequenze).every(([i,d])=>String(+i)===i&&+i>=0&&+i<NP&&Number.isInteger(+i)&&seqOk(un64(d))),'Sequenze non valide nel file.');
+}
+async function impacca(o){return JSON.stringify({sha256:await sha(new TextEncoder().encode(JSON.stringify(o))),dati:o})}
+async function apri(t){
+ let j;try{j=JSON.parse(t)}catch{throw Error('Il file non è leggibile. Forse il download si è interrotto.')}
+ need(j?.dati&&j.sha256,'Questo non è un backup di Prologue Lab.');
+ need(await sha(new TextEncoder().encode(JSON.stringify(j.dati)))===j.sha256,'Il file è danneggiato o modificato.');controlla(j.dati);return j.dati;
+}
+const quando=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())};
+async function scarica(o,nome){
+ const t=await impacca(o);need(JSON.stringify(await apri(t))===JSON.stringify(o),'Il file di backup non supera il controllo.');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/octet-stream'}));a.download=nome+'_'+quando(o.creato)+'.prologuelab';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return a.download;
+}
+const riga=(p,t)=>{const l=document.createElement('li'),a=document.createElement('span');a.className='p';a.textContent=p;l.append(a,document.createTextNode(t));return l};
+const passo=(bar,m)=>(f,t)=>{$(bar).value=f;say(m,t)};
+async function lavora(bar,m,f){
+ busy=true;ui();$(bar).hidden=false;$(bar).value=0;say(m,'Cerco il prologue…');let sv=null;
+ try{try{sv=await navigator.wakeLock?.request('screen')}catch{}return await f()}
+ catch(e){log('Interrotto: '+e.message);$('reg').open=true;throw e}
+ finally{sv?.release?.().catch?.(()=>{});$(bar).hidden=true;busy=false;ui()}
+}
+const mostraMac=()=>{$('bm').open=true;say('mbm','Codice disponibile per '+daMac.size+' unità.','ok')};
+$('bmf').onchange=async()=>{const f=$('bmf').files[0];if(!f)return;try{daMac.clear();const n=registraMac(new Uint8Array(await f.arrayBuffer()));need(n,'Nel file non ci sono unità.');mostraMac()}catch(e){daMac.clear();say('mbm',e.message,'bad')}};
+const sceltaB=()=>[...document.querySelectorAll('#bp input:checked')].map(c=>c.value);
+const nomeB=o=>o.parti?'Prologue_'+o.parti.map(x=>NPARTI[x]).join('_'):'Prologue_backup';
+const nSeq=o=>Object.keys(o.sequenze||{}).length;
+const contenuto=o=>[o.programmi.length&&o.programmi.length+' programmi'+(nSeq(o)?' con '+conta(nSeq(o),'sequenza','sequenze'):''),(o.parti?.join()!=='p')&&(o.unita.length===1?'1 unità logue':o.unita.length+' unità logue')].filter(Boolean).join(' e ');
+function etichettaB(){const n=sceltaB();$('bk').disabled=busy||!n.length;$('bp').disabled=busy;$('bk').textContent=n.length===PARTI.length?'Crea il backup completo':n.length?'Crea il backup di '+elencoP(n.map(x=>NPARTI[x])):'Scegli che cosa salvare'}
+$('bp').onchange=etichettaB;for(const [b,v] of [['bpt',true],['bpn',false]])$(b).onclick=()=>{for(const c of document.querySelectorAll('#bp input'))c.checked=v;etichettaB()};
+$('bk').onclick=async()=>{
+ $('bl').replaceChildren();$('bdl').hidden=true;
+ try{await lavora('bbar','mb',async()=>{
+  await collega();const o=salva=await leggiTutto(passo('bbar','mb'),sceltaB());const f=await scarica(o,nomeB(o));
+  $('bl').replaceChildren(...o.unita.map(u=>riga(MOD[u.modulo][0]+' '+(u.posizione+1),u.nome)));$('bdl').hidden=false;
+  say('mb',(o.senzaCodice?'Backup senza tutte le unità: ':o.parti?'Backup di '+elencoP(o.parti.map(x=>NPARTI[x]))+': ':'Backup completo: ')+contenuto(o)+', letti due volte e identici. Il file «'+f+'» è nella cartella dei download.'+spezzate(o),o.senzaCodice?'bad':'ok');
+ })}catch(e){say('mb',e.message+' Il backup non è stato creato. Sul prologue non è cambiato niente.','bad')}
+};
+const spezzate=o=>!o.senzaCodice?'':' Attenzione: il codice di '+o.senzaCodice.length+' unità arriva spezzato al browser e qui non c’è, solo i nomi: '+o.senzaCodice.map(u=>u.nome).join(', ')+'. Leggile con il programma per Mac e scegli il file in Backup, sotto «Se le unità arrivano spezzate». Con Prologue Lab 1.1 o successivo non serve.';
+$('bs').onclick=()=>scarica(salva,nomeB(salva));
+$('rf').onchange=async()=>{
+ copia=attuale=diff=null;$('r3').hidden=$('r4').hidden=true;say('mr2','');const f=$('rf').files[0];say('mr1',f?'Controllo il file…':'');ui();
+ if(f)try{copia=await apri(await f.text());say('mr1','File integro del '+new Date(copia.creato).toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})+': '+contenuto(copia)+'.'+(copia.parti?' È un backup parziale: confronto e ripristino riguardano solo '+elencoP(copia.parti.map(x=>NPARTI[x]))+'.':''),'ok')}catch(e){say('mr1',e.message,'bad')}
+ ui();
+};
+const testaLS=t=>{const d=un64(t);return [0,32,64,96].map(i=>asc(d,i,4)).join()};
+function confronta(){
+ const ora=new Map([...attuale.unita,...attuale.senzaCodice||[]].map(u=>[u.modulo+'/'+u.posizione,u])),nel=new Set(copia.unita.map(u=>u.modulo+'/'+u.posizione));
+ diff={u:copia.unita.filter(u=>ora.get(u.modulo+'/'+u.posizione)?.dati!==u.dati).map(u=>({...u,ora:ora.get(u.modulo+'/'+u.posizione)?.nome})),
+  p:copia.programmi.map((p,i)=>i).filter(i=>copia.programmi[i]!==attuale.programmi[i]&&progOk(un64(copia.programmi[i]))),
+  q:copia.sequenze&&nd.seq?Array.from({length:NP},(_,i)=>i).filter(i=>copia.sequenze[i]!==attuale.sequenze?.[i]):[],
+  l:copia.liveset!==attuale.liveset&&testaLS(copia.liveset)===testaLS(attuale.liveset),solo:attuale.unita.filter(u=>!nel.has(u.modulo+'/'+u.posizione)).length};
+ const v=(id,p,t)=>{const l=document.createElement('li'),b=document.createElement('label'),c=document.createElement('input'),a=document.createElement('span'),x=document.createElement('span');c.type='checkbox';c.checked=true;c.dataset.k=id;c.onchange=contaScelte;a.className='p';a.textContent=p;x.textContent=t;b.append(c,a,x);l.append(b);return l};
+ const el=diff.u.map((u,i)=>v('u'+i,MOD[u.modulo][0]+' '+(u.posizione+1),u.nome+(u.ora===undefined?' (ora vuoto)':u.ora===u.nome?' (ora una versione diversa)':' (ora '+u.ora+')')));
+ if(diff.p.length){const n=diff.p.slice(0,6).map(i=>i+1+' '+nomeP(un64(copia.programmi[i]))).join(', ');el.push(v('p','Programmi',diff.p.length===1?'1 diverso: '+n:diff.p.length+' diversi: '+n+(diff.p.length>6?'…':'')))}
+ if(diff.q.length)el.push(v('q','Sequenze',conta(diff.q.length,'programma','programmi')+': '+diff.q.slice(0,8).map(i=>i+1+(copia.sequenze[i]?'':' (da togliere)')).join(', ')+(diff.q.length>8?'…':'')));
+ if(diff.l)el.push(v('l','Live Set','Diversi'));
+ $('rl').replaceChildren(...el);$('r3').hidden=!el.length;return el.length;
+}
+const scelte=()=>[...document.querySelectorAll('#rl input:checked')].map(c=>c.dataset.k);
+function contaScelte(){const k=scelte().length;$('rg').disabled=busy||!k}
+$('cf').onclick=async()=>{
+ $('r3').hidden=$('r4').hidden=true;attuale=diff=null;
+ try{await lavora('cbar','mr2',async()=>{
+  await collega();attuale=await leggiTutto(passo('cbar','mr2'),partiDi(copia));const n=confronta(),solo=diff.solo?' Sul prologue ci sono anche '+(diff.solo===1?'1 unità che non è':diff.solo+' unità che non sono')+' nel file: non le tocco.':'',senza=nSeq(copia)&&!nd.seq?' Il file contiene anche '+conta(nSeq(copia),'sequenza','sequenze')+': per ripristinarle serve Prologue Lab 1.2.':'';
+  say('mr2',n?'Confronto finito. Qui sotto trovi le differenze. Finora non è stato scritto niente.'+solo+senza:'Programmi, unità e Live Set sono identici al file. Non c’è niente da ripristinare.'+solo+senza,'ok');
+ })}catch(e){attuale=null;say('mr2',e.message+' Non è stato scritto niente.','bad')}
+};
+async function scrivi(c,ms,che){
+ for(let k=0;;k++)try{await dialogo(msg(c),b=>b.length===8&&b[6]===0x23&&nd.h.every((v,i)=>b[i]===v),ms,true);return}
+ catch(e){if(e.nak!==0x24||k>4)throw Error(che+': '+e.message);await wait(800)}
+}
+const conta=(n,a,b)=>n===1?'1 '+a:n+' '+b;
+/* Scrive e rilegge. piano: s = scambi fatti dal prologue, v = posizioni unità da svuotare, u = unità, p = [posizione, dati], q = sequenze [posizione, dati o null], l = Live Set. */
+async function applica(piano,pr,esito){
+ const {s:ss=[],v=[],u:us,p:ps,q:qs=[],l}=piano,tot=ss.length*20+v.length*4+us.length*20+ps.length*2+qs.length*6+1;let n=0;scrivo=true;
+ for(const {modulo:m,a,b} of ss){
+  const che=MOD[m][0]+' '+(a+1)+' e '+(b+1),t=x=>leggi([0x19,m,x],0x49),ug=(x,y)=>!x&&!y||x&&y&&same(x,y);pr(n/tot,'Scambio '+che);const x=await t(a),y=await t(b);
+  await scrivi([0x1E,m,a,b],60000,che);need(ug(await t(b),x)&&ug(await t(a),y),che+': lo scambio non risulta.');n+=20;esito.s++;{const ka=m+'/'+a,kb=m+'/'+b,p=daMac.get(ka),q=daMac.get(kb);q?daMac.set(ka,q):daMac.delete(ka);p?daMac.set(kb,p):daMac.delete(kb)}log('Scambiate e verificate: '+che);
+ }
+ for(const u of v){
+  const che=MOD[u.modulo][0]+' '+(u.posizione+1);pr(n/tot,'Svuoto '+che);await scrivi([0x1B,u.modulo,u.posizione],30000,che);
+  need(!await leggi([0x19,u.modulo,u.posizione],0x49),che+': la posizione non risulta vuota.');n+=4;esito.v++;daMac.delete(u.modulo+'/'+u.posizione);log('Svuotata e verificata: '+che);
+ }
+ for(const u of us){
+  const che=MOD[u.modulo][0]+' '+(u.posizione+1)+' '+u.nome,d=un64(u.dati);pr(n/tot,'Scrivo '+che);
+  await scrivi([0x4A,u.modulo,u.posizione,...pk7(Uint8Array.from([...le(d.length),...le(crc32(d)),...d]))],60000,che);
+  daMac.delete(u.modulo+'/'+u.posizione);let r;try{r=await doppia(()=>leggiU(u.modulo,u.posizione),che,esito.corte?2:6)}
+  catch(e){if(!e.corta)throw e;const t=await leggi([0x19,u.modulo,u.posizione],0x49);need(t&&same(t,d.subarray(0,t.length)),che+': la rilettura non coincide.');esito.corte++;r=d;log(che+': il prologue ha confermato la scrittura, rileggo solo l’intestazione')}
+  need(r&&same(r,d),che+': la rilettura non coincide.');n+=20;if(daMac.size)daMac.set(u.modulo+'/'+u.posizione,d);log('Scritta e verificata: '+che);esito.u++;
+ }
+ for(const [i,d] of ps){if(n%10<2)pr(n/tot,'Scrivo i programmi: '+(i+1));await scrivi([0x4C,i&127,i>>7,...pk7(un64(d))],20000,'Programma '+(i+1));n++}
+ if(l)await scrivi([0x46,...pk7(un64(l))],20000,'Live Set');
+ // il prologue scrive gli ultimi programmi con un breve ritardo: si rilegge finché non coincidono
+ if(ps.length){pr(n/tot,'Aspetto che il prologue finisca di scrivere');await wait(1500)}
+ for(const [i,d] of ps){if(n%10<2)pr(n/tot,'Verifico i programmi: '+(i+1));for(let k=0;;k++){if(b64(await leggiP(i))===d)break;need(k<20,'Programma '+(i+1)+': la rilettura non coincide.');await wait(1000)}n++;esito.p++}
+ if(l){need(b64(await leggi([0x16],0x46))===l,'Live Set: la rilettura non coincide.');esito.l=1}
+ for(const [i,d] of qs){pr(n/tot,(d?'Scrivo':'Tolgo')+' la sequenza del programma '+(i+1));await scriviS(i,d);const r=await doppia(()=>leggiS(i),'sequenza del programma '+(i+1));need((r?b64(r):null)===(d||null),'Sequenza del programma '+(i+1)+': la rilettura non coincide.');n+=6;esito.q++}
+ scrivo=false;
+}
+const nuovoEsito=()=>({s:0,v:0,u:0,p:0,q:0,l:0,corte:0}),elenca=e=>[e.s&&conta(e.s,'scambio di unità','scambi di unità'),e.v&&conta(e.v,'posizione svuotata','posizioni svuotate'),e.u&&conta(e.u,'unità logue','unità logue'),e.p&&conta(e.p,'programma','programmi'),e.q&&conta(e.q,'sequenza','sequenze'),e.l&&'Live Set'].filter(Boolean).join(', ');
+const corte=e=>e.corte?' Di '+conta(e.corte,'unità','unità')+' ho riletto solo l’intestazione, perché il codice arriva spezzato al browser.':'';
+$('rg').onclick=async()=>{
+ const sc=scelte(),us=diff.u.filter((u,i)=>sc.includes('u'+i)),ps=sc.includes('p')?diff.p:[],qs=sc.includes('q')?diff.q:[],ls=sc.includes('l'),es=nuovoEsito();
+ if(!confirm('Scrivere sul prologue '+[us.length&&conta(us.length,'unità','unità'),ps.length&&conta(ps.length,'programma','programmi'),qs.length&&conta(qs.length,'sequenza','sequenze'),ls&&'i Live Set'].filter(Boolean).join(', ')+'?\n\nQuello che c’è ora in quelle posizioni viene sostituito.'))return;
+ $('r4').hidden=false;const pr=passo('rbar','mr3');
+ try{await lavora('rbar','mr3',async()=>{
+  await collega();await scarica(attuale,'Prologue_prima_del_ripristino');
+  await applica({u:us,p:ps.map(i=>[i,copia.programmi[i]]),q:qs.map(i=>[i,copia.sequenze[i]||null]),l:ls&&copia.liveset},pr,es);log('Ripristino verificato: '+elenca(es));
+  say('mr3','Fatto. Riscritti e riletti senza differenze: '+elenca(es)+'.'+corte(es)+' Ora puoi spegnere e riaccendere il prologue. Per un ultimo controllo ripeti il confronto.','ok');
+ })}catch(e){
+  scrivo=false;say('mr3',e.message+(elenca(es)?' Già ripristinati e verificati: '+elenca(es)+'.':'')+' Lascia acceso il prologue per qualche secondo, poi ripeti il confronto: ti mostrerà solo ciò che manca.','bad');
+ }
+ attuale=diff=null;$('r3').hidden=true;say('mr2','');lib=orig=null;passato=[];disegna();ui();
+};
+
+// ---- librarian: si lavora su una copia, lo strumento cambia solo con «Scrivi»
+let lib=null,orig=null,passato=[],vassoio=[],vista='u',ancora=null;const sel={u:new Set,p:new Set,t:new Set};
+const PIATT={1:['prologue','prlgunit'],2:['minilogue-xd','mnlgxdunit'],3:['nutekt-digital','ntkdigunit']},NMOD={1:'modfx',2:'delfx',3:'revfx',4:'osc'},FIRMA={1:'UMOD',2:'UDEL',3:'UREV',4:'UOSC'};
+const clona=o=>({u:{...o.u},p:o.p.slice(),q:{...o.q},l:o.l}),daBackup=o=>({u:Object.fromEntries([...o.unita,...o.senzaCodice||[]].map(u=>[u.modulo+'/'+u.posizione,{nome:u.nome,dati:u.dati||null}])),p:o.programmi.slice(),q:{...o.sequenze},l:o.liveset});
+const metteS=(i,d)=>{if(d&&nd?.seq)lib.q[i]=d;else delete lib.q[i]};
+const modulo=k=>+k.split('/')[0],posto=k=>+k.split('/')[1],nomeK=k=>MOD[modulo(k)][0]+' '+(posto(k)+1);
+function modifiche(){
+ if(!lib)return {n:0,s:[],v:[],u:[],p:[],q:[],l:null};const qq=[...new Set([...Object.keys(orig.q),...Object.keys(lib.q)])].filter(i=>orig.q[i]!==lib.q[i]).map(i=>[+i,lib.q[i]||null]).sort((a,b)=>a[0]-b[0]);const s=[],v=[],u=[],p=[],ora={...orig.u};
+ // le unità di cui manca il codice si spostano con il comando di scambio del prologue
+ for(const [k,x] of Object.entries(lib.u))if(!x.dati){const da=Object.keys(ora).find(j=>ora[j]===x);if(da===k)continue;s.push({modulo:modulo(k),a:posto(da),b:posto(k)});const y=ora[k];ora[k]=x;if(y)ora[da]=y;else delete ora[da]}
+ for(const k of new Set([...Object.keys(ora),...Object.keys(lib.u)])){const a=ora[k],b=lib.u[k],q={modulo:modulo(k),posizione:posto(k)};if(a===b||a&&b&&a.dati&&a.dati===b.dati)continue;if(!b)v.push(q);else u.push({...q,nome:b.nome,dati:b.dati})}
+ lib.p.forEach((d,i)=>{if(d!==orig.p[i])p.push([i,d])});const l=lib.l!==orig.l?lib.l:null;return {n:s.length+v.length+u.length+p.length+qq.length+(l?1:0),s,v,u,p,q:qq,l};
+}
+const cambia=f=>{passato.push(clona(lib));if(passato.length>100)passato.shift();f();disegna()};
+/* Un programma usa un'unità solo se la sta richiamando: oscillatore dei due timbri, modulazione, delay o riverbero. */
+const CAMPI={4:[d=>d[109]===2&&[113,0],d=>d[235]===2&&[239,0]],1:[d=>d[41]===5&&[50,0]],2:[d=>d[62]===1&&d[68]>11&&[68,12]],3:[d=>d[62]===2&&d[67]>9&&[67,10]]};
+const richiami=(d,m)=>CAMPI[m].map(f=>f(d)).filter(Boolean);
+let usiDi=null,usi=null;
+function usati(){
+ if(usiDi===lib.p&&usi)return usi;usi={};usiDi=lib.p;
+ lib.p.forEach((t,i)=>{const d=un64(t);for(const m of [1,2,3,4])for(const k of new Set(richiami(d,m).map(([o,b])=>m+'/'+(d[o]-b))))(usi[k]??=[]).push(i)});return usi;
+}
+/* dopo uno scambio di posizioni i programmi continuano a richiamare la stessa unità */
+function segui(m,a,b){
+ let n=0;lib.p=lib.p.map(t=>{const d=un64(t);let c=false;for(const [o,base] of richiami(d,m)){const s=d[o]-base;if(s===a||s===b){d[o]=base+(s===a?b:a);c=true}}if(!c)return t;n++;return b64(d)});return n;
+}
+const refLS=()=>{const d=un64(lib.l);return [0,1,2,3].map(b=>Array.from({length:8},(_,i)=>d[b*32+4+i*2]|d[b*32+5+i*2]<<8))};
+const metteLS=(b,i,n)=>{const d=un64(lib.l),o=b*32+4+i*2;d[o]=n&255;d[o+1]=n>>8;lib.l=b64(d)};
+const nomeProg=i=>nomeP(un64(lib.p[i]));
+
+// ---- file: .prlgunit, .prlgprog, .prlglib, .prologuelab, .syx
+const passaFlusso=async(b,f)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(f)).arrayBuffer());
+async function leggiZip(z){
+ const u16=o=>z[o]|z[o+1]<<8,m=new Map;let e=z.length-22;while(e>=0&&u32(z,e)!==0x06054b50)e--;need(e>=0,'non è un file Korg leggibile');
+ let p=u32(z,e+16);for(let n=u16(e+10);n--;){
+  need(u32(z,p)===0x02014b50,'archivio danneggiato');const met=u16(p+10),dim=u32(z,p+20),vera=u32(z,p+24),nl=u16(p+28),loc=u32(z,p+42),nome=new TextDecoder().decode(z.subarray(p+46,p+46+nl)),crc=u32(z,p+16);p+=46+nl+u16(p+30)+u16(p+32);
+  if(nome.endsWith('/')||nome.startsWith('__MACOSX'))continue;need(vera<=2e6,'contenuto troppo grande');const s=loc+30+u16(loc+26)+u16(loc+28),g=z.subarray(s,s+dim);need(met===0||met===8,'compressione non gestita');
+  const d=met?await passaFlusso(g,new DecompressionStream('deflate-raw')):g.slice();need(d.length===vera&&crc32(d)===crc,'archivio danneggiato');m.set(nome,d);
+ }
+ return m;
+}
+async function faiZip(voci){
+ const p=[],c=[];let o=0;const t=[0,0,0x21,0x5C]; // data fissa
+ for(const [nome,d] of voci){const n=new TextEncoder().encode(nome),z=await passaFlusso(d,new CompressionStream('deflate-raw')),h=[20,0,0,0,8,0,...t,...le(crc32(d)),...le(z.length),...le(d.length),n.length,0,0,0];
+  const l=Uint8Array.from([0x50,0x4b,3,4,...h,...n]);p.push(l,z);c.push(Uint8Array.from([0x50,0x4b,1,2,20,0,...h,0,0,0,0,0,0,0,0,0,0,...le(o),...n]));o+=l.length+z.length}
+ const dc=c.reduce((s,x)=>s+x.length,0);return new Uint8Array(await new Blob([...p,...c,Uint8Array.from([0x50,0x4b,5,6,0,0,0,0,voci.length&255,voci.length>>8,voci.length&255,voci.length>>8,...le(dc),...le(o),0,0])]).arrayBuffer());
+}
+const ver=t=>{const m=/^(\d+)\.(\d+)-(\d+)$/.exec(t);need(m&&+m[1]<256&&+m[2]<256&&+m[3]<256,'versione «'+t+'» non valida');return (+m[1]<<16|+m[2]<<8|+m[3])>>>0},verT=v=>(v>>>16)+'.'+(v>>>8&255)+'-'+(v&255);
+/* La stessa intestazione che manda Korg: 1024 byte dal manifest, codice, 132 zeri. */
+function costruisciU(h,cod){
+ const pi=+Object.keys(PIATT).find(k=>PIATT[k][0]===h.platform),m=+Object.keys(NMOD).find(k=>NMOD[k]===h.module);need(pi,'è un’unità per «'+h.platform+'», non adatta al prologue');need(m,'modulo «'+h.module+'» sconosciuto');
+ need(String.fromCharCode(...cod.subarray(0,4))===FIRMA[m],'il codice non corrisponde al modulo');const pa=h.params||[];need((h.num_param||0)===pa.length&&pa.length<7,'parametri non validi');
+ const api=ver(h.api);need(api>>>16===1&&(api>>>8&255)<2,'fatta per una versione diversa del sistema');
+ const d=new Uint8Array(1024+cod.length+132),mt=(o,v)=>d.set(le(v),o),ms=(o,t,n)=>{for(let i=0;i<t.length&&i<n;i++){need(t.charCodeAt(i)<128,'il nome contiene lettere non ammesse');d[o+i]=t.charCodeAt(i)}};
+ d[0]=m;d[1]=pi;mt(2,api);mt(6,h.dev_id>>>0);mt(10,h.prg_id>>>0);mt(14,ver(h.version));ms(18,String(h.name),13);mt(32,pa.length);
+ pa.forEach(([n,a,b,u],i)=>{const o=36+i*16;need([a,b].every(x=>Number.isInteger(x)&&x>-129&&x<128)&&(u==='%'||u===''),'parametro «'+n+'» non valido');d[o]=a&255;d[o+1]=b&255;d[o+2]=u===''?2:a<0?1:0;ms(o+3,n,13)});
+ mt(1020,cod.length);d.set(cod,1024);need(unitOk(m,d),'è troppo grande per il prologue');return {m,d};
+}
+function smontaU(d){
+ const s8=x=>x<<24>>24,n=u32(d,32),v={platform:PIATT[d[1]&127][0],module:NMOD[d[0]&127],api:verT(u32(d,2)),dev_id:u32(d,6),prg_id:u32(d,10),version:verT(u32(d,14)),name:asc(d,18,14),num_param:n,params:[]};
+ for(let i=0;i<n&&i<6;i++){const o=36+i*16;v.params.push([asc(d,o+3,13),s8(d[o]),s8(d[o+1]),d[o+2]===2?'':'%'])}return v;
+}
+const infoU=t=>{const d=un64(t);return 'v'+verT(u32(d,14))+' · '+Math.ceil(u32(d,1020)/1024)+' KB'+((d[1]&127)===1?'':' · per '+PIATT[d[1]&127][0])};
+const pulito=t=>t.replace(/[^\p{L}\p{N} ._-]+/gu,'-').trim()||'senza nome';
+function scaricaB(b,nome){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/octet-stream'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+async function esportaU(k){
+ const u=lib.u[k],d=un64(u.dati),h=smontaU(d),n=u32(d,1020),dir=pulito(u.nome),z=await faiZip([[dir+'/manifest.json',new TextEncoder().encode(JSON.stringify({header:h},null,2)+'\n')],[dir+'/payload.bin',d.slice(1024,1024+n)]]);
+ const r=await voci(z,'x.prlgunit');need(same(un64(r[0].dati).subarray(0,1024+n),d.subarray(0,1024+n)),'«'+u.nome+'» contiene dati che il formato .prlgunit non sa conservare. Usa il backup.');scaricaB(z,dir+'.'+PIATT[d[1]&127][1]);
+}
+async function esportaP(ii){
+ const nn=i=>'Prog_'+String(i).padStart(3,'0'),te=t=>new TextEncoder().encode(t),x='<?xml version="1.0" encoding="UTF-8"?>\n\n';
+ const f=[['FileInformation.xml',te(x+'<KorgMSLibrarian_Data>\n  <Product>prologue</Product>\n  <Contents NumLivesetData="0" NumProgramData="'+ii.length+'" NumPresetInformation="0"\n            NumTuneScaleData="0" NumTuneOctData="0">\n'+ii.map((_,i)=>'    <ProgramData>\n      <Information>'+nn(i)+'.prog_info</Information>\n      <ProgramBinary>'+nn(i)+'.prog_bin</ProgramBinary>\n    </ProgramData>\n').join('')+'  </Contents>\n</KorgMSLibrarian_Data>\n')]];
+ ii.forEach((q,i)=>f.push([nn(i)+'.prog_info',te(x+'<prologue_ProgramInformation>\n  <Programmer></Programmer>\n  <Comment></Comment>\n</prologue_ProgramInformation>\n')],[nn(i)+'.prog_bin',un64(lib.p[q])]));
+ scaricaB(await faiZip(f),ii.length===1?pulito(nomeProg(ii[0]))+'.prlgprog':'Prologue_'+ii.length+'_programmi.prlglib');
+}
+const voceP=(d,da)=>{need(progOk(d),'non contiene un programma prologue');return {t:'p',nome:nomeP(d),dati:b64(d),da}},voceU=(m,d,da)=>({t:'u',m,nome:nomeU(d),dati:b64(d),da});
+async function voci(b,nome){
+ if(/\.prologuelab$/i.test(nome)){const o=await apri(new TextDecoder().decode(b));return [...o.unita.map(u=>({t:'u',m:u.modulo,nome:u.nome,dati:u.dati,da:nome+' · '+(u.posizione+1)})),...o.programmi.map((p,i)=>({t:'p',nome:nomeP(un64(p)),dati:p,seq:o.sequenze?.[i],da:nome+' · '+(i+1)+(o.sequenze?.[i]?' · sequenza':'')})).filter(v=>progOk(un64(v.dati)))]}
+ if(b.length===336)return [voceP(b,nome)];
+ if(b[0]===0xF0){const k=registraMac(b);if(k)return Object.assign([],{mac:k});const r=[];for(let i=0;i<b.length;){const f=b.indexOf(0xF7,i);need(b[i]===0xF0&&f>0,'SysEx incompleto');const m=b.subarray(i,f);if(m[1]===0x42&&m[3]===0&&m[4]===1&&m[5]===0x4B&&(m[6]===0x4C||m[6]===0x40))r.push(voceP(un7(m.subarray(m[6]===0x40?7:9)),nome));i=f+1}need(r.length,'nessun programma prologue nel file');return r}
+ const z=await leggiZip(b),man=[...z.keys()].filter(k=>/(^|\/)manifest\.json$/.test(k)),pr=[...z.keys()].filter(k=>/\.prog_bin$/.test(k)).sort();
+ if(man.length)return man.map(k=>{const cod=z.get(k.replace(/manifest\.json$/,'payload.bin'));need(cod,'manca payload.bin');let j;try{j=JSON.parse(new TextDecoder().decode(z.get(k)))}catch{throw Error('manifest non leggibile')}need(j.header,'manifest non valido');const {m,d}=costruisciU(j.header,cod);return voceU(m,d,nome)});
+ need(pr.length,'non contiene né unità né programmi');return pr.map((k,i)=>voceP(z.get(k),pr.length===1?nome:nome+' · '+(i+1)));
+}
+async function apriFile(ff){
+ let mac=0;const nuovi=[],no=[];for(const f of ff)try{const v=await voci(new Uint8Array(await f.arrayBuffer()),f.name);if(v.mac)mac=v.mac;nuovi.push(...v)}catch(e){no.push('«'+f.name+'»: '+e.message);log(f.name+': '+e.message)}
+ return {nuovi,no,mac};
+}
+const errori=no=>no.length?' Non aperti: '+no.join('; ')+'.':'';
+
+// ---- azioni
+const una=t=>sel[t].size===1?[...sel[t]][0]:null;
+function mettiVoci(vv,verso){
+ const pp=vv.filter(v=>v.t==='p'),uu=vv.filter(v=>v.t==='u'),fatte=[],no=[];let pos=una('p');const punto=una('u');
+ if(pp.length&&pos===null&&verso===undefined)return say('ml','Scegli prima, nell’elenco Programmi, la posizione da cui cominciare.','bad');
+ cambia(()=>{
+  for(const u of uu){let k=uu.length===1&&punto&&modulo(punto)===u.m?punto:null;if(!k)for(let s=0;s<MOD[u.m][1]&&!k;s++)if(!lib.u[u.m+'/'+s])k=u.m+'/'+s;if(!k){no.push(u.nome);continue}lib.u[k]={nome:u.nome,dati:u.dati};fatte.push(u.nome+' in '+nomeK(k));sel.u=new Set([k])}
+  if(pp.length){const p=lib.p.slice(),da=pos;for(const v of pp){if(pos>=NP){no.push(v.nome);continue}metteS(pos,v.seq);p[pos++]=v.dati}lib.p=p;if(pos>da)fatte.push(pos-da===1?pp[0].nome+' nella posizione '+(da+1):pos-da+' programmi nelle posizioni '+(da+1)+'–'+pos)}
+ });
+ if(!fatte.length)passato.pop();say('ml',(fatte.length?'Messi nel librarian: '+fatte.join(', ')+'.':'')+(no.length?' Senza posto: '+no.join(', ')+'.':''),no.length?'bad':'ok');
+}
+function scambia(a,b,copia){
+ if(vista==='u'){
+  if(modulo(a)!==modulo(b))return say('ml','Le unità si spostano solo dentro lo stesso modulo.','bad');
+  if(copia&&lib.u[a]&&!lib.u[a].dati)return say('ml','Per copiare serve il codice dell’unità, che non è arrivato al browser. Puoi però spostarla con «Scambia».','bad');
+  if(copia&&!lib.u[a])return say('ml','La posizione scelta è vuota.','bad');let n=0;
+  cambia(()=>{const x=lib.u[a],y=lib.u[b];lib.u[b]=x;if(!copia)lib.u[a]=y;for(const k of [a,b])if(!lib.u[k])delete lib.u[k];if(!copia&&$('suc').checked)n=segui(modulo(a),posto(a),posto(b));sel.u=new Set([b])});
+  return say('ml',copia?'Copiata in '+nomeK(b)+'.':'Scambiate '+nomeK(a)+' e '+nomeK(b)+'.'+(n?' Aggiornati '+conta(n,'programma','programmi')+'.':''),'ok');
+ }
+ cambia(()=>{const p=lib.p.slice();[p[a],p[b]]=copia?[p[a],p[a]]:[p[b],p[a]];lib.p=p;const x=lib.q[a],y=lib.q[b];metteS(b,x);if(!copia)metteS(a,y);if(!copia&&$('spc').checked)refLS().forEach((r,x)=>r.forEach((n,i)=>{if(n===a||n===b)metteLS(x,i,n===a?b:a)}));sel.p=new Set([b])});
+ say('ml',copia?'Copiato nella posizione '+(b+1)+'.':'Scambiate le posizioni '+(a+1)+' e '+(b+1)+'.','ok');
+}
+$('ls').onclick=$('lk').onclick=e=>{
+ const a=una(vista),n=$('lq').valueAsNumber,mx=vista==='u'?MOD[modulo(a)][1]:NP;if(!(Number.isInteger(n)&&n>0&&n<=mx))return say('ml','Scrivi una posizione da 1 a '+mx+'.','bad');
+ const b=vista==='u'?modulo(a)+'/'+(n-1):n-1;if(a===b)return say('ml','È già in quella posizione.','bad');scambia(a,b,e.currentTarget===$('lk'));
+};
+$('le').onclick=async()=>{try{if(vista==='u'){let n=0;for(const k of sel.u)if(lib.u[k]?.dati){await esportaU(k);n++}say('ml',conta(n,'unità esportata','unità esportate')+'. Il file è nella cartella dei download.','ok')}else{await esportaP([...sel.p].sort((a,b)=>a-b));say('ml',conta(sel.p.size,'programma esportato','programmi esportati')+'. Il file è nella cartella dei download.','ok')}}catch(e){say('ml',e.message,'bad')}};
+let qui=false;$('lf').onclick=()=>{qui=false;$('lfi').click()};$('lc').onclick=()=>{qui=true;$('lfi').click()};
+async function arrivano(ff,subito){
+ const {nuovi,no,mac}=await apriFile(ff);if(mac){mostraMac();return say('ml','Caricato il codice di '+conta(mac,'unità','unità')+'. Ora premi «Leggi dal prologue».'+errori(no),'ok')}
+ if(subito&&nuovi.length&&lib){mettiVoci(nuovi);if(no.length)say('ml',$('ml').textContent+errori(no),'bad');return}
+ const da=vassoio.length;vassoio.push(...nuovi);if(nuovi.length)sel.t=new Set(nuovi.length<50?nuovi.map((_,i)=>da+i):[]);disegna();
+ say('ml',(nuovi.length?'Aperti: '+[conta(nuovi.filter(v=>v.t==='u').length,'unità','unità'),conta(nuovi.filter(v=>v.t==='p').length,'programma','programmi')].filter(t=>t[0]!=='0').join(' e ')+'.'+(lib?'':' Ora leggi il prologue per metterli al loro posto.'):'')+errori(no),no.length?'bad':'ok');
+}
+$('lfi').onchange=async()=>{const ff=[...$('lfi').files];$('lfi').value='';if(ff.length)await arrivano(ff,qui)};
+$('tp').onclick=()=>mettiVoci([...sel.t].sort((a,b)=>a-b).map(i=>vassoio[i]));
+$('tt').onclick=()=>{sel.t=new Set(vassoio.map((_,i)=>i));disegna()};$('tc').onclick=()=>{vassoio=[];sel.t.clear();disegna()};
+$('ln').onclick=()=>{
+ const i=una('p'),n=prompt('Nome del programma, al massimo 12 caratteri',nomeProg(i));if(n===null)return;const t=n.trim();
+ if(!t||t.length>12||/[^ -~]/.test(t))return say('ml','Usa da 1 a 12 caratteri, senza accenti.','bad');
+ cambia(()=>{const d=un64(lib.p[i]);d.fill(0,4,16);for(let k=0;k<t.length;k++)d[4+k]=t.charCodeAt(k);lib.p=lib.p.with(i,b64(d))});say('ml','Rinominato: '+t+'.','ok');
+};
+$('ld').onclick=()=>{
+ const kk=[...sel.u].filter(k=>lib.u[k]),q=new Set(kk.flatMap(k=>usati()[k]||[]));cambia(()=>{for(const k of kk)delete lib.u[k]});
+ say('ml',(kk.length===1?nomeK(kk[0])+' svuotata.':kk.length+' posizioni svuotate.')+(q.size?' Attenzione: '+conta(q.size,'programma la usa','programmi le usano')+': '+[...q].slice(0,5).map(i=>i+1+' '+nomeProg(i)).join(', ')+(q.size>5?'…':'')+'.':''),q.size?'bad':'ok');
+};
+$('lu').onclick=()=>{lib=passato.pop();disegna();say('ml','Annullata l’ultima modifica.')};
+$('lr').onclick=async()=>{
+ if(modifiche().n&&!confirm('Ci sono modifiche non ancora scritte. Leggendo di nuovo il prologue si perdono. Continuo?'))return;
+ try{await lavora('lbar','ml',async()=>{await collega();const o=await leggiTutto(passo('lbar','ml'));orig=daBackup(o);orig.grezzo=o;lib=clona(orig);passato=[];sel.u.clear();sel.p.clear();disegna();
+  say('ml','Letti '+NP+' programmi e '+conta(o.unita.length+(o.senzaCodice?.length||0),'unità logue','unità logue')+'.'+spezzate(o),o.senzaCodice?'bad':'ok')})}
+ catch(e){say('ml',e.message+' Sul prologue non è cambiato niente.','bad')}
+};
+$('lw').onclick=async()=>{
+ const m=modifiche(),es=nuovoEsito(),t=[m.s.length&&'scambiare '+conta(m.s.length,'coppia di posizioni','coppie di posizioni'),m.v.length&&'svuotare '+conta(m.v.length,'posizione','posizioni'),m.u.length&&'scrivere '+conta(m.u.length,'unità','unità'),m.p.length&&'scrivere '+conta(m.p.length,'programma','programmi'),m.q.length&&'aggiornare '+conta(m.q.length,'sequenza','sequenze'),m.l&&'aggiornare i Live Set'].filter(Boolean).join(', ');
+ const restano=new Set(Object.values(lib.u)),perse=Object.values(orig.u).filter(u=>!u.dati&&!restano.has(u));
+ if(!confirm('Sul prologue sto per '+t+'.\n\nPrima scarico un backup di com’è ora.'+(perse.length?'\n\nAttenzione, nel backup manca il codice di: '+perse.map(u=>u.nome).join(', ')+'.':'')+'\n\nNon spegnere e non staccare il cavo fino al messaggio finale.'))return;
+ try{await lavora('lbar','ml',async()=>{
+  await collega();const pr=passo('lbar','ml');pr(0,'Controllo che il prologue non sia cambiato');
+  const diverso=()=>Error('Il prologue è cambiato dopo la lettura: rileggilo e ripeti le modifiche.');
+  for(const q of [...m.v,...m.u,...m.s.flatMap(x=>[{modulo:x.modulo,posizione:x.a},{modulo:x.modulo,posizione:x.b}])]){const a=orig.u[q.modulo+'/'+q.posizione],x=await leggi([0x19,q.modulo,q.posizione],0x49);if(!a!==!x||a&&(a.dati?!same(x,un64(a.dati).subarray(0,x.length)):nomeU(x)!==a.nome))throw diverso()}
+  for(const [i] of m.p)if(b64(await leggiP(i))!==orig.p[i])throw diverso();
+  for(const [i] of m.q){const x=await leggiS(i);if((x?b64(x):undefined)!==orig.q[i])throw diverso()}
+  await scarica(orig.grezzo,'Prologue_prima_del_librarian');await applica(m,pr,es);
+  const g=orig.grezzo;orig=clona(lib);orig.grezzo={...g,creato:new Date().toISOString(),programmi:lib.p.slice(),...g.sequenze?{sequenze:{...lib.q}}:{},liveset:lib.l,unita:[],senzaCodice:[]};
+  for(const [k,u] of Object.entries(lib.u))(u.dati?orig.grezzo.unita:orig.grezzo.senzaCodice).push({modulo:modulo(k),posizione:posto(k),nome:u.nome,...u.dati?{dati:u.dati}:{}});if(!orig.grezzo.senzaCodice.length)delete orig.grezzo.senzaCodice;
+  passato=[];disegna();log('Librarian, scritto e verificato: '+elenca(es));say('ml','Fatto. Scritti e riletti: '+elenca(es)+'.'+corte(es),'ok');
+ })}catch(e){const s=scrivo;scrivo=false;if(s){lib=orig=null;passato=[];disegna()}say('ml',e.message+(s?(elenca(es)?' Già scritti e verificati: '+elenca(es)+'.':'')+' Leggi di nuovo il prologue per vedere che cosa manca. Il backup di prima è nei download.':' Non è stato scritto niente.'),'bad')}
+};
+
+// ---- disegno
+function voce(t,k,n,nome,info,cl){
+ const l=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b'),c=document.createElement('span');a.className='n';a.textContent=n;b.textContent=nome;c.className='i';c.textContent=info;l.append(a,b,c);l.className=cl||'';
+ l.setAttribute('role','option');l.setAttribute('aria-selected',sel[t].has(k));l.tabIndex=0;l._k=k;l._t=t;return l;
+}
+function scegli(li,e){
+ const t=li._t,k=li._k,s=sel[t];
+ if(e.shiftKey&&ancora&&ancora._t===t&&ancora.parentNode===li.parentNode){const r=[...li.parentNode.children],[a,b]=[r.indexOf(ancora),r.indexOf(li)].sort((x,y)=>x-y);s.clear();for(const x of r.slice(a,b+1))s.add(x._k)}
+ else{if(e.metaKey||e.ctrlKey||t==='t'){s.has(k)?s.delete(k):s.add(k)}else{s.clear();s.add(k)}ancora=li}
+ for(const x of document.querySelectorAll('.lista li'))if(x._t===t)x.setAttribute('aria-selected',s.has(x._k));disegnaBarra();
+}
+$('pl').addEventListener('click',e=>{const l=e.target.closest('.lista li');if(l&&!busy)scegli(l,e)});
+$('pl').addEventListener('keydown',e=>{const l=e.target.closest?.('.lista li');if(!l||busy)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();scegli(l,e)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();(e.key==='ArrowDown'?l.nextElementSibling:l.previousElementSibling)?.focus()}});
+let presa=null;const arrivo=e=>e.target.closest?.('#vu .lista li,#pl2 li');
+$('pl').addEventListener('dragstart',e=>{presa=arrivo(e);if(presa&&!busy){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(presa._k))}});
+$('pl').addEventListener('dragover',e=>{const l=arrivo(e);document.querySelectorAll('.sopra').forEach(x=>x.classList.remove('sopra'));if(presa||e.dataTransfer.types.includes('Files')){e.preventDefault();l?.classList.add('sopra')}});
+$('pl').addEventListener('dragend',()=>{presa=null;document.querySelectorAll('.sopra').forEach(x=>x.classList.remove('sopra'))});
+$('pl').addEventListener('drop',async e=>{
+ e.preventDefault();const l=arrivo(e),da=presa;presa=null;document.querySelectorAll('.sopra').forEach(x=>x.classList.remove('sopra'));if(busy)return;
+ if(e.dataTransfer.files.length){const ff=[...e.dataTransfer.files];if(l){sel[l._t].clear();sel[l._t].add(l._k)}await arrivano(ff,!!l);return}
+ if(da&&l&&da._t===l._t&&da._k!==l._k)scambia(da._k,l._k);
+});
+for(const [b,v] of [['gu','u'],['gp','p'],['gl','l']])$(b).onclick=()=>{vista=v;disegna()};
+$('lh').oninput=()=>disegnaP();
+function disegnaU(){
+ const q=usati();$('vu').replaceChildren(...[4,1,2,3].map(m=>{const d=document.createElement('div'),h=document.createElement('h3'),l=document.createElement('ul');h.textContent={4:'Oscillatori',1:'Modulazione',2:'Delay',3:'Riverbero'}[m];l.className='lista';l.setAttribute('role','listbox');l.setAttribute('aria-label',h.textContent);
+  for(let s=0;s<MOD[m][1];s++){const k=m+'/'+s,u=lib.u[k],n=q[k]?.length||0,x=voce('u',k,s+1,u?u.nome:'vuota',[u&&(u.dati?infoU(u.dati):'solo nome'),n&&(u?'in ':'richiamata da ')+conta(n,'programma','programmi')].filter(Boolean).join(' · '),(u?'':'vuoto')+(u?.dati!==orig.u[k]?.dati||!u!==!orig.u[k]?' mod':''));x.draggable=true;if(n)x.title=q[k].slice(0,20).map(i=>i+1+' '+nomeProg(i)).join('\n');l.append(x)}
+  d.append(h,l);return d}));
+}
+function disegnaP(){
+ const c=$('lh').value.trim().toLowerCase(),y=$('pl2').scrollTop,el=[];lib.p.forEach((t,i)=>{const d=un64(t),n=nomeP(d);if(c&&!n.toLowerCase().includes(c)&&String(i+1)!==c)return;const us=[4,1,2,3].flatMap(m=>[...new Set(richiami(d,m).map(([o,b])=>d[o]-b))].map(s=>lib.u[m+'/'+s]?.nome||MOD[m][0]+' '+(s+1)+' vuota'));if(lib.q[i])us.push('sequenza');const x=voce('p',i,i+1,n,us.join(', '),t!==orig.p[i]||lib.q[i]!==orig.q[i]?'mod':'');x.draggable=true;el.push(x)});
+ $('pl2').replaceChildren(...el);$('pl2').scrollTop=y;
+}
+function disegnaL(){
+ $('vl').replaceChildren(...refLS().map((r,b)=>{const d=document.createElement('div'),h=document.createElement('h3');h.textContent='Banco '+'ABCD'[b];d.append(h);r.forEach((n,i)=>{const l=document.createElement('label'),x=document.createElement('input'),o=document.createElement('output');x.type='number';x.min=1;x.max=NP;x.value=n<NP?n+1:'';x.placeholder='–';x.setAttribute('aria-label','Banco '+'ABCD'[b]+', tasto '+(i+1));o.textContent=n<NP?nomeProg(n):'';x.onchange=()=>{const v=x.value===''?NP+1:x.valueAsNumber;if(!(Number.isInteger(v)&&v>0&&v<=NP+1&&(v<=NP||x.value===''))){x.value=n<NP?n+1:'';return}cambia(()=>metteLS(b,i,v-1))};const w=document.createElement('span');w.textContent=i+1;l.append(w,x,o);d.append(l)});return d}));
+}
+function disegnaBarra(){
+ const m=modifiche(),n=vista==='l'?0:sel[vista].size,k=n===1?una(vista):null,u=vista==='u'&&k?lib?.u[k]:null,off=busy||!lib;
+ $('lr').disabled=$('lf').disabled=busy;$('lu').disabled=off||!passato.length;$('lw').disabled=off||!m.n;$('lw').textContent=m.n?'Scrivi sul prologue ('+conta(m.n,'modifica','modifiche')+')':'Scrivi sul prologue';$('lw').classList.toggle('main',!!m.n);
+ $('le').disabled=off||!n||vista==='u'&&![...sel.u].some(k=>lib.u[k]?.dati);$('lc').disabled=off||n!==1;$('ln').disabled=off||vista!=='p'||n!==1;$('ld').disabled=off||vista!=='u'||![...sel.u].some(k=>lib.u[k]);
+ $('ls').disabled=off||n!==1;$('lk').disabled=off||n!==1||vista==='u'&&!u?.dati;$('lq').max=vista==='u'&&k?MOD[modulo(k)][1]:NP;$('tp').disabled=off||!sel.t.size;$('tt').disabled=$('tc').disabled=busy;
+}
+function disegna(){
+ $('lt').hidden=!vassoio.length;$('tl2').replaceChildren(...vassoio.map((v,i)=>voce('t',i,v.t==='p'?'Prog.':['','Mod.','Delay','Riv.','Osc.'][v.m],v.nome,v.da)));
+ $('lv').hidden=!lib;
+ if(lib){for(const [b,v,d] of [['gu','u','vu'],['gp','p','vp'],['gl','l','vl']]){$(b).setAttribute('aria-pressed',vista===v);$(d).hidden=vista!==v}
+  $('lb').hidden=vista==='l';$('ln').hidden=$('lh').hidden=$('lz').hidden=vista!=='p';$('ld').hidden=vista!=='u';$('su').hidden=vista!=='u';$('sp').hidden=vista!=='p';({u:disegnaU,p:disegnaP,l:disegnaL})[vista]()}
+ disegnaBarra();
+}
+
+const SCHEDE=[['tl','pl'],['tb','pb'],['tr','pr'],['tf','pf']];
+for(const [t,p] of SCHEDE)$(t).onclick=()=>{for(const [a,b] of SCHEDE){$(b).hidden=b!==p;$(a).setAttribute('aria-selected',a===t)}};
+
+addEventListener('beforeunload',e=>{if(scrivo||modifiche().n){e.preventDefault();e.returnValue=''}});
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('log').textContent],{type:'text/plain'}));a.download='prologue_registro.txt';a.click()};
+disegna();
+const carica=f=>prepara(f).then(c=>{$('kf').hidden=c;say('m1',c?'File integri. Tutti i 768 blocchi controllati.':'Librarian, backup e ripristino funzionano anche senza il file Korg.',c?'ok':'');ui()},e=>{log(e.message);say('m1',e.message,'bad');ui()});
+$('kb').onclick=()=>$('ki').click();
+$('ki').onchange=()=>{const f=$('ki').files[0];$('ki').value='';if(f){say('m1','Controllo del file…');carica(f)}};
+carica();
+ui();
+</script></body></html>
