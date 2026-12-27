@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L6 Extended 0.4 – Editor</title>
+<!-- L6 Extended, editor per la Zoom L6. Autore: Mario (mongio), GPL-3.0-or-later. Non affiliato a ZOOM. -->
+<style>
+:root{--bg:#15171a;--panel:#1f2226;--panel2:#272b30;--line:#3a4048;--text:#e6e8eb;--dim:#a3aab3;--acc:#f0a030;--acc2:#4fb3d9;--ok:#5ec27a;--bad:#ee6a60}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;background:#0f1113;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:17px;margin:0;font-weight:600}h1 span{color:var(--acc)}
+main{max-width:1080px;margin:0 auto;padding:16px}
+section{margin:0 0 28px}
+h2{font-size:17px;margin:0 0 4px;font-weight:600}
+p{margin:0 0 12px;color:var(--dim);max-width:72ch}
+button,select,input{font:inherit;color:var(--text)}
+button,select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;min-height:38px;padding:6px 12px;cursor:pointer}
+button:hover:not(:disabled),select:hover:not(:disabled){border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+button:disabled,select:disabled,input:disabled{opacity:.45;cursor:default}
+button.on{background:var(--acc);border-color:var(--acc);color:#17130a;font-weight:600}
+button.go{background:var(--acc2);border-color:var(--acc2);color:#05202c;font-weight:600}
+input[type=range]{accent-color:var(--acc);width:100%;height:28px;margin:0}
+.state{color:var(--dim)}.state.ok{color:var(--ok)}.state.bad{color:var(--bad)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seg button{min-width:52px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 12px}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pad{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.pad.play{border-color:var(--ok)}
+.pad .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
+.pad .top button{min-height:32px;padding:3px 10px;font-weight:400}
+.pad label{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin-top:8px;font-size:14px;color:var(--dim)}
+.pad label output{color:var(--text);font-variant-numeric:tabular-nums}
+.pad label>:last-child:not(output){grid-column:1/-1}
+.pad select{width:100%}
+.note{font-size:14px;min-height:20px;margin-top:8px;color:var(--dim)}.note.bad{color:var(--bad)}.note.ok{color:var(--ok)}
+.note button{display:block;width:100%;margin-top:6px;font-size:14px}
+.drop{border:1px dashed var(--line);border-radius:10px;padding:14px;background:var(--panel)}.drop.over{border-color:var(--acc)}
+.done{margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--dim)}.done li{padding:3px 0;overflow-wrap:anywhere}.done .bad{color:var(--bad)}.done .ok{color:var(--ok)}
+.chans{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.ch{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;min-width:0}
+.ch b{display:block;margin-bottom:6px}.ch.mute{border-color:var(--bad)}
+.ch div{display:flex;justify-content:space-between;color:var(--dim)}.ch div span:last-child{color:var(--text);font-variant-numeric:tabular-nums}
+.fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.fx .pad.play{border-color:var(--acc)}.fx .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.fx .top span small{font-weight:400;color:var(--dim)}
+.opts{display:grid;gap:12px}
+.opt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.opt div:first-child{max-width:60ch}.opt small{display:block;color:var(--dim);font-size:14px}
+details summary{cursor:pointer;color:var(--dim)}
+pre{background:#0b0c0e;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ports{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0}
+body.off .live{opacity:.5}
+@media(max-width:900px){.pads{grid-template-columns:repeat(2,minmax(0,1fr))}.chans{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.fx{grid-template-columns:1fr}}
+@media(max-width:520px){.pads{grid-template-columns:1fr}.chans{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:12px}}
+</style>
+</head>
+<body class="off">
+<header>
+  <h1>L6 <span>Extended</span> editor</h1>
+  <button id="connect" class="go">Connetti</button>
+  <span id="state" class="state" role="status">Non connesso</span>
+</header>
+<main>
+<section class="live">
+  <h2>Pad per scena</h2>
+  <p id="sceneHint">Scegli la scena e cosa suonano i suoi quattro pad. Le modifiche si salvano subito sulla microSD.</p>
+  <div class="bar">
+    <div class="seg" id="scenes" role="group" aria-label="Scena">
+      <button data-s="0">Scena A</button><button data-s="1">Scena B</button><button data-s="2">Scena C</button><button data-s="3">Adesso</button>
+    </div>
+    <span id="active" class="state"></span>
+  </div>
+  <div class="pads" id="pads"></div>
+  <div class="bar" style="margin-top:12px">
+    <span id="aloneText">Pad insieme</span>
+    <div class="seg" id="alone" role="group"></div>
+    <span style="flex:1"></span>
+    <label>Copia questi pad in <select id="copyTo"><option value="">scegli…</option><option value="0">Scena A</option><option value="1">Scena B</option><option value="2">Scena C</option></select></label>
+  </div>
+</section>
+<section class="live">
+  <h2>Effetto interno</h2>
+  <p>TIMELAG sta accanto a Room e SCIA accanto a Spring. Sul mixer si scelgono con SEL, come gli altri: con il nuovo la spia di Room o di Spring si spegne un attimo a ogni battuta, insieme a TAP. Il tasto TAP dà il tempo. Per tenere effetto e valori in una scena, tieni premuto il suo tasto sul mixer.</p>
+  <div class="bar"><div class="seg" id="kinds" role="group" aria-label="Effetto"></div></div>
+  <div class="fx" id="fx"></div>
+</section>
+<section>
+  <h2>Prepara i campioni</h2>
+  <p>I pad suonano WAV a 48 kHz, fino a 64 lettere di nome. Qui converti MP3, M4A, FLAC, OGG o altri WAV in WAV 48 kHz / 24 bit. Poi mettili sulla microSD: in <b>SOUND_PAD/COMUNE</b> li vedono tutti i pad. I WAV già sulla scheda li converte il mixer, quando li scegli per un pad.</p>
+  <div class="drop" id="drop">
+    <div class="bar" style="margin:0"><button id="pick">Scegli i file audio</button><button id="folder" hidden>Salva in una cartella…</button><span id="where" class="state">I file convertiti vanno tra i download.</span></div>
+    <input id="audio" type="file" accept="audio/*,.wav,.flac,.mp3,.m4a,.ogg" multiple hidden>
+    <ul class="done" id="done" aria-live="polite"></ul>
+  </div>
+</section>
+<section class="live">
+  <h2>AUX</h2>
+  <p>In stereo AUX SEND 1 è il lato sinistro e AUX SEND 2 il destro. L'encoder in modo AUX 1 regola la mandata, quello in modo AUX 2 la posizione. Sul mixer si cambia anche tenendo premuti AUX 1 e AUX 2 per un secondo e mezzo.</p>
+  <div class="bar"><div class="seg" id="aux" role="group" aria-label="Modo AUX"><button data-v="0">Due mono</button><button data-v="1">Stereo</button></div></div>
+  <div class="chans" id="chans"></div>
+</section>
+<section class="live">
+  <h2>Opzioni</h2>
+  <div class="opts">
+    <div class="opt"><div>I pad seguono le scene<small>Spento: le scene cambiano solo il mixer, come nel firmware Zoom.</small></div><div class="seg" id="follow" role="group"><button data-v="1">Acceso</button><button data-v="0">Spento</button></div></div>
+    <div class="opt"><div>Se un pad sta suonando quando cambi scena<small>Vale quando nella scena nuova quel pad ha un altro campione.</small></div><div class="seg" id="change" role="group"><button data-v="0">Si ferma</button><button data-v="1">Sfuma</button><button data-v="2">Sfuma e riparte</button></div></div>
+  </div>
+</section>
+<section>
+  <details><summary>Porte MIDI e registro</summary>
+    <div class="ports"><label>Ingresso <select id="inPort"></select></label><label>Uscita <select id="outPort"></select></label><button id="copyLog">Copia il registro</button></div>
+    <pre id="log"></pre>
+  </details>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const OPEN=[0xf0,0x52,0,0,0x4d];
+const HELLO=0,STATUS=0x10,OPTION=0x11,READ=0x12,WRITE=0x13,FILES=0x14,PLAY=0x15,ALONE=0x16,AUX=0x17,CONVERT=0x18,EFX=0x19;
+const DIRS=['PAD1','PAD2','PAD3','PAD4','COMUNE'],ANYWHERE=127,TO_CONVERT=6;
+const FADES=[0,20,50,100,200,300,500,750,1000,1500,2000,2500,3000,4000,5000];
+const MODES=['One-shot','Loop','Hold','Pausa'];
+const WHY=['Salvato','Il file non è sulla scheda','Formato non adatto: serve un WAV mono o stereo a 16, 24 o 32 bit','La microSD non è pronta','Il mixer sta registrando: riprova dopo','Messaggio non valido (nome troppo lungo?)','non è a 48 kHz, ma il mixer lo può convertire.'];
+let midi,input,output,alive=0,timer,scene=3,shown='',st=null,wasCard=false;
+let files=[],partial=[],converting=null;
+const slots={},waiting={},notes={};
+const key=(s,p)=>s+'-'+p;
+
+function log(way,bytes){const l=$('log');l.textContent+=way+' '+[...bytes].map(b=>b.toString(16).padStart(2,'0')).join(' ')+'\n';if(l.textContent.length>40000)l.textContent=l.textContent.slice(-30000);l.scrollTop=l.scrollHeight}
+function say(text,kind=''){const s=$('state');if(s.textContent!==text)s.textContent=text;s.className='state '+kind}
+function pack(b){const o=[];for(let i=0;i<b.length;i+=7){const c=b.slice(i,i+7);let h=0;c.forEach((x,n)=>h|=(x>>7)<<(6-n));o.push(h,...c.map(x=>x&127))}return o}
+function unpack(b){const o=[];for(let i=0;i<b.length;i+=8){const h=b[i];for(let n=0;n<7&&i+1+n<b.length;n++)o.push(b[i+1+n]|(h<<(n+1)&0x80))}return o}
+const letters=b=>{let s='';for(let i=0;i+1<b.length;i+=2)s+=String.fromCharCode(b[i]|b[i+1]<<8);return s};
+const bytes=s=>[...Array(s.length).keys()].flatMap(i=>[s.charCodeAt(i)&255,s.charCodeAt(i)>>8]);
+const wide=v=>[v&127,v>>7&127];
+function send(command,...data){if(!output)return;const m=[...OPEN,command,...data,0xf7];try{output.send(m);if(command!==STATUS)log('→',m)}catch(e){say('Errore MIDI: '+e.message,'bad')}}
+
+// ---------------------------------------------------------------- collegamento
+async function connect(){
+  if(!navigator.requestMIDIAccess){say('Questo browser non ha WebMIDI: usa Chrome o Edge.','bad');return}
+  try{midi=midi||await navigator.requestMIDIAccess({sysex:true})}
+  catch(e){say('Il browser non ha dato il permesso MIDI con SysEx.','bad');return}
+  midi.onstatechange=()=>{ports();if(!$('connect').disabled&&!alive)hello()};
+  ports();hello();
+  clearInterval(timer);timer=setInterval(poll,500);
+}
+function fill(select,map,now){const old=select.value;select.replaceChildren(new Option('—',''),...[...map.values()].filter(p=>p.state!=='disconnected').map(p=>new Option(p.name,p.id)));
+  const want=[...select.options].find(o=>o.value===old&&old)||[...select.options].find(o=>/l6/i.test(o.text)&&/editor/i.test(o.text)&&!/max/i.test(o.text))||[...select.options].find(o=>/editor/i.test(o.text)&&!/max/i.test(o.text));
+  if(want)select.value=want.value;return map.get(select.value)||null}
+function ports(){
+  const i=fill($('inPort'),midi.inputs),o=fill($('outPort'),midi.outputs);
+  if(input!==i){if(input)input.onmidimessage=null;input=i;if(input)input.onmidimessage=receive}
+  output=o;
+  if(!input||!output){off('Non trovo la porta Editor della L6. Collegala via USB, oppure scegli la porta in fondo alla pagina.')}
+}
+function hello(){if(input&&output){say('Cerco L6 Extended…');send(HELLO)}}
+function off(text){alive=0;st=null;document.body.classList.add('off');say(text,'bad');draw()}
+function poll(){
+  if(!input||!output)return;
+  if(converting){if(Date.now()-converting.from>converting.max){const c=converting;converting=null;alive=Date.now();notes[c.k]={text:'La conversione non è finita in tempo: spegni e riaccendi il mixer.',bad:true};draw()}return}
+  if(alive&&Date.now()-alive>3000){off('La L6 non risponde più. È accesa e collegata?');return}
+  // Con TAP il tempo cambia sul mixer.
+  if(alive&&st&&oursNow()>=0&&(poll.fx=(poll.fx||0)+1)%3===0&&Date.now()-fxBusy>900)send(EFX);
+  alive?send(STATUS):poll.n=(poll.n||0)+1;
+  if(!alive&&poll.n%4===0){send(HELLO);if(poll.n>=8)say('La porta c\u2019è, ma la L6 non risponde: ha il firmware L6 Extended?','bad')}
+}
+let sysex=[];
+function receive(e){for(const b of e.data){if(b===0xf0)sysex=[b];else if(sysex.length&&b<0x80)sysex.push(b);else if(b===0xf7&&sysex.length){sysex.push(b);const m=sysex;sysex=[];got(m)}else if(b<0xf8)sysex=[]}}
+function got(m){
+  if(!OPEN.every((b,i)=>m[i]===b))return;
+  const c=m[5],b=m.slice(6,-1);alive=Date.now();
+  if(c!==STATUS)log('←',m);
+  if(c===HELLO){
+    if(b[1]!==0x0b)return off('Questo editor è per la L6, non per la L6max.');
+    if(b[0]!==3)return off(`Sul mixer c\u2019è L6 Extended ${b[2]}.${b[3]}: questo editor vuole la 0.3 o la 0.4.`);
+    document.body.classList.remove('off');say(`Collegata, L6 Extended ${b[2]}.${b[3]}`,'ok');poll.n=0;reload();send(EFX);send(STATUS);
+  }else if(c===STATUS){
+    const was=st;
+    st={stereo:b[0],on:b[1],change:b[2],alone:b[3],scene:b[4],saved:b[5],card:b[6]&1,rec:b[6]>>1&1,missing:b[7],pads:b.slice(8,12),alones:b.slice(12,15),aux:[...Array(6).keys()].map(i=>b.slice(15+3*i,18+3*i)),kind:b[33],ours:b[34]};
+    if(!was||was.kind!==st.kind||was.ours!==st.ours||was.scene!==st.scene)send(EFX);
+    if(st.card&&!wasCard)reload();
+    wasCard=!!st.card;
+    if(was&&was.scene!==st.scene){for(let p=0;p<4;p++)send(READ,3,p);setTimeout(()=>{for(let p=0;p<4;p++)for(const s of new Set([3,scene]))send(READ,s,p)},900)}
+    draw();
+  }else if(c===READ){
+    if(waiting[key(b[0],b[1])])return;
+    slots[key(b[0],b[1])]={kind:b[2],found:b[3],level:b[4],mode:b[5],fin:b[6]|b[7]<<7,fout:b[8]|b[9]<<7,send:b[10],dir:b[11],name:letters(unpack(b.slice(12)))};draw();
+  }else if(c===WRITE){
+    const k=key(b[0],b[1]);const s=slots[k];
+    notes[k]={text:(b[2]===TO_CONVERT&&s?s.name+': ':'')+(WHY[b[2]]||'Errore'),bad:b[2]!==0,convert:b[2]===TO_CONVERT&&s?{dir:s.dir,name:s.name,values:{...s}}:null};
+    clearTimeout(waiting[k]);delete waiting[k];
+    send(READ,b[0],b[1]);if(b[0]!==3)setTimeout(()=>send(READ,3,b[1]),400);
+    const mine=notes[k];setTimeout(()=>{if(notes[k]===mine&&!mine.bad){delete notes[k];draw()}},2500);draw();
+  }else if(c===FILES){
+    const n=b[0]|b[1]<<7,count=b[2]|b[3]<<7;
+    if(n===0)partial=[];
+    if(n<count){partial[n]=b.length>4?{dir:b[4],name:letters(unpack(b.slice(5)))}:null;if(n+1<count){if(n%4===3)send(FILES,...wide(n+1));return}}
+    files=partial.filter(Boolean);draw();
+  }else if(c===EFX){
+    fx={modes:b.slice(2,4),values:[0,1].map(s=>[...Array(8).keys()].map(i=>b[4+16*s+2*i]|b[5+16*s+2*i]<<7))};if(st){st.kind=b[0];st.ours=b[1]}draw();
+  }else if(c===CONVERT&&converting){
+    const t=converting;converting=null;
+    if(b[0]!==0){notes[t.k]={text:b[0]===1||b[0]===3||b[0]===4?WHY[b[0]]:'Conversione non riuscita: c\u2019è posto sulla scheda?',bad:true};draw();return}
+    send(FILES,0,0);
+    slots[t.k]={...t.values,dir:b[1],name:letters(unpack(b.slice(2)))};write(t.scene,t.pad,slots[t.k]);draw();
+  }
+}
+function reload(){send(FILES,0,0);for(let p=0;p<4;p++){for(let s=0;s<4;s++)send(READ,s,p)}}
+
+// Il mixer converte da sé i WAV che non sono a 48 kHz: 1 fa una copia, 2 sostituisce.
+function convert(p,option){
+  const k=key(scene,p),n=notes[k];if(!n||!n.convert||converting)return;
+  const {dir,name,values}=n.convert;
+  converting={k,scene,pad:p,values,from:Date.now(),max:900000};
+  notes[k]={text:'Il mixer sta convertendo. Con i file lunghi ci vuole un po\u2019: non spegnerlo.'};
+  send(CONVERT,dir,option,...pack(bytes(name)));draw();
+}
+// ---------------------------------------------------------------- modifiche
+function change(p,what){
+  const k=key(scene,p),s=slots[k];if(!s)return;
+  Object.assign(s,what);
+  // Un pad lasciato com'è non ha ancora valori suoi: prende quelli di adesso.
+  if(s.kind&&scene!==3){const n=slots[key(3,p)]||{};for(const [f,none,first] of [['level',127,49],['mode',127,1],['fin',16383,0],['fout',16383,0],['send',127,0]])if(s[f]===none)s[f]=n[f]!==undefined&&n[f]!==none?n[f]:first}
+  write(scene,p,s);draw();
+}
+function write(sc,p,s){
+  const k=key(sc,p);clearTimeout(waiting[k]);notes[k]={text:'Salvo…'};
+  waiting[k]=setTimeout(()=>{
+    send(WRITE,sc,p,s.kind,s.level,s.mode,...wide(s.fin),...wide(s.fout),s.send,s.kind===2?s.dir:ANYWHERE,...(s.kind===2?pack(bytes(s.name)):[]));
+    waiting[k]=setTimeout(()=>{delete waiting[k];notes[k]={text:'Nessuna risposta dal mixer',bad:true};draw()},6000);
+  },250);
+}
+const db=v=>v===0?'−∞ dB':(v>49?'+':v<49?'−':'')+Math.abs(v-49)+' dB';
+const bpm=ms=>{const b=60000/ms;return ms<150?'':' · '+(b<100?b.toFixed(1).replace('.',','):Math.round(b))+' BPM'};
+const time=ms=>ms<1000?ms+' ms':(ms/1000).toFixed(1).replace('.',',')+' s';
+const step=ms=>{let i=FADES.findIndex(f=>f>=ms);return i<0?FADES.length-1:i};
+
+// ---------------------------------------------------------------- pagina
+const cards=[];
+for(let p=0;p<4;p++){
+  const el=document.createElement('div');el.className='pad';
+  el.innerHTML=`<div class="top"><span>Pad ${p+1}</span><button class="playb">Suona</button></div>
+  <select class="file" aria-label="Campione del pad ${p+1}"></select>
+  <label>Modo<span></span><select class="mode">${MODES.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select></label>
+  <label>Livello<output></output><input class="level" type="range" min="0" max="59"></label>
+  <label>Fade in<output></output><input class="fin" type="range" min="0" max="${FADES.length-1}"></label>
+  <label>Fade out<output></output><input class="fout" type="range" min="0" max="${FADES.length-1}"></label>
+  <label>Mandata EFX<output></output><input class="send" type="range" min="0" max="100" step="5"></label>
+  <div class="note" aria-live="polite"></div>`;
+  $('pads').append(el);const q=c=>el.querySelector(c);
+  const card={el,play:q('.playb'),file:q('.file'),mode:q('.mode'),level:q('.level'),fin:q('.fin'),fout:q('.fout'),send:q('.send'),note:q('.note')};cards.push(card);
+  card.play.onclick=()=>send(PLAY,p,st&&st.pads[p]?0:1);
+  card.file.onchange=()=>{const v=card.file.value;change(p,v==='='?{kind:0,name:''}:v===''?{kind:1,name:''}:{kind:2,dir:+v.slice(1).split('/')[0],name:v.slice(v.indexOf('/',1)+1),found:1})};
+  card.mode.onchange=()=>change(p,{mode:+card.mode.value});
+  for(const [f,read] of [['level',v=>v],['fin',v=>FADES[v]],['fout',v=>FADES[v]],['send',v=>v]])card[f].oninput=()=>change(p,{[f]:read(+card[f].value)});
+}
+const chans=['1','2','3','4','5','6'].map((n,i)=>{const el=document.createElement('div');el.className='ch';el.innerHTML=`<b>${n}</b><div><span></span><span></span></div><input class="a" type="range" min="0" max="127" aria-label="Canale ${n}, primo valore AUX"><div><span></span><span></span></div><input class="b" type="range" min="0" max="127" aria-label="Canale ${n}, secondo valore AUX">`;$('chans').append(el);
+  const c={el,t:el.querySelectorAll('span'),a:el.querySelector('.a'),b:el.querySelector('.b'),busy:0};
+  c.a.oninput=()=>{c.busy=Date.now();send(AUX,i,0,+c.a.value);draw()};c.b.oninput=()=>{c.busy=Date.now();send(AUX,i,1,+c.b.value);draw()};return c});
+// ---------------------------------------------------------------- effetti
+let fx=null,fxBusy=0;const fxWait={};
+const KINDS=[['Hall',0,0],['Room',1,0],['TIMELAG',1,1],['Spring',2,0],['SCIA',2,1],['Delay',3,0],['Echo',4,0]];
+const oursNow=()=>st&&(st.kind===1||st.kind===2)&&st.ours>>(st.kind-1)&1?st.kind-1:-1;
+const pc=v=>v+' %',sw=(a,b)=>v=>v?b:a;
+const FX=[{name:'TIMELAG',near:'Room',what:'eco a nastro lungo',p:[['Tempo',20,3400,10,v=>v+' ms'+bpm(v)],['Ripetizioni',0,100,1,pc],['Tono',0,100,1,pc],['Usura',0,100,1,pc],['Saturazione',0,100,1,pc],['Stereo',0,1,1,sw('dritto','ping-pong')],['Larghezza',0,50,1,pc],['Hold',0,1,1,sw('libero','bloccato')]]},
+  {name:'SCIA',near:'Spring',what:'delay che entra nel riverbero',p:[['Tempo',20,2000,5,v=>v+' ms'+bpm(v)],['Ripetizioni',0,100,1,pc],['Tono eco',0,100,1,pc],['Decadimento',0,100,1,pc],['Smorzamento',0,100,1,pc],['Dimensione',50,150,1,pc],['Modulazione',0,100,1,pc],['Da eco a riverbero',0,100,1,pc]]}];
+for(const [name,kind,ours] of KINDS){const b=document.createElement('button');b.textContent=name;b.dataset.v=kind+'-'+ours;b.onclick=()=>send(EFX,1,kind,ours);$('kinds').append(b)}
+const panels=FX.map((f,s)=>{
+  const el=document.createElement('div');el.className='pad';
+  el.innerHTML=`<div class="top"><span>${f.name} <small>${f.what}</small></span></div>
+  <label>SEL, arrivato a ${f.near}<span></span><select><option value="0">passa da ${f.near} e poi da ${f.name}</option><option value="1">solo ${f.near}</option><option value="2">solo ${f.name}</option></select></label>
+  <div class="grid">${f.p.map(([n,a,b,step])=>`<label>${n}<output></output><input type="range" min="${a}" max="${b}" step="${step}"></label>`).join('')}</div>`;
+  $('fx').append(el);const mode=el.querySelector('select'),inputs=[...el.querySelectorAll('input')];
+  mode.onchange=()=>send(EFX,0,s,+mode.value);
+  inputs.forEach((input,i)=>input.oninput=()=>{fxBusy=Date.now();if(fx)fx.values[s][i]=+input.value;const k=s+'-'+i;fxWait[k]||=setTimeout(()=>{delete fxWait[k];send(EFX,2,s,i,...wide(+input.value))},60);draw()});
+  return{el,mode,inputs,outs:[...el.querySelectorAll('output')]};
+});
+function drawFx(live){
+  const now=live?st.kind+'-'+(oursNow()>=0?1:0):'';
+  for(const b of $('kinds').children){const on=b.dataset.v===now;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=!live}
+  panels.forEach((c,s)=>{
+    const on=live&&fx;c.el.classList.toggle('play',!!on&&oursNow()===s);c.mode.disabled=!on;if(on)set(c.mode,'value',String(fx.modes[s]));
+    c.inputs.forEach((input,i)=>{input.disabled=!on;if(!on)return;const v=fx.values[s][i];if(document.activeElement!==input||Date.now()-fxBusy>900)set(input,'value',String(v));set(c.outs[i],'textContent',FX[s].p[i][4](v))});
+  });
+}
+const side=v=>v===63||v===64?'centro':v<63?'S '+Math.round((63-v)/63*100)+'%':'D '+Math.round((v-64)/63*100)+'%';
+function set(el,prop,value){if(el[prop]!==value)el[prop]=value}
+const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+const where=(s,p)=>files.find(f=>same(f.name,s.name)&&f.dir===(s.dir===ANYWHERE?p:s.dir))||files.find(f=>same(f.name,s.name));
+const code=f=>'/'+f.dir+'/'+f.name;
+function options(select,p,s){
+  const at=s.kind===2?where(s,p):null,lost=s.kind===2&&!at;
+  const sign=JSON.stringify([scene===3,files,lost?s.name:0]);
+  if(select.dataset.sign!==sign){
+    select.dataset.sign=sign;select.replaceChildren();
+    if(scene!==3)select.add(new Option('Lascia com\u2019è','='));
+    select.add(new Option('Nessun campione',''));
+    if(lost)select.add(new Option(s.name+' (non trovato)',code(s)));
+    for(const d of [4,p,...[0,1,2,3].filter(n=>n!==p)]){
+      const list=files.filter(f=>f.dir===d);if(!list.length)continue;
+      const g=document.createElement('optgroup');g.label=d===4?'COMUNE':DIRS[d];
+      for(const f of list)g.append(new Option(f.name.length>64?f.name+' (nome troppo lungo)':f.name,code(f)));
+      select.append(g);
+    }
+  }
+  set(select,'value',s.kind===0?(scene===3?'':'='):s.kind===1?'':at?code(at):code(s));
+}
+function draw(){
+  const live=!!(alive&&st),free=live&&st.card&&!st.rec&&!converting;
+  for(const b of $('scenes').children){const s=+b.dataset.s;b.classList.toggle('on',s===scene);b.setAttribute('aria-pressed',s===scene)}
+  const now=live&&st.scene<3?'ABC'[st.scene]:'';
+  set($('active'),'textContent',!live?'':st.rec?'Il mixer sta registrando: i pad si modificano dopo.':!st.card?'microSD assente o in uso dal computer.':now?`Sul mixer è attiva la scena ${now}.`:'Sul mixer nessuna scena è attiva.');
+  set($('sceneHint'),'textContent',scene===3?'I pad come sono in questo momento. Per tenerli in una scena copiali lì, oppure tieni premuto sul mixer il tasto della scena attiva.':live&&!(st.saved>>scene&1)?`La scena ${'ABC'[scene]} non è ancora salvata sul mixer: imposta i pad, poi tieni premuto il suo tasto per crearla. I pad scelti qui restano.`:'Scegli la scena e cosa suonano i suoi quattro pad. Le modifiche si salvano subito sulla microSD.');
+  cards.forEach((c,p)=>{
+    const s=slots[key(scene,p)]||{kind:0,level:127,mode:127,fin:16383,fout:16383,send:127,dir:ANYWHERE,name:'',found:1},k=key(scene,p),own=scene===3||s.kind!==0;
+    options(c.file,p,s);c.file.disabled=!free;
+    const playing=live?st.pads[p]:0;c.el.classList.toggle('play',playing===1);set(c.play,'textContent',playing===2?'Ferma (in pausa)':playing?'Ferma':'Suona');c.play.disabled=!free;
+    set(c.mode,'value',s.mode<4?String(s.mode):'');c.mode.disabled=!free||!own;
+    const range=(el,value,text)=>{el.disabled=!free||!own;if(document.activeElement!==el||!waiting[k])set(el,'value',String(value));set(el.parentNode.querySelector('output'),'textContent',own&&text!==null?text:'—')};
+    range(c.level,s.level<60?s.level:0,s.level<60?db(s.level):null);
+    range(c.fin,s.fin<=5000?step(s.fin):0,s.fin<=5000?time(s.fin):null);
+    range(c.fout,s.fout<=5000?step(s.fout):0,s.fout<=5000?time(s.fout):null);
+    range(c.send,s.send<=100?s.send:0,s.send<=100?s.send+' %':null);
+    const n=notes[k]||(s.kind===2&&!s.found&&live&&st.card?{text:'Il file non è sulla scheda',bad:true}:null);
+    const sig=n?n.text+(n.convert?'+':''):'';if(c.note.dataset.sig!==sig){c.note.dataset.sig=sig;c.note.replaceChildren(n?n.text:'');
+      if(n&&n.convert)for(const [t,o] of [['Converti: fai una copia a 48 kHz',1],['Converti e sostituisci l\u2019originale',2]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>convert(p,o);c.note.append(b)}}
+    for(const b of c.note.querySelectorAll('button'))b.disabled=!free;
+    c.note.className='note'+(n?n.bad?' bad':n.text==='Salvato'?' ok':'':'');
+  });
+  const alone=!live?-1:scene===3?st.alone:st.alones[scene],box=$('alone');
+  const want=scene===3?[['Tutti insieme',0],['Uno alla volta',1]]:[['Lascia com\u2019è',127],['Tutti insieme',0],['Uno alla volta',1]];
+  if(box.dataset.n!==String(want.length)){box.dataset.n=want.length;box.replaceChildren(...want.map(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>send(ALONE,scene,v);return b}))}
+  const seg=(id,v)=>{for(const b of $(id).children){const on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=!live||st.rec&&id==='aux'}};
+  seg('alone',alone);seg('aux',live?st.stereo:-1);seg('follow',live?st.on:-1);seg('change',live?st.change:-1);
+  drawFx(live);
+  $('copyTo').disabled=!free;for(const o of $('copyTo').options)o.disabled=o.value===String(scene);
+  chans.forEach((c,i)=>{
+    const [a,b,m]=live?st.aux[i]:[0,0,0],hot=Date.now()-c.busy<900,ster=live&&st.stereo;
+    if(!hot){set(c.a,'value',String(a));set(c.b,'value',String(b))}
+    const va=+c.a.value,vb=+c.b.value;c.a.disabled=c.b.disabled=!live;
+    const t=[ster?'Mandata':'AUX 1',m&1?'muto':String(va),ster?'Posizione':'AUX 2',ster?side(vb):m&2?'muto':String(vb)];c.t.forEach((e,n)=>set(e,'textContent',t[n]));
+    c.el.classList.toggle('mute',!!(m&1));
+  });
+}
+$('scenes').onclick=e=>{const b=e.target.closest('button');if(b){scene=+b.dataset.s;if(alive&&!converting)for(let p=0;p<4;p++)send(READ,scene,p);draw()}};
+for(const [id,what] of [['aux',0],['follow',1],['change',2]])$(id).onclick=e=>{const b=e.target.closest('button');if(b)send(OPTION,what,+b.dataset.v)};
+$('copyTo').onchange=()=>{const to=+$('copyTo').value;$('copyTo').value='';for(let p=0;p<4;p++){const s=slots[key(scene,p)];if(s){slots[key(to,p)]={...s};write(to,p,s)}}scene=to;draw()};
+
+// ---------------------------------------------------------------- campioni dal computer
+let folder=null,chain=Promise.resolve();
+function wav(audio){
+  const ch=Math.min(2,audio.numberOfChannels),n=audio.length,size=n*ch*3,v=new DataView(new ArrayBuffer(44+size+(size&1)));
+  const text=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  text(0,'RIFF');v.setUint32(4,v.byteLength-8,true);text(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);
+  v.setUint32(24,48000,true);v.setUint32(28,48000*ch*3,true);v.setUint16(32,ch*3,true);v.setUint16(34,24,true);text(36,'data');v.setUint32(40,size,true);
+  const data=[...Array(ch).keys()].map(c=>audio.getChannelData(c));
+  for(let i=0,o=44;i<n;i++)for(const d of data){const x=Math.max(-8388608,Math.min(8388607,Math.round(d[i]*8388608)));v.setUint8(o++,x&255);v.setUint8(o++,x>>8&255);v.setUint8(o++,x>>16&255)}
+  return new Blob([v.buffer],{type:'audio/wav'});
+}
+const nameFor=(name,n)=>{const base=name.replace(/\.[^.]*$/,'').normalize('NFC').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim()||'CAMPIONE',tail=n?'_'+n:'';return base.slice(0,60-tail.length).trim()+tail+'.wav'};
+async function prepare(file){
+  const li=document.createElement('li');li.textContent=file.name+': converto…';$('done').append(li);
+  try{
+    // Il contesto è a 48 kHz: il browser ricampiona da sé.
+    const audio=await new OfflineAudioContext(2,1,48000).decodeAudioData(await file.arrayBuffer()),blob=wav(audio);
+    let name=nameFor(file.name,0);
+    if(folder){
+      for(let n=1;n<100;n++){try{await folder.getFileHandle(name)}catch(e){if(e.name==='NotFoundError')break;throw e}name=nameFor(file.name,n)}
+      const w=await(await folder.getFileHandle(name,{create:true})).createWritable();await w.write(blob);await w.close();
+    }else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    li.className='ok';li.textContent=`${name}: ${audio.duration.toFixed(1).replace('.',',')} s, pronto`;
+  }catch(e){li.className='bad';li.textContent=file.name+(e.name==='EncodingError'?': il browser non sa leggere questo formato':': non riuscito ('+e.message+')')}
+}
+const take=list=>{for(const f of [...list])chain=chain.then(()=>prepare(f))};
+$('pick').onclick=()=>$('audio').click();
+$('audio').onchange=()=>{take($('audio').files);$('audio').value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');take(e.dataTransfer.files)};
+if(window.showDirectoryPicker){$('folder').hidden=false;$('folder').onclick=async()=>{try{folder=await showDirectoryPicker({mode:'readwrite'});$('where').textContent='Salvo nella cartella '+folder.name+'.'}catch(e){if(e.name!=='AbortError')$('where').textContent='Non posso scrivere lì: '+e.message}}}
+$('connect').onclick=connect;
+$('inPort').onchange=$('outPort').onchange=()=>{ports();alive=0;hello()};
+$('copyLog').onclick=()=>navigator.clipboard.writeText($('log').textContent);
+draw();
+</script>
+</body>
+</html>
