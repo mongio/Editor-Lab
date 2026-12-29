@@ -235,11 +235,11 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 </div></section>
 <section id="firmware" hidden>
 <div class="box intro">
- <div class="row spread"><h2>Installa via USB</h2><span class="tag warn">BASE KORG · 1.03</span></div>
+ <div class="row spread"><h2>Installa via USB</h2><span class="tag warn">BASE KORG · 1.3</span></div>
  <p>Procedura locale per il solo <strong>NTS-1 digital kit mkII</strong>. MTXT-1 6.6 è la versione stabile consigliata. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino fisico è ancora da verificare.</p>
 </div>
 <div class="box"><h3>MTXT-1 · ID</h3>
-<p>Prima di riavviare con OSC, accendi normalmente il synth e abilita MIDI qui. La lettura automatica usa KNOB e SOUND sul canale selezionato. In modalità update è disponibile solo la versione Korg 1.03.</p>
+<p>Prima di riavviare con OSC, accendi normalmente il synth e abilita MIDI qui. La lettura automatica usa KNOB e SOUND sul canale selezionato. In modalità update è disponibile solo la versione Korg 1.3.</p>
 <div class="row"><label>CH<select id="normalCh"></select></label><button id="normalRead">Abilita MIDI e rileva</button><output id="normalID" role="status">Sconosciuta</output></div></div>
 <div class="pairfw">
  <div class="box">
@@ -249,7 +249,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
   <div class="row"><button id="builtIn66" class="primary">Usa MTXT-1 6.6 · ID 066</button><button id="pick">Apri VSB…</button></div>
   <output id="fileStatus">Nessun file selezionato</output>
   <details><summary>File accettati e impronta SHA-256</summary>
-   <p>Accetta i VSB di riferimento Korg 1.03, Rev. 3, 4, 4b e 4c e le nuove build 1.03 con identificativo NTS1REV1. Il nome del file non viene usato per stabilire la revisione.</p>
+   <p>Accetta i VSB di riferimento Korg 1.3, Rev. 3, 4, 4b e 4c e le nuove build 1.3 con identificativo NTS1REV1. Il nome del file non viene usato per stabilire la revisione.</p>
    <code id="digest" class="hash"></code>
   </details>
  </div>
@@ -267,7 +267,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <div><small>REVISIONE INSTALLATA</small>
 <p id="current">Sconosciuta</p></div>
 <div><small>DESTINAZIONE · LETTA DAL VSB</small><p id="dest">Nessun file</p><output id="route"></output></div></div>
-<p id="target">Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.</p>
+<p id="target">Prima seleziona un VSB e verifica il collegamento. La versione 1.3 è comune a più revisioni e non identifica quella già installata.</p>
  <label id="trustRow" hidden><input type="checkbox" id="trust" autocomplete="off"> Questa build ha un identificativo interno, senza firma d’origine. Ho confrontato la sua impronta SHA-256 con quella pubblicata da una fonte attendibile.</label>
 <label id="consent"><input type="checkbox" id="agree" autocomplete="off" disabled> Ho salvato i dati, ho collegato un solo mkII in modalità update e accetto il rischio della scrittura del firmware.</label>
  <div class="row"><button id="install" disabled>Installa firmware…</button><p class="warning" id="safety">Durante l’installazione lascia la scheda aperta e attiva. Mantieni alimentazione e USB collegate, evita lo stop del computer.</p></div>
@@ -320,7 +320,7 @@ const dictionary=new Map(Object.entries({
  "Invia parametri": "Send parameters",
  "Le posizioni iniziali sono di esempio. Il richiamo modifica solo il pannello. Invia parametri trasmette i valori di tutte le pagine, inclusi quelli di esempio.": "Knob values are examples. Recall changes the editor only. Send parameters transmits values from all pages, including examples.",
  "Installa via USB": "Install over USB",
- "BASE KORG · 1.03": "KORG BASE · 1.03",
+ "BASE KORG · 1.3": "KORG BASE · 1.3",
  "Procedura locale per il solo": "Run locally with the",
  ". MTXT-1 6.6 è la versione stabile consigliata. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino fisico è ancora da verificare.": " only. MTXT-1 6.6 is the recommended stable version. A failed write may leave the synth unusable. Hardware recovery is unverified.",
  "Scegli il firmware": "Select firmware",
@@ -328,7 +328,7 @@ const dictionary=new Map(Object.entries({
  "Apri VSB…": "Open VSB…",
  "Nessun file selezionato": "No file selected",
  "File accettati e impronta SHA-256": "Supported files and SHA-256 hash",
- "Accetta i VSB di riferimento Korg 1.03, Rev. 3, 4, 4b e 4c e le nuove build 1.03 con identificativo NTS1REV1. Il nome del file non viene usato per stabilire la revisione.": "Accepts reference VSBs for Korg 1.03, Rev. 3, 4, 4b and 4c and new 1.03 builds with an NTS1REV1 identifier. The filename does not determine the revision.",
+ "Accetta i VSB di riferimento Korg 1.3, Rev. 3, 4, 4b e 4c e le nuove build 1.3 con identificativo NTS1REV1. Il nome del file non viene usato per stabilire la revisione.": "Accepts reference VSBs for Korg 1.3, Rev. 3, 4, 4b and 4c and new 1.3 builds with an NTS1REV1 identifier. The filename does not determine the revision.",
  "Accendi in modalità update": "Start in update mode",
  "Chiudi l’updater Korg e le altre app MIDI. Collega il synth spento con un cavo USB dati diretto. Tieni premuto": "Close the Korg updater and other MIDI apps. Connect the powered-off synth directly with a USB data cable. Hold",
  "e accendi lo strumento. In Chrome consenti i messaggi SysEx.": "while powering on. Allow SysEx messages in Chrome.",
@@ -342,10 +342,10 @@ const dictionary=new Map(Object.entries({
  "REVISIONE INSTALLATA": "INSTALLED REVISION",
  "Sconosciuta": "Unknown",
  "La lettura in modalità update non identifica la revisione MTXT.":"Update mode cannot identify the MTXT revision.",
- "000 · Korg originale 1.03": "000 · Original Korg 1.03",
+ "000 · Korg originale 1.3": "000 · Original Korg 1.3",
  "DESTINAZIONE · LETTA DAL VSB": "TARGET · READ FROM VSB",
  "Nessun file": "No file",
- "Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.": "Choose a VSB and check the connection first. Version 1.03 is shared by several revisions and cannot identify the installed build.",
+ "Prima seleziona un VSB e verifica il collegamento. La versione 1.3 è comune a più revisioni e non identifica quella già installata.": "Choose a VSB and check the connection first. Version 1.3 is shared by several revisions and cannot identify the installed build.",
  "Questa build ha un identificativo interno, senza firma d’origine. Ho confrontato la sua impronta SHA-256 con quella pubblicata da una fonte attendibile.": "This build has an internal ID but no signature authenticating its origin. I have compared its SHA-256 hash with one published by a trusted source.",
  "Ho salvato i dati, ho collegato un solo mkII in modalità update e accetto il rischio della scrittura del firmware.": "I have backed up my data, connected only one mkII in update mode and accept the risks of flashing the firmware.",
  "Installa firmware…": "Install firmware…",
@@ -384,10 +384,10 @@ const dictionary=new Map(Object.entries({
  "Inviare i": "Send all",
  "valori di tutte le pagine a": "values from all pages to",
  "sul canale": "on channel",
- "Korg originale 1.03": "Original Korg 1.03",
+ "Korg originale 1.3": "Original Korg 1.3",
  "VSB senza identificativo riconosciuto. Le vecchie revisioni richiedono un’impronta di riferimento. SHA-256": "Unrecognized VSB. Older revisions require a reference hash. SHA-256",
  "Identificativo di revisione non valido.": "Invalid revision ID.",
- "Intestazione o settori protetti diversi dalla base Korg 1.03.": "Header or protected sectors differ from Korg 1.03.",
+ "Intestazione o settori protetti diversi dalla base Korg 1.3.": "Header or protected sectors differ from Korg 1.3.",
  "Impronta interna non valida.": "Invalid internal hash.",
  "Apri un VSB": "Open a VSB",
  "ID non valido": "Invalid ID",
@@ -406,7 +406,7 @@ const dictionary=new Map(Object.entries({
  "Installa…": "Install…",
  "Errore di codifica del blocco": "Encoding error in block",
  "Dimensione errata. Servono 524.544 byte.": "Incorrect size. Expected 524,544 bytes.",
- "Intestazione diversa da NTS-1 mkII 1.03.": "Header does not match NTS-1 mkII 1.03.",
+ "Intestazione diversa da NTS-1 mkII 1.3.": "Header does not match NTS-1 mkII 1.3.",
  "Checksum VSB non valido.": "Invalid VSB checksum.",
  "PRONTO PER LA CONFERMA": "READY TO CONFIRM",
  "VERIFICA IMPRONTA": "CHECK HASH",
@@ -441,11 +441,11 @@ const dictionary=new Map(Object.entries({
  "Invio USB fallito ·": "USB send failed ·",
  "Apertura porte scaduta.": "Timed out opening ports.",
  "Risposta di versione inattesa.": "Unexpected version response.",
- "Versione diversa dalla 1.03. Installazione bloccata.": "Version differs from 1.03. Installation blocked.",
+ "Versione diversa dalla 1.3. Installazione bloccata.": "Version differs from 1.3. Installation blocked.",
  "Parametri diversi dal profilo USB di laboratorio. Installazione bloccata. Salva il registro.": "Parameters differ from the lab USB profile. Installation blocked. Save the log.",
  "VERIFICA USB": "USB CHECK",
  "Lettura del modello, della versione e dei parametri…": "Reading model, version and transfer parameters…",
- "NTS-1 mkII · 1.03 · 16.384 byte max · flag 0x02. Verifica USB riuscita.": "NTS-1 mkII · 1.03 · 16,384 bytes max · flags 0x02. USB check passed.",
+ "NTS-1 mkII · 1.3 · 16.384 byte max · flag 0x02. Verifica USB riuscita.": "NTS-1 mkII · 1.3 · 16,384 bytes max · flags 0x02. USB check passed.",
  "Conferma ricevuta": "Confirmation received",
  "PREPARAZIONE": "PREPARING",
  "Avvio ·": "Starting ·",
@@ -466,7 +466,7 @@ const dictionary=new Map(Object.entries({
  "Revisione installata confermata.": "Installed revision confirmed.",
  "Installare": "Install",
  "su NTS-1 mkII?": "on NTS-1 mkII?",
- "Questa operazione riscrive il firmware anche se la versione è già 1.03. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino non è garantito. Confermi?": "This will rewrite the firmware even if the device already reports 1.03. A failed write may leave the synth unusable. Recovery is not guaranteed. Proceed?",
+ "Questa operazione riscrive il firmware anche se la versione è già 1.3. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino non è garantito. Confermi?": "This will rewrite the firmware even if the device already reports 1.3. A failed write may leave the synth unusable. Recovery is not guaranteed. Proceed?",
  "Confronto ·": "Comparison ·",
  "RICONTROLLO": "RECHECKING",
  "Blocco schermo non disponibile. Mantieni attivo il computer.": "Screen wake lock unavailable. Keep the computer awake.",
@@ -501,7 +501,7 @@ const dictionary=new Map(Object.entries({
  "Editor e installer USB": "USB editor and installer"
 }));
 for(const [k,v] of Object.entries({"Guida preset":"Preset guide","Leggi dal synth": "Read from synth", "Scrivi 8 passi": "Write 8 steps", "Invia ritmo ARP": "Send ARP rhythm", "Seleziona KNOB e SOUND.": "Select KNOB and SOUND.", "Porte cambiate. Operazione interrotta.": "Ports changed. Operation stopped.", "Nessuna risposta MTXT-1. Verifica modalit\u00e0 normale, canale e MIDI RX.": "No MTXT-1 reply. Check normal mode, channel and MIDI RX.", "Rilettura diversa dal valore inviato.": "Readback mismatch.", "Identificazione in corso\u2026": "Identifying\u2026", "Revisione non riconosciuta.": "Unknown revision.", "Doppio clic su ARP sul synth.": "Double-click ARP on the synth.", "Sostituire la sequenza interna del synth con questi 8 passi?": "Replace the internal sequence with these 8 steps?", "Scrittura e verifica\u2026": "Writing and verifying\u2026", "8 passi verificati sul synth.": "8 steps verified on the synth.", "Parametri ARP verificati.": "ARP settings verified.", "Sostituire la griglia con gli 8 passi del synth?": "Replace the grid with the 8 steps on the synth?", "Valori non supportati. Griglia invariata.": "Unsupported values. Grid unchanged.", "8 passi letti dal synth.": "8 steps read from synth.", "Trasferimento incompleto. Rileggi prima di riprovare.": "Incomplete transfer. Read back before retrying."}))dictionary.set(k,v);
-dictionary.set('Prima di riavviare con OSC, accendi normalmente il synth e abilita MIDI qui. La lettura automatica usa KNOB e SOUND sul canale selezionato. In modalità update è disponibile solo la versione Korg 1.03.', 'Before restarting with OSC, power on normally and enable MIDI here. Automatic detection uses KNOB and SOUND on the selected channel. Update mode only reports Korg 1.03.');
+dictionary.set('Prima di riavviare con OSC, accendi normalmente il synth e abilita MIDI qui. La lettura automatica usa KNOB e SOUND sul canale selezionato. In modalità update è disponibile solo la versione Korg 1.3.', 'Before restarting with OSC, power on normally and enable MIDI here. Automatic detection uses KNOB and SOUND on the selected channel. Update mode only reports Korg 1.3.');
 dictionary.set('Abilita MIDI e rileva','Enable MIDI and detect');
 dictionary.set('ID non rilevato. Verifica canale e SysEx. Per la versione 6.5 usa Editor 6.5.','No ID. Check channel and SysEx. Use Editor 6.5 for firmware 6.5.');
 dictionary.set('Leggi ritmo SEQ','Read SEQ rhythm');
@@ -1235,7 +1235,7 @@ for(const [id,action] of Object.entries({read5:'read',write5:'write',rhythm5:'pu
 (()=>{
 'use strict';
 const known=new Map([
- ['f49601e5addacbeab2ef9741dff6640d4914fefb5fd200115ddee761d276c1fd','Korg originale 1.03'],
+ ['f49601e5addacbeab2ef9741dff6640d4914fefb5fd200115ddee761d276c1fd','Korg originale 1.3'],
  ['31f34b3256f78819a916c5ba447c336c2ae52bfaaec185f08e94768b03ad5102','Rev. 3 · UP2 / RIP'],
  ['92acbc710c2fc5b67f1f46004f87fc5f3d480c3d5303bff6bfef6b93727aea25','Rev. 4 · ONE / FREE'],
  ['9595e79102a9dd3a7fee48e5f9da99d577f9e6e862c478d33784527a931a0735','Rev. 4b · HOLD'],
@@ -1256,7 +1256,7 @@ async function revision(bytes,hash){
  const parts=[[0,256,'d6af74eb23acca9b59531c40804bce3e10d68ffdb3000bf5f3855725c541d02c'],
  [256,0x20100,'01e69da3b73da6d528e9c5fcc11ec75d827d81f3924829bdbf35f53b0692454c'],
  [0x60100,SIZE,'f7ba466e90ddd0898a7ce3e21a95db5b28fc3834e071dfda94a60823e5cc9a01']];
- for(const [a,b,ref] of parts)ensure(await digest(bytes.slice(a,b))===ref,'Intestazione o settori protetti diversi dalla base Korg 1.03.');
+ for(const [a,b,ref] of parts)ensure(await digest(bytes.slice(a,b))===ref,'Intestazione o settori protetti diversi dalla base Korg 1.3.');
  const normalized=bytes.slice();normalized.fill(255,start+30,start+64);
  ensure(await digest(normalized)===hex(bytes.slice(start+30,start+62)).replaceAll(' ',''),'Impronta interna non valida.');
  if(hash===embeddedSHA&&id===66)return {id,label:'MTXT-1 6.6 · ID 066',reference:true};
@@ -1316,7 +1316,7 @@ async function inspect(bytes,name){
  ensure(bytes.length===SIZE,'Dimensione errata. Servono 524.544 byte.');
  const hash=await digest(bytes);
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
- ensure(new TextDecoder().decode(bytes.slice(0,38))==='KORG SYSTEM FILENTS-1 digital mkSYSTEM'&&view.getUint16(42)===259&&view.getUint32(52,true)===524288&&view.getUint32(60,true)===524288,'Intestazione diversa da NTS-1 mkII 1.03.');
+ ensure(new TextDecoder().decode(bytes.slice(0,38))==='KORG SYSTEM FILENTS-1 digital mkSYSTEM'&&view.getUint16(42)===259&&view.getUint32(52,true)===524288&&view.getUint32(60,true)===524288,'Intestazione diversa da NTS-1 mkII 1.3.');
  let sum=0;
  for(let i=256;i<bytes.length;i+=2)sum=(sum+view.getUint16(i,true))&65535;
  ensure(!sum,'Checksum VSB non valido.');
@@ -1512,7 +1512,7 @@ async function identify(p){
  await exchange(p,packet(16,0),'identificazione',packet(17,0));
  await exchange(p,packet(2,0),'versione',b=>{
   ensure(b.length===10&&b[6]===3,'Risposta di versione inattesa.');
-  ensure(b[7]===1&&b[8]===3,'Versione diversa dalla 1.03. Installazione bloccata.');return true;
+  ensure(b[7]===1&&b[8]===3,'Versione diversa dalla 1.3. Installazione bloccata.');return true;
  });
  await exchange(p,packet(0),'parametri',b=>{
   ensure(same(b,packet(1,1,0,1,0,0,2)),'Parametri diversi dal profilo USB di laboratorio. Installazione bloccata. Salva il registro.');return true;
@@ -1525,7 +1525,7 @@ $('check').onclick=async()=>{
  try{
   await connectPair(p);await identify(p);verified=p;
   if(installed!==null&&!window.confirm(title5(installed)+' — '+(document.documentElement.lang==='it'?'È lo stesso synth verificato in accensione normale?':'Same synth as in normal mode?'))){setInstalled(null);paint($('normalID'),'Sconosciuta')}
-  show('usb','NTS-1 mkII · 1.03 · 16.384 byte max · flag 0x02. Verifica USB riuscita.','ok');
+  show('usb','NTS-1 mkII · 1.3 · 16.384 byte max · flag 0x02. Verifica USB riuscita.','ok');
  }catch(e){log(e.message);show('usb',e.message,'warn');$('history').open=true}
  finally{release();busy=false;ui()}
 };
@@ -1534,8 +1534,8 @@ function updateFlash(value){
 }
 async function upload(p,job){
  phase('PREPARAZIONE');log('Avvio · '+job.label+' · 512 blocchi da 1.024 byte');
- // L'indicatore di reinstallazione segue la transazione 1.03 dell'updater Mac.
- // Sia la versione del file sia quella rilevata devono essere 1.03.
+ // L'indicatore di reinstallazione segue la transazione 1.3 dell'updater Mac.
+ // Sia la versione del file sia quella rilevata devono essere 1.3.
  const start=packet(4,0,0,...u28(0),...u28(524288),0x41,3,...u28(1024));
  await exchange(p,start,'inizializzazione',packet(5,0,0),8000);
  await pause(20);phase('INVIO RAM');
@@ -1567,7 +1567,7 @@ window.addEventListener('beforeunload',unload);
 $('install').onclick=async()=>{
  if(busy||locked||!file||!still(verified)||Number.isNaN(current())||(!file.reference&&!$('trust').checked)||!$('agree').checked||$('firmware').hidden)return;
  const p=verified,job=file;
- const question=plan()[1]+' '+plan()[0]+(current()===null?'\nLa revisione installata è sconosciuta.':'\nRevisione installata confermata.')+'\n\nInstallare '+job.label+' su NTS-1 mkII?\n\n'+job.name+'\nSHA-256 '+job.hash+'\n\nKNOB · '+p.rx.name+'\nSOUND · '+p.tx.name+'\n\nQuesta operazione riscrive il firmware anche se la versione è già 1.03. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino non è garantito. Confermi?';
+ const question=plan()[1]+' '+plan()[0]+(current()===null?'\nLa revisione installata è sconosciuta.':'\nRevisione installata confermata.')+'\n\nInstallare '+job.label+' su NTS-1 mkII?\n\n'+job.name+'\nSHA-256 '+job.hash+'\n\nKNOB · '+p.rx.name+'\nSOUND · '+p.tx.name+'\n\nQuesta operazione riscrive il firmware anche se la versione è già 1.3. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino non è garantito. Confermi?';
  if(!window.confirm(question.split('\n').map((line,i)=>i===4||line.startsWith('KNOB ·')||line.startsWith('SOUND ·')?line:tr(line)).join('\n'))){ $('agree').checked=false;ui();return }
  log('Confronto · '+plan()[0]);busy=true;clearApproval();ui();phase('RICONTROLLO');$('outcome').hidden=true;
  let wake=null;
