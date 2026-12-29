@@ -46,9 +46,10 @@
     for (const p of items) {
       const t = EN ? p.en : p.it, a = el('article', 'featured'), l = el('div', 'links');
       a.append(el('p', 'badge', t.badge), el('h2', '', p.title), el('p', '', t.text), l);
-      if (p.editor) {
-        const o = el('a', 'primary', T.open); o.href = '?p=' + p.editor;
-        o.onclick = ev => { if (store.get()) return; ev.preventDefault(); say(T.load); run(p.editor).catch(() => say(T.fail)); };
+      const ed = EN && p.editorEn || p.editor;
+      if (ed) {
+        const o = el('a', 'primary', T.open); o.href = '?p=' + ed;
+        o.onclick = ev => { if (store.get()) return; ev.preventDefault(); say(T.load); run(ed).catch(() => say(T.fail)); };
         l.append(o);
       }
       for (const f of p.files) {
@@ -73,7 +74,7 @@
     if (saved) {
       try {
         await useKey(un64(saved)); const items = await list();
-        if (id && items.some(p => p.editor === id)) { say(T.load); try { await run(id); return; } catch (_) { show(items); say(T.fail); return; } }
+        if (id && items.some(p => p.editor === id || p.editorEn === id)) { say(T.load); try { await run(id); return; } catch (_) { show(items); say(T.fail); return; } }
         show(items); return;
       } catch (_) { store.set(null); }
     }

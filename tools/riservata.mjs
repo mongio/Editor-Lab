@@ -1,6 +1,6 @@
 // The reserved area's encrypted files. The password comes from the environment, never from a file here:
 //   AREA_PW=... node tools/riservata.mjs init | list | put project.json | remove TITLE | passwd (new one in AREA_NEW)
-// project.json (keep it OUT of this repository): {title, it:{badge,text}, en:{badge,text}, editor:PATH, files:[{path,name,it,en,lang?}]}
+// project.json (keep it OUT of this repository): {title, it:{badge,text}, en:{badge,text}, editor:PATH, editorEn?:PATH, files:[{path,name,it,en,lang?}]}
 // `put` replaces the project of the same title. File names in riservata/ are random and say nothing.
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import crypto from 'crypto';
 const DIR = path.join(import.meta.dirname, '../riservata'), V = path.join(DIR, 'vault.json'), ITER = 2000000;
@@ -17,7 +17,7 @@ function save(p, rekey) {
 }
 const bin = id => path.join(DIR, id + '.bin');
 const add = data => { const id = crypto.randomBytes(8).toString('hex'); fs.writeFileSync(bin(id), enc(key, zlib.gzipSync(data, { level: 9 }))); return id; };
-const ids = p => [p.editor, ...p.files.map(f => f.id)].filter(Boolean);
+const ids = p => [p.editor, p.editorEn, ...p.files.map(f => f.id)].filter(Boolean);
 if (cmd === 'init') {
   if (fs.existsSync(V)) { console.error('already there'); process.exit(1); }
   key = crypto.randomBytes(32); items = []; save(pw, true); process.exit(0);
@@ -27,7 +27,7 @@ try { key = dec(kdf(pw, Buffer.from(v.salt, 'base64'), v.iter), Buffer.from(v.wr
 items = JSON.parse(dec(key, Buffer.from(v.list, 'base64')));
 if (cmd === 'put') {
   const p = JSON.parse(fs.readFileSync(arg)), at = items.findIndex(x => x.title === p.title);
-  const n = { title: p.title, it: p.it, en: p.en, editor: p.editor && add(fs.readFileSync(p.editor)), files: p.files.map(({ path: f, ...r }) => ({ ...r, id: add(fs.readFileSync(f)) })) };
+  const n = { title: p.title, it: p.it, en: p.en, editor: p.editor && add(fs.readFileSync(p.editor)), editorEn: p.editorEn && add(fs.readFileSync(p.editorEn)), files: p.files.map(({ path: f, ...r }) => ({ ...r, id: add(fs.readFileSync(f)) })) };
   if (at >= 0) { ids(items[at]).forEach(i => fs.rmSync(bin(i), { force: true })); items[at] = n; } else items.push(n);
   save();
 } else if (cmd === 'remove') {
