@@ -22,6 +22,7 @@ button:hover:not(:disabled),select:hover:not(:disabled){border-color:var(--acc)}
 button:disabled,select:disabled,input:disabled{opacity:.45;cursor:default}
 button.on{background:var(--acc);border-color:var(--acc);color:#17130a;font-weight:600}
 button.go{background:var(--acc2);border-color:var(--acc2);color:#05202c;font-weight:600}
+a.live-go{display:inline-flex;align-items:center;min-height:38px;padding:6px 16px;border-radius:6px;background:var(--acc);color:#17130a;font-weight:700;text-decoration:none;margin-left:auto}a.live-go:hover{background:#ffb84d}
 input[type=range]{accent-color:var(--acc);width:100%;height:28px;margin:0}
 .state{color:var(--dim)}.state.ok{color:var(--ok)}.state.bad{color:var(--bad)}
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px}
@@ -62,6 +63,7 @@ body.off .live{opacity:.5}
   <h1>L6 <span>Extended</span> editor</h1>
   <button id="connect" class="go">Connetti</button>
   <span id="state" class="state" role="status">Non connesso</span>
+  <a class="live-go" href="https://mongio.github.io/Editor-Lab/l6/live/" title="L6 Live: la pagina da usare dal vivo">LIVE!</a>
 </header>
 <main>
 <section class="live">
