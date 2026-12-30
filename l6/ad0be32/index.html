@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L6 Extended 0.4 – Editor</title>
+<title>L6 Extended 0.5 – Editor</title>
 <!-- L6 Extended, editor per la Zoom L6. Autore: Mario (mongio), GPL-3.0-or-later. Non affiliato a ZOOM. -->
 <style>
 :root{--bg:#15171a;--panel:#1f2226;--panel2:#272b30;--line:#3a4048;--text:#e6e8eb;--dim:#a3aab3;--acc:#f0a030;--acc2:#4fb3d9;--ok:#5ec27a;--bad:#ee6a60}
@@ -88,12 +88,16 @@ body.off .live{opacity:.5}
   <div class="fx" id="fx"></div>
 </section>
 <section>
-  <h2>Prepara i campioni</h2>
-  <p>I pad suonano WAV a 48 kHz, fino a 64 lettere di nome. Qui converti MP3, M4A, FLAC, OGG o altri WAV in WAV 48 kHz / 24 bit. Poi mettili sulla microSD: in <b>SOUND_PAD/COMUNE</b> li vedono tutti i pad. I WAV già sulla scheda li converte il mixer, quando li scegli per un pad.</p>
+  <h2>Campioni</h2>
+  <p>I pad suonano WAV a 48 kHz, fino a 64 lettere di nome. Qui converti MP3, M4A, FLAC, OGG o altri WAV in WAV 48 kHz / 24 bit. Poi mettili sulla microSD del mixer, nella cartella <b>SOUND_PAD/COMUNE</b>: li vedono tutti i pad. I WAV già sulla scheda li converte il mixer, quando li scegli per un pad.</p>
   <div class="drop" id="drop">
     <div class="bar" style="margin:0"><button id="pick">Scegli i file audio</button><button id="folder" hidden>Salva in una cartella…</button><span id="where" class="state">I file convertiti vanno tra i download.</span></div>
     <input id="audio" type="file" accept="audio/*,.wav,.flac,.mp3,.m4a,.ogg" multiple hidden>
     <ul class="done" id="done" aria-live="polite"></ul>
+  </div>
+  <div class="drop" id="sd" style="margin-top:12px;border-style:solid">
+    <div class="bar" style="margin:0"><button id="sdOpen" disabled>Apri la microSD del mixer</button><button id="sdClose" hidden>Ho espulso: torna al mixer</button><span id="sdState" class="state" aria-live="polite"></span></div>
+    <p id="sdText" style="margin:10px 0 0">La scheda dentro il mixer compare sul computer come una chiavetta, senza toglierla. Finché è aperta il mixer non registra e non suona i pad. Solo da computer, non da telefono.</p>
   </div>
 </section>
 <section class="live">
@@ -144,8 +148,8 @@ async function connect(){
   if(!navigator.requestMIDIAccess){say('Questo browser non ha WebMIDI: usa Chrome o Edge.','bad');return}
   try{midi=midi||await navigator.requestMIDIAccess({sysex:true})}
   catch(e){say('Il browser non ha dato il permesso MIDI con SysEx.','bad');return}
-  midi.onstatechange=()=>{ports();if(!$('connect').disabled&&!alive)hello()};
-  ports();hello();
+  midi.onstatechange=()=>{if(seeking)return;ports();if(!alive)start()};
+  start();
   clearInterval(timer);timer=setInterval(poll,500);
 }
 function fill(select,map,now){const old=select.value;select.replaceChildren(new Option('—',''),...[...map.values()].filter(p=>p.state!=='disconnected').map(p=>new Option(p.name,p.id)));
@@ -155,34 +159,58 @@ function ports(){
   const i=fill($('inPort'),midi.inputs),o=fill($('outPort'),midi.outputs);
   if(input!==i){if(input)input.onmidimessage=null;input=i;if(input)input.onmidimessage=receive}
   output=o;
-  if(!input||!output){off('Non trovo la porta Editor della L6. Collegala via USB, oppure scegli la porta in fondo alla pagina.')}
+  if(!input||!output)off(LOST);
 }
-function hello(){if(input&&output){say('Cerco L6 Extended…');send(HELLO)}}
-function off(text){alive=0;st=null;document.body.classList.add('off');say(text,'bad');draw()}
+const LOST='Non trovo la L6. È accesa e collegata via USB con un cavo dati?',MUTE='La L6 è collegata, ma non risponde: ha il firmware L6 Extended? Chiudi anche ZOOM L6 Editor.';
+function hello(){if(input&&output){poll.n=0;say('Cerco L6 Extended…');send(HELLO)}}
+// I nomi delle porte cambiano da un sistema all'altro (Android non dice quale è
+// quella dell'editor): si saluta da ognuna e si tiene quella che risponde.
+let seeking=false,byHand=false;
+function start(){ports();if(byHand||(input&&output))hello();else seek()}
+const wait=ms=>new Promise(done=>setTimeout(done,ms));
+async function seek(){
+  if(seeking||alive||!midi)return;seeking=true;
+  const rank=p=>/max/i.test(p.name)?3:/l6/i.test(p.name)?0:/zoom/i.test(p.name)?1:2;
+  const all=map=>[...map.values()].filter(p=>p.state!=='disconnected').sort((a,b)=>rank(a)-rank(b));
+  const ins=all(midi.inputs),outs=all(midi.outputs);let from=null,to=null;
+  if(outs.length)say('Cerco la L6 fra le porte MIDI…');
+  for(const p of ins){let m=[];p.onmidimessage=e=>{for(const b of e.data){if(b===0xf0)m=[b];else if(b<0xf8&&m.length&&m.length<64){m.push(b);if(b===0xf7){if(OPEN.every((x,i)=>m[i]===x)&&m[5]===HELLO&&m[7]===0x0b)from=p;m=[]}}}}}
+  for(const p of outs){try{p.send([...OPEN,HELLO,0xf7])}catch(e){continue}await wait(500);if(from){to=p;break}}
+  for(const p of ins)p.onmidimessage=null;
+  input=output=null;seeking=false;
+  if(from){fill($('inPort'),midi.inputs);fill($('outPort'),midi.outputs);$('inPort').value=from.id;$('outPort').value=to.id;ports();hello()}
+  else{if(Date.now()<sdUntil)setTimeout(()=>{if(!alive)start()},1200);ports();off([...ins,...outs].some(p=>/l6/i.test(p.name)&&!/max/i.test(p.name))?MUTE:LOST)}
+}
+function off(text){if(Date.now()<sdUntil)text=sdMoving;alive=0;st=null;document.body.classList.add('off');say(text,'bad');draw()}
 function poll(){
-  if(!input||!output)return;
+  if(seeking||!input||!output)return;
   if(converting){if(Date.now()-converting.from>converting.max){const c=converting;converting=null;alive=Date.now();notes[c.k]={text:'La conversione non è finita in tempo: spegni e riaccendi il mixer.',bad:true};draw()}return}
   if(alive&&Date.now()-alive>3000){off('La L6 non risponde più. È accesa e collegata?');return}
   // Con TAP il tempo cambia sul mixer.
   if(alive&&st&&oursNow()>=0&&(poll.fx=(poll.fx||0)+1)%3===0&&Date.now()-fxBusy>900)send(EFX);
   alive?send(STATUS):poll.n=(poll.n||0)+1;
-  if(!alive&&poll.n%4===0){send(HELLO);if(poll.n>=8)say('La porta c\u2019è, ma la L6 non risponde: ha il firmware L6 Extended?','bad')}
+  if(!alive&&poll.n===3&&!byHand)return void seek();
+  if(!alive&&poll.n%4===0){send(HELLO);if(poll.n>=8)say(MUTE,'bad')}
 }
-let sysex=[];
+let sysex=[],marked;
 function receive(e){for(const b of e.data){if(b===0xf0)sysex=[b];else if(sysex.length&&b<0x80)sysex.push(b);else if(b===0xf7&&sysex.length){sysex.push(b);const m=sysex;sysex=[];got(m)}else if(b<0xf8)sysex=[]}}
 function got(m){
+  if(sdWait&&m[0]===0xf0&&m[1]===0x52){if(m[4]===0&&m[5]===9)sdWait('ok');else if(m[4]===0x31&&m[5]===0x10)sdWait('no')}
   if(!OPEN.every((b,i)=>m[i]===b))return;
   const c=m[5],b=m.slice(6,-1);alive=Date.now();
   if(c!==STATUS)log('←',m);
   if(c===HELLO){
     if(b[1]!==0x0b)return off('Questo editor è per la L6, non per la L6max.');
-    if(b[0]!==3)return off(`Sul mixer c\u2019è L6 Extended ${b[2]}.${b[3]}: questo editor vuole la 0.3 o la 0.4.`);
-    document.body.classList.remove('off');say(`Collegata, L6 Extended ${b[2]}.${b[3]}`,'ok');poll.n=0;reload();send(EFX);send(STATUS);
+    if(b[0]!==3)return off(`Sul mixer c\u2019è L6 Extended ${b[2]}.${b[3]}: questo editor vuole la 0.3 o più recente.`);
+    if(sdUntil)sdUntil=0;document.body.classList.remove('off');say(`Collegata, L6 Extended ${b[2]}.${b[3]}`,'ok');poll.n=0;reload();send(EFX);send(STATUS);
   }else if(c===STATUS){
     const was=st;
-    st={stereo:b[0],on:b[1],change:b[2],alone:b[3],scene:b[4],saved:b[5],card:b[6]&1,rec:b[6]>>1&1,missing:b[7],pads:b.slice(8,12),alones:b.slice(12,15),aux:[...Array(6).keys()].map(i=>b.slice(15+3*i,18+3*i)),kind:b[33],ours:b[34]};
+    st={stereo:b[0],on:b[1],change:b[2],alone:b[3],scene:b[4],saved:b[5],card:b[6]&1,rec:b[6]>>1&1,missing:b[7],pads:b.slice(8,12),alones:b.slice(12,15),aux:[...Array(6).keys()].map(i=>b.slice(15+3*i,18+3*i)),kind:b[33],ours:b[34],mark:b.length>40?b[39]|b[40]<<7:0};
     if(!was||was.kind!==st.kind||was.ours!==st.ours||was.scene!==st.scene)send(EFX);
+    if(was&&was.card!==st.card)sdUntil=0;
     if(st.card&&!wasCard)reload();
+    // Dalla 0.5 il mixer dice quando cambiano i file o i pad: dopo REC + pad l'elenco si aggiorna da solo.
+    else if(was&&was.mark!==st.mark&&!converting){clearTimeout(marked);marked=setTimeout(reload,600)}
     wasCard=!!st.card;
     if(was&&was.scene!==st.scene){for(let p=0;p<4;p++)send(READ,3,p);setTimeout(()=>{for(let p=0;p<4;p++)for(const s of new Set([3,scene]))send(READ,s,p)},900)}
     draw();
@@ -336,7 +364,7 @@ function draw(){
   if(box.dataset.n!==String(want.length)){box.dataset.n=want.length;box.replaceChildren(...want.map(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>send(ALONE,scene,v);return b}))}
   const seg=(id,v)=>{for(const b of $(id).children){const on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=!live||st.rec&&id==='aux'}};
   seg('alone',alone);seg('aux',live?st.stereo:-1);seg('follow',live?st.on:-1);seg('change',live?st.change:-1);
-  drawFx(live);
+  drawFx(live);drawSd(live);
   $('copyTo').disabled=!free;for(const o of $('copyTo').options)o.disabled=o.value===String(scene);
   chans.forEach((c,i)=>{
     const [a,b,m]=live?st.aux[i]:[0,0,0],hot=Date.now()-c.busy<900,ster=live&&st.stereo;
@@ -350,6 +378,35 @@ $('scenes').onclick=e=>{const b=e.target.closest('button');if(b){scene=+b.datase
 for(const [id,what] of [['aux',0],['follow',1],['change',2]])$(id).onclick=e=>{const b=e.target.closest('button');if(b)send(OPTION,what,+b.dataset.v)};
 $('copyTo').onchange=()=>{const to=+$('copyTo').value;$('copyTo').value='';for(let p=0;p<4;p++){const s=slots[key(scene,p)];if(s){slots[key(to,p)]={...s};write(to,p,s)}}scene=to;draw()};
 
+// ---------------------------------------------------------------- la microSD del mixer
+// Gli stessi messaggi dell'editor Zoom: saluto, versione, poi 31 09 1 apre e 0 chiude.
+// La USB del mixer riparte ogni volta: le porte spariscono e tornano.
+let sdWait=null,sdUntil=0,sdMoving='',sdNote='';
+async function sdMode(on){
+  if(!output||sdWait||seeking)return;
+  const raw=(...m)=>{const b=[0xf0,...m,0xf7];output.send(b);log('→',b)};
+  sdNote='';sdMoving=on?'Apro la microSD del mixer: attendi qualche secondo…':'Il mixer riprende la sua microSD: attendi qualche secondo…';
+  let answer='';const done=new Promise(ok=>{sdWait=x=>{answer=x;ok()}});draw();
+  try{
+    // Le ultime modifiche vanno sulla scheda prima che passi al computer.
+    if(on)await wait(Math.max(0,fxBusy+2500-Date.now()));
+    raw(0x7e,0,6,1);await wait(300);raw(0x52,0,0,0x2b);await wait(300);raw(0x52,0,0,0x45,5,2,0,1,0,0,0,0,0);await wait(300);
+    answer='';sdUntil=Date.now()+15000;raw(0x52,0,0,0x31,9,on?1:0);await Promise.race([done,wait(3000)]);
+  }catch(e){answer='no'}
+  sdWait=null;
+  if(answer==='no'){sdUntil=0;sdNote='Il mixer ha detto di no: ferma registrazione e riproduzione, poi riprova.'}
+  else if(!answer){sdUntil=0;sdNote='Nessuna risposta: riprova.'}
+  draw();
+}
+$('sdOpen').onclick=()=>sdMode(true);
+$('sdClose').onclick=()=>sdMode(false);
+function drawSd(live){
+  const moving=!!sdWait||Date.now()<sdUntil,out=live&&!st.card;
+  set($('sdOpen'),'hidden',out);set($('sdClose'),'hidden',!out);
+  set($('sdOpen'),'disabled',!live||st.rec||!!converting||moving);set($('sdClose'),'disabled',moving);
+  set($('sdState'),'textContent',moving?sdMoving:sdNote||(out?'Il mixer ora non usa la microSD.':''));
+  set($('sdText'),'textContent',out?'Se l\u2019hai aperta sul computer: copia i WAV in SOUND_PAD/COMUNE, poi ESPELLILA dal computer (sul Mac trascinala nel cestino, su Windows «Rimozione sicura») e solo dopo premi «Ho espulso». Se non l\u2019hai aperta, controlla che la scheda sia inserita nel mixer.':'La scheda dentro il mixer compare sul computer come una chiavetta, senza toglierla. Finché è aperta il mixer non registra e non suona i pad. Solo da computer, non da telefono.');
+}
 // ---------------------------------------------------------------- campioni dal computer
 let folder=null,chain=Promise.resolve();
 function wav(audio){
@@ -383,7 +440,7 @@ $('drop').ondragleave=()=>$('drop').classList.remove('over');
 $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');take(e.dataTransfer.files)};
 if(window.showDirectoryPicker){$('folder').hidden=false;$('folder').onclick=async()=>{try{folder=await showDirectoryPicker({mode:'readwrite'});$('where').textContent='Salvo nella cartella '+folder.name+'.'}catch(e){if(e.name!=='AbortError')$('where').textContent='Non posso scrivere lì: '+e.message}}}
 $('connect').onclick=connect;
-$('inPort').onchange=$('outPort').onchange=()=>{ports();alive=0;hello()};
+$('inPort').onchange=$('outPort').onchange=()=>{byHand=true;ports();alive=0;hello()};
 $('copyLog').onclick=()=>navigator.clipboard.writeText($('log').textContent);
 draw();
 </script>
