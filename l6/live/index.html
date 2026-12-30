@@ -33,8 +33,9 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--ink);ou
 .sl{position:relative;background:var(--key);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 12px;font-size:16px;min-height:0;min-width:0}.sl b{font-size:22px}
 .sl i{position:absolute;inset:0 auto 0 0;background:#4b4f59;pointer-events:none}.sl span,.sl b{position:relative}
 .none{color:var(--dim);display:flex;align-items:center;padding:0 12px;grid-area:1/1/-1/-1;border:1px dashed var(--line);border-radius:10px;font-size:16px;line-height:1.35}
-#scenes{grid-area:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 84px;gap:var(--gap)}
+#scenes{grid-area:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 70px 74px;gap:var(--gap)}
 #scenes button{font-size:34px;font-weight:700}#scenes button.on{background:var(--ink);color:#0a0b0d}
+#octo{display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--key);border:1px solid var(--line);border-radius:10px}
 #lock{font-size:15px!important;font-weight:500!important}#lock.on{background:var(--beat)!important;color:#0a0b0d!important;font-weight:700!important}
 .locked .pad,.locked #kinds button,.locked .sl,.locked #scenes button:not(#lock){pointer-events:none}
 .locked #kinds button:not(.on),.locked .sl,.locked #scenes button:not(.on):not(#lock){opacity:.45}
@@ -62,7 +63,7 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--ink);ou
  <section id="fx" aria-label="Effetto"><div id="kinds"></div><div id="ctl"><div id="sl"></div></div></section>
  <nav id="scenes" aria-label="Scene"></nav>
 </div>
-<div id="gate"><h1>L6 Live</h1><p id="say">Collega la L6 al telefono o al tablet con un cavo USB dati, accendila e tocca Collega. Serve il firmware L6 Extended 0.5.</p><button id="go">Collega</button></div>
+<div id="gate"><h1>L6 Live</h1><p id="say">Collega la L6 al telefono o al tablet con un cavo USB dati, accendila e tocca Collega. Serve il firmware L6 Extended 0.5.</p><button id="go">Collega</button><a href="../octo/index.html" style="color:var(--dim);font-size:17px">Vai a OCTO</a></div>
 <script>
 'use strict';
 // L6 Live: telefono o tablet Android come display e telecomando della L6 con il firmware L6 Extended (dalla 0.5).
@@ -142,7 +143,7 @@ for(let p=0;p<4;p++){
   b.oncontextmenu=e=>e.preventDefault();$('pads').append(b)}
 ['A','B','C'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;
   b.onpointerdown=()=>{b.done=true;send(KEY,0,i,1)};b.onclick=()=>{if(!b.done)send(KEY,0,i,1);b.done=false};$('scenes').append(b)});
-{const b=document.createElement('button');b.id='lock';b.onclick=()=>{lock=!lock;draw()};$('scenes').append(b)}
+{const b=document.createElement('button');b.id='lock';b.onclick=()=>{lock=!lock;draw()};$('scenes').append(b);const a=document.createElement('a');a.id='octo';a.href='../octo/index.html';a.textContent='OCTO';$('scenes').append(a)}
 const slot=()=>st&&(st.kind===1||st.kind===2)&&st.ours>>(st.kind-1)&1?st.kind-1:-1;
 let bars=[];
 function sliders(){
@@ -185,5 +186,8 @@ let hit=null;
 async function awake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')awake();else for(let p=0;p<4;p++)if(down[p]){down[p]=false;send(KEY,1,p,0)}});
 $('go').onclick=()=>{awake();if(matchMedia('(pointer:coarse)').matches&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});begin()};
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Chi ha gia' dato il permesso non deve toccare Collega.
+if(navigator.permissions&&navigator.requestMIDIAccess)navigator.permissions.query({name:'midi',sysex:true}).then(p=>{if(p.state==='granted'){awake();begin()}}).catch(()=>{});
+// Tutt'e due le pagine restano sul telefono, anche per quando manca la rete.
+if('serviceWorker' in navigator&&location.protocol==='https:')for(const d of ['live','octo'])navigator.serviceWorker.register('../'+d+'/sw.js',{scope:'../'+d+'/'}).catch(()=>{});
 </script></body></html>

@@ -1,0 +1,1 @@
+{"name": "L6 OCTO", "short_name": "L6 OCTO", "start_url": "./", "scope": "../", "display": "fullscreen", "background_color": "#0a0b0d", "theme_color": "#0a0b0d", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}], "id": "../octo/"}
