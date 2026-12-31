@@ -33,10 +33,10 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--ink);ou
 .sl{position:relative;background:var(--key);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 12px;font-size:16px;min-height:0;min-width:0}.sl b{font-size:22px}
 .sl i{position:absolute;inset:0 auto 0 0;background:#4b4f59;pointer-events:none}.sl span,.sl b{position:relative}
 .none{color:var(--dim);display:flex;align-items:center;padding:0 12px;grid-area:1/1/-1/-1;border:1px dashed var(--line);border-radius:10px;font-size:16px;line-height:1.35}
-#scenes{grid-area:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 70px 74px;gap:var(--gap)}
+#scenes{grid-area:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 62px 70px;gap:var(--gap)}
 #scenes button{font-size:34px;font-weight:700}#scenes button.on{background:var(--ink);color:#0a0b0d}
-#octo{display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--key);border:1px solid var(--line);border-radius:10px}
-#lock{font-size:15px!important;font-weight:500!important}#lock.on{background:var(--beat)!important;color:#0a0b0d!important;font-weight:700!important}
+#pages{display:grid;grid-template-rows:1fr 1fr;gap:5px;min-height:0}#octo,#orbite{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--key);border:1px solid var(--line);border-radius:10px}
+#orbite,#octo{font-size:14px}#lock{font-size:15px!important;font-weight:500!important}#lock.on{background:var(--beat)!important;color:#0a0b0d!important;font-weight:700!important}
 .locked .pad,.locked #kinds button,.locked .sl,.locked #scenes button:not(#lock){pointer-events:none}
 .locked #kinds button:not(.on),.locked .sl,.locked #scenes button:not(.on):not(#lock){opacity:.45}
 @media(max-height:700px) and (orientation:portrait){#scene{font-size:64px}#tempo{font-size:38px}#ctl{height:124px}#scenes,#app{--gap:6px}#kinds button{height:42px}}
@@ -45,7 +45,7 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--ink);ou
  #fx{grid-template-rows:auto minmax(0,1fr);min-height:0}#ctl{height:auto;min-height:0}
  .pad .n{font-size:clamp(18px,2.9vw,46px)}}
 @media(orientation:landscape) and (max-height:480px){#app{grid-template-rows:auto minmax(0,1fr) 46px;--gap:6px}#scene{font-size:50px}#name{font-size:22px}#more{font-size:13px;margin-top:1px;min-height:16px}#tempo{font-size:32px}#tempo small{font-size:12px;margin-top:3px}#kinds button{height:34px;font-size:12px}.sl{font-size:14px}.pad{padding:6px 10px}#scenes button{font-size:24px}#display{gap:10px;padding:0 4px}}
-@media(min-width:700px) and (min-height:600px){:root{--gap:12px}#scene{font-size:128px}#name{font-size:46px}#more{font-size:20px;min-height:24px}#tempo{font-size:72px}#tempo small{font-size:18px}#kinds button{height:64px;font-size:20px}#app{grid-template-rows:auto minmax(0,1fr) auto 92px}.pad{padding:18px 20px}.pad .t{font-size:22px}.sl{font-size:22px;padding:0 18px}.sl b{font-size:34px}#scenes{grid-template-columns:repeat(3,minmax(0,1fr)) 130px}#scenes button{font-size:48px}#lock{font-size:20px!important}.none{font-size:20px}}
+@media(min-width:700px) and (min-height:600px){:root{--gap:12px}#scene{font-size:128px}#name{font-size:46px}#more{font-size:20px;min-height:24px}#tempo{font-size:72px}#tempo small{font-size:18px}#kinds button{height:64px;font-size:20px}#app{grid-template-rows:auto minmax(0,1fr) auto 92px}.pad{padding:18px 20px}.pad .t{font-size:22px}.sl{font-size:22px;padding:0 18px}.sl b{font-size:34px}#scenes{grid-template-columns:repeat(3,minmax(0,1fr)) 110px 110px}#octo,#orbite{font-size:17px}#scenes button{font-size:48px}#lock{font-size:20px!important}.none{font-size:20px}}
 @media(min-width:700px) and (min-height:600px) and (orientation:portrait){#ctl{height:230px}.pad .n{font-size:46px}}
 @media(min-width:900px) and (min-height:600px) and (orientation:landscape){#app{grid-template-rows:auto minmax(0,1fr) 92px}#name{font-size:40px}#scene{font-size:112px}#tempo{font-size:60px}#kinds{grid-template-columns:repeat(4,minmax(0,1fr))}#kinds button:nth-child(3){grid-column:span 2}}
 
@@ -63,7 +63,7 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--ink);ou
  <section id="fx" aria-label="Effetto"><div id="kinds"></div><div id="ctl"><div id="sl"></div></div></section>
  <nav id="scenes" aria-label="Scene"></nav>
 </div>
-<div id="gate"><h1>L6 Live</h1><p id="say">Collega la L6 al telefono o al tablet con un cavo USB dati, accendila e tocca Collega. Serve il firmware L6 Extended 0.5.</p><button id="go">Collega</button><a href="../octo/index.html" style="color:var(--dim);font-size:17px">Vai a OCTO</a></div>
+<div id="gate"><h1>L6 Live</h1><p id="say">Collega la L6 al telefono o al tablet con un cavo USB dati, accendila e tocca Collega. Serve il firmware L6 Extended 0.5.</p><button id="go">Collega</button><a href="../octo/index.html#go" style="color:var(--dim);font-size:17px">Vai a OCTO</a></div>
 <script>
 'use strict';
 // L6 Live: telefono o tablet Android come display e telecomando della L6 con il firmware L6 Extended (dalla 0.5).
@@ -143,7 +143,7 @@ for(let p=0;p<4;p++){
   b.oncontextmenu=e=>e.preventDefault();$('pads').append(b)}
 ['A','B','C'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;
   b.onpointerdown=()=>{b.done=true;send(KEY,0,i,1)};b.onclick=()=>{if(!b.done)send(KEY,0,i,1);b.done=false};$('scenes').append(b)});
-{const b=document.createElement('button');b.id='lock';b.onclick=()=>{lock=!lock;draw()};$('scenes').append(b);const a=document.createElement('a');a.id='octo';a.href='../octo/index.html';a.textContent='OCTO';$('scenes').append(a)}
+{const b=document.createElement('button');b.id='lock';b.onclick=()=>{lock=!lock;draw()};$('scenes').append(b);const a=document.createElement('a');a.id='octo';a.href='../octo/index.html#go';a.textContent='OCTO';const box=document.createElement('div');box.id='pages';$('scenes').append(box);box.append(a);const o=a.cloneNode();o.id='orbite';o.href='../orbite/index.html#go';o.textContent='ORBITE';box.append(o)}
 const slot=()=>st&&(st.kind===1||st.kind===2)&&st.ours>>(st.kind-1)&1?st.kind-1:-1;
 let bars=[];
 function sliders(){
@@ -172,7 +172,7 @@ function draw(){
   set($('scene'),'textContent',st.scene<3?'ABC'[st.scene]:'–');set($('name'),'textContent',KINDS[kind]?KINDS[kind][0]:'');
   const n=st.pads.filter(x=>x===1).length;
   set($('more'),'textContent',!on?'Collegamento perso':st.rec?'REC':!st.card?'Senza microSD':lock?'Solo display':n?(n===1?'1 pad suona':n+' pad suonano'):'Pad fermi');$('more').classList.toggle('rec',!!st.rec||!on);
-  set($('bpm'),'textContent',st.ms?String(Math.round(60000/st.ms)):'–');
+  set($('bpm'),'textContent',st.ms>=200&&st.ms<=6000?String(Math.round(60000/st.ms)):'–');
   [...$('kinds').children].forEach((b,i)=>{b.classList.toggle('on',i===kind);b.setAttribute('aria-pressed',i===kind)});
   [...$('pads').children].forEach((b,p)=>{const f=pads[p],v=st.pads[p];b.classList.toggle('no',!f.has);b.classList.toggle('on',v===1);b.classList.toggle('wait',v===2);set(b,'disabled',!f.has);
     set(b.querySelector('.n'),'textContent',f.has?f.name:'vuoto');set(b.querySelector('.m'),'textContent',!f.has?'':v===2?'in pausa':!f.found?'manca il file':MODES[f.mode]||'');b.setAttribute('aria-pressed',v===1)});
@@ -187,7 +187,8 @@ async function awake(){try{if(navigator.wakeLock&&document.visibilityState==='vi
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')awake();else for(let p=0;p<4;p++)if(down[p]){down[p]=false;send(KEY,1,p,0)}});
 $('go').onclick=()=>{awake();if(matchMedia('(pointer:coarse)').matches&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});begin()};
 // Chi ha gia' dato il permesso non deve toccare Collega.
-if(navigator.permissions&&navigator.requestMIDIAccess)navigator.permissions.query({name:'midi',sysex:true}).then(p=>{if(p.state==='granted'){awake();begin()}}).catch(()=>{});
+if(location.hash==='#go'&&navigator.requestMIDIAccess){awake();begin()}
+else if(navigator.permissions&&navigator.requestMIDIAccess)navigator.permissions.query({name:'midi',sysex:true}).then(p=>{if(p.state==='granted'){awake();begin()}}).catch(()=>{});
 // Tutt'e due le pagine restano sul telefono, anche per quando manca la rete.
-if('serviceWorker' in navigator&&location.protocol==='https:')for(const d of ['live','octo'])navigator.serviceWorker.register('../'+d+'/sw.js',{scope:'../'+d+'/'}).catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')for(const d of ['live','octo','orbite'])navigator.serviceWorker.register('../'+d+'/sw.js',{scope:'../'+d+'/'}).catch(()=>{});
 </script></body></html>

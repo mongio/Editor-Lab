@@ -66,10 +66,10 @@ button{font:inherit;color:inherit;background:var(--key);border:1px solid var(--l
  <div id="tabs"></div><div id="knobs"></div><div id="voices"></div>
  <div id="play"><button id="hold"></button><button id="down" aria-label="Ottava giù">−</button><span id="oct"></span><button id="up" aria-label="Ottava su">+</button><button id="who"></button></div>
  <div id="keys"></div>
- <div id="demo"><span id="info"></span><a href="../live/index.html">L6 Live</a></div>
+ <div id="demo"><span id="info"></span><a href="../orbite/index.html#go">ORBITE</a><a href="../live/index.html#go">L6 Live</a></div>
 </div>
 <div id="list" hidden><header><button id="bankLess" aria-label="Banco precedente">‹</button><h2 id="bankName"></h2><button id="bankMore" aria-label="Banco seguente">›</button><button id="close">Chiudi</button></header><p><span id="hint"></span> <b id="news" role="status"></b></p><div id="slots"></div><footer><input id="title" maxlength="8" aria-label="Nome del suono" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="save">Salva…</button><button id="wipe">Svuota…</button><label>Canale MIDI <select id="channel"></select></label></footer></div>
-<div id="gate"><h1>L6 OCTO</h1><p id="say">Collega la L6 con un cavo USB dati, accendila e tocca Collega. Serve il firmware L6 Extended 0.9.</p><button id="go">Collega</button><a href="../live/index.html">Vai a L6 Live</a></div>
+<div id="gate"><h1>L6 OCTO</h1><p id="say">Collega la L6 con un cavo USB dati, accendila e tocca Collega. Serve il firmware L6 Extended 0.9.</p><button id="go">Collega</button><a href="../live/index.html#go">Vai a L6 Live</a></div>
 <script>
 'use strict';
 // L6 OCTO: telefono, tablet o computer come display di OCTO, il drone synth nel canale 6 (L6 Extended dalla 0.9).
@@ -191,7 +191,8 @@ async function awake(){try{if(navigator.wakeLock&&document.visibilityState==='vi
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')awake()});
 $('go').onclick=()=>{awake();if(matchMedia('(pointer:coarse)').matches&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});begin()};
 // Chi ha gia' dato il permesso non deve toccare Collega.
-if(navigator.permissions&&navigator.requestMIDIAccess)navigator.permissions.query({name:'midi',sysex:true}).then(p=>{if(p.state==='granted'){awake();begin()}}).catch(()=>{});
+if(location.hash==='#go'&&navigator.requestMIDIAccess){awake();begin()}
+else if(navigator.permissions&&navigator.requestMIDIAccess)navigator.permissions.query({name:'midi',sysex:true}).then(p=>{if(p.state==='granted'){awake();begin()}}).catch(()=>{});
 // Tutt'e due le pagine restano sul telefono, anche per quando manca la rete.
-if('serviceWorker' in navigator&&location.protocol==='https:')for(const d of ['live','octo'])navigator.serviceWorker.register('../'+d+'/sw.js',{scope:'../'+d+'/'}).catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')for(const d of ['live','octo','orbite'])navigator.serviceWorker.register('../'+d+'/sw.js',{scope:'../'+d+'/'}).catch(()=>{});
 </script></body></html>

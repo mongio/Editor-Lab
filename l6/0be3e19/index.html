@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L6 Extended 0.9 – Editor</title>
+<title>L6 Extended 0.11 – Editor</title>
 <!-- L6 Extended, editor per la Zoom L6. Autore: Mario (mongio), GPL-3.0-or-later. Non affiliato a ZOOM. -->
 <style>
 :root{--bg:#15171a;--panel:#1f2226;--panel2:#272b30;--line:#3a4048;--text:#e6e8eb;--dim:#a3aab3;--acc:#f0a030;--acc2:#4fb3d9;--ok:#5ec27a;--bad:#ee6a60}
@@ -56,6 +56,8 @@ body.off .live{opacity:.5}
 @media(max-width:900px){.pads{grid-template-columns:repeat(2,minmax(0,1fr))}.chans{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.fx{grid-template-columns:1fr}}
 @media(max-width:520px){.pads{grid-template-columns:1fr}.chans{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:12px}}
+.flts .ch button{width:100%;margin-bottom:8px}.flts.off .ch input{opacity:.6}#filterOn{min-width:96px}#filterOn.on{animation:lamp .8s steps(2,jump-none) infinite}@keyframes lamp{from{filter:none}to{filter:brightness(.72)}}@media(prefers-reduced-motion:reduce){#filterOn.on{animation:none}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body class="off">
@@ -63,8 +65,9 @@ body.off .live{opacity:.5}
   <h1>L6 <span>Extended</span> editor</h1>
   <button id="connect" class="go">Connetti</button>
   <span id="state" class="state" role="status">Non connesso</span>
-  <a class="live-go" href="../live/index.html" data-page="live" title="L6 Live: la pagina da usare dal vivo">LIVE!</a>
-  <a class="live-go" style="margin-left:0" href="../octo/index.html" data-page="octo" title="OCTO: il synth drone nel canale 6">OCTO</a>
+  <a class="live-go" href="../live/index.html#go" data-page="live" title="L6 Live: la pagina da usare dal vivo">LIVE!</a>
+  <a class="live-go" style="margin-left:0" href="../octo/index.html#go" data-page="octo" title="OCTO: il synth drone nel canale 6">OCTO</a>
+  <a class="live-go" style="margin-left:0" href="../orbite/index.html#go" data-page="orbite" title="ORBITE: il sequencer a sei giri">ORBITE</a>
 </header>
 <main>
 <section class="live">
@@ -109,11 +112,22 @@ body.off .live{opacity:.5}
   <div class="bar"><div class="seg" id="aux" role="group" aria-label="Modo AUX"><button data-v="0">Due mono</button><button data-v="1">Stereo</button></div></div>
   <div class="chans" id="chans"></div>
 </section>
+<section class="live" id="filterBox">
+  <h2>Filtro dei canali</h2>
+  <p id="filterText">Un filtro da DJ per ogni canale. Sul mixer <b>tieni premuto FREQ</b> per un secondo: la sua spia lampeggia finché i filtri sono accesi, in qualunque pagina. Nella pagina FREQ le sei manopole diventano i filtri (al centro niente, a sinistra toglie gli alti fino al silenzio, a destra toglie i bassi) e i tasti MUTE scelgono i canali che ce l'hanno.</p>
+  <div class="bar">
+    <button id="filterOn" aria-pressed="false">Spenti</button>
+    <label>Risonanza <select id="filterRing"><option value="0">Leggera</option><option value="1">Media</option><option value="2">Forte</option></select></label>
+    <label>Corsa della manopola <select id="filterTravel"><option value="0">Normale</option><option value="1">Rapida</option><option value="2">Scattante</option></select></label>
+  </div>
+  <div class="chans flts" id="flts"></div>
+</section>
 <section class="live">
   <h2>Opzioni</h2>
   <div class="opts">
     <div class="opt"><div>I pad seguono le scene<small>Spento: le scene cambiano solo il mixer, come nel firmware Zoom.</small></div><div class="seg" id="follow" role="group"><button data-v="1">Acceso</button><button data-v="0">Spento</button></div></div>
     <div class="opt"><div>Se un pad sta suonando quando cambi scena<small>Vale quando nella scena nuova quel pad ha un altro campione.</small></div><div class="seg" id="change" role="group"><button data-v="0">Si ferma</button><button data-v="1">Sfuma</button><button data-v="2">Sfuma e riparte</button></div></div>
+    <div class="opt" id="outOpt"><div>Comandi del mixer su MIDI OUT<small>Manopole, pad e cambi scena. Con No sul jack MIDI OUT non escono, così non suonano né cambiano suono al synth collegato. Al computer via USB arrivano sempre.</small></div><div class="seg" id="mixOut" role="group"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
   </div>
 </section>
 <section>
@@ -127,9 +141,9 @@ body.off .live{opacity:.5}
 'use strict';
 const $=id=>document.getElementById(id);
 // Dal computer si aprono le pagine nelle cartelle accanto all'editor, in rete quelle in rete.
-if(location.protocol==='file:')for(const x of document.querySelectorAll('a[data-page]'))x.href=x.dataset.page+'/index.html';
+if(location.protocol==='file:')for(const x of document.querySelectorAll('a[data-page]'))x.href=x.dataset.page+'/index.html#go';
 const OPEN=[0xf0,0x52,0,0,0x4d];
-const HELLO=0,STATUS=0x10,OPTION=0x11,READ=0x12,WRITE=0x13,FILES=0x14,PLAY=0x15,ALONE=0x16,AUX=0x17,CONVERT=0x18,EFX=0x19;
+const HELLO=0,STATUS=0x10,OPTION=0x11,READ=0x12,WRITE=0x13,FILES=0x14,PLAY=0x15,ALONE=0x16,AUX=0x17,CONVERT=0x18,EFX=0x19,FILTER=0x1d;
 const DIRS=['PAD1','PAD2','PAD3','PAD4','COMUNE'],ANYWHERE=127,TO_CONVERT=6;
 const FADES=[0,20,50,100,200,300,500,750,1000,1500,2000,2500,3000,4000,5000];
 const MODES=['One-shot','Loop','Hold','Pausa'];
@@ -146,7 +160,7 @@ function unpack(b){const o=[];for(let i=0;i<b.length;i+=8){const h=b[i];for(let 
 const letters=b=>{let s='';for(let i=0;i+1<b.length;i+=2)s+=String.fromCharCode(b[i]|b[i+1]<<8);return s};
 const bytes=s=>[...Array(s.length).keys()].flatMap(i=>[s.charCodeAt(i)&255,s.charCodeAt(i)>>8]);
 const wide=v=>[v&127,v>>7&127];
-function send(command,...data){if(!output)return;const m=[...OPEN,command,...data,0xf7];try{output.send(m);if(command!==STATUS)log('→',m)}catch(e){say('Errore MIDI: '+e.message,'bad')}}
+function send(command,...data){if(!output)return;const m=[...OPEN,command,...data,0xf7];try{output.send(m);if(command!==STATUS&&(command!==FILTER||data.length))log('→',m)}catch(e){say('Errore MIDI: '+e.message,'bad')}}
 
 // ---------------------------------------------------------------- collegamento
 async function connect(){
@@ -193,6 +207,7 @@ function poll(){
   if(alive&&Date.now()-alive>3000){off('La L6 non risponde più. È accesa e collegata?');return}
   // Con TAP il tempo cambia sul mixer.
   if(alive&&st&&oursNow()>=0&&(poll.fx=(poll.fx||0)+1)%3===0&&Date.now()-fxBusy>900)send(EFX);
+  if(alive&&hasFilter&&(poll.fl=(poll.fl||0)+1)%2===0)send(FILTER);
   alive?send(STATUS):poll.n=(poll.n||0)+1;
   if(!alive&&poll.n===3&&!byHand)return void seek();
   if(!alive&&poll.n%4===0){send(HELLO);if(poll.n>=8)say(MUTE,'bad')}
@@ -203,11 +218,11 @@ function got(m){
   if(sdWait&&m[0]===0xf0&&m[1]===0x52){if(m[4]===0&&m[5]===9)sdWait('ok');else if(m[4]===0x31&&m[5]===0x10)sdWait('no')}
   if(!OPEN.every((b,i)=>m[i]===b))return;
   const c=m[5],b=m.slice(6,-1);alive=Date.now();
-  if(c!==STATUS)log('←',m);
+  if(c!==STATUS&&c!==FILTER)log('←',m);
   if(c===HELLO){
     if(b[1]!==0x0b)return off('Questo editor è per la L6, non per la L6max.');
     if(b[0]!==3)return off(`Sul mixer c\u2019è L6 Extended ${b[2]}.${b[3]}: questo editor vuole la 0.3 o più recente.`);
-    if(sdUntil)sdUntil=0;document.body.classList.remove('off');say(`Collegata, L6 Extended ${b[2]}.${b[3]}`,'ok');poll.n=0;reload();send(EFX);send(STATUS);
+    if(sdUntil)sdUntil=0;document.body.classList.remove('off');say(`Collegata, L6 Extended ${b[2]}.${b[3]}`,'ok');poll.n=0;fl=null;hasFilter=b[2]>0||b[3]>=10;reload();send(EFX);send(STATUS);if(hasFilter)send(FILTER);
   }else if(c===STATUS){
     const was=st;
     st={stereo:b[0],on:b[1],change:b[2],alone:b[3],scene:b[4],saved:b[5],card:b[6]&1,rec:b[6]>>1&1,missing:b[7],pads:b.slice(8,12),alones:b.slice(12,15),aux:[...Array(6).keys()].map(i=>b.slice(15+3*i,18+3*i)),kind:b[33],ours:b[34],mark:b.length>40?b[39]|b[40]<<7:0};
@@ -233,6 +248,8 @@ function got(m){
     if(n===0)partial=[];
     if(n<count){partial[n]=b.length>4?{dir:b[4],name:letters(unpack(b.slice(5)))}:null;if(n+1<count){if(n%4===3)send(FILES,...wide(n+1));return}}
     files=partial.filter(Boolean);draw();
+  }else if(c===FILTER){
+    gotFilter(b);
   }else if(c===EFX){
     fx={modes:b.slice(2,4),values:[0,1].map(s=>[...Array(8).keys()].map(i=>b[4+16*s+2*i]|b[5+16*s+2*i]<<7))};if(st){st.kind=b[0];st.ours=b[1]}draw();
   }else if(c===CONVERT&&converting){
@@ -268,7 +285,7 @@ function write(sc,p,s){
   },250);
 }
 const db=v=>v===0?'−∞ dB':(v>49?'+':v<49?'−':'')+Math.abs(v-49)+' dB';
-const bpm=ms=>{const b=60000/ms;return ms<150?'':' · '+(b<100?b.toFixed(1).replace('.',','):Math.round(b))+' BPM'};
+const bpm=ms=>{const b=60000/ms;return b<10||b>300?'':' · '+(b<100?b.toFixed(1).replace('.',','):Math.round(b))+' BPM'};
 const time=ms=>ms<1000?ms+' ms':(ms/1000).toFixed(1).replace('.',',')+' s';
 const step=ms=>{let i=FADES.findIndex(f=>f>=ms);return i<0?FADES.length-1:i};
 
@@ -294,6 +311,42 @@ for(let p=0;p<4;p++){
 const chans=['1','2','3','4','5','6'].map((n,i)=>{const el=document.createElement('div');el.className='ch';el.innerHTML=`<b>${n}</b><div><span></span><span></span></div><input class="a" type="range" min="0" max="127" aria-label="Canale ${n}, primo valore AUX"><div><span></span><span></span></div><input class="b" type="range" min="0" max="127" aria-label="Canale ${n}, secondo valore AUX">`;$('chans').append(el);
   const c={el,t:el.querySelectorAll('span'),a:el.querySelector('.a'),b:el.querySelector('.b'),busy:0};
   c.a.oninput=()=>{c.busy=Date.now();send(AUX,i,0,+c.a.value);draw()};c.b.oninput=()=>{c.busy=Date.now();send(AUX,i,1,+c.b.value);draw()};return c});
+// ---------------------------------------------------------------- filtri (dalla 0.10)
+let fl=null,hasFilter=true,flBusy=0;const flWait={};
+const flts=['1','2','3','4','5','6'].map((n,i)=>{const el=document.createElement('div');el.className='ch';
+  el.innerHTML=`<b>${n}</b><button aria-pressed="false" aria-label="Filtro sul canale ${n}">Filtro</button><div><span>Taglio</span><span></span></div><input type="range" min="0" max="127" value="64" aria-label="Filtro del canale ${n}" title="Doppio clic: al centro">`;$('flts').append(el);
+  const c={el,use:el.querySelector('button'),out:el.querySelectorAll('span')[1],at:el.querySelector('input')};
+  const put=(at,used)=>{if(!fl)return;fl.k[i]=[at,used];flBusy=Date.now();flWait[i]||=setTimeout(()=>{delete flWait[i];if(fl)send(FILTER,1,i,...fl.k[i])},40);draw()};
+  c.use.onclick=()=>fl&&put(fl.k[i][0],fl.k[i][1]?0:1);
+  c.at.oninput=()=>{const v=+c.at.value;put(Math.abs(v-64)<3?64:v,fl?fl.k[i][1]:0)};
+  c.at.onchange=()=>{if(fl)c.at.value=fl.k[i][0]};
+  c.at.ondblclick=()=>{c.at.value=64;put(64,fl?fl.k[i][1]:0)};return c});
+function gotFilter(b){
+  if(Date.now()-flBusy<700)return;
+  fl={on:b[0],ring:b[1],travel:b[2],out:b[3],k:[...Array(6).keys()].map(i=>[b[4+2*i],b[5+2*i]])};draw();
+}
+function hertz(v){
+  if(v===0)return 'chiuso';if(v===64)return 'aperto';
+  let w=v>64?(v-64)/63:(64-v)/64;const t=fl?fl.travel:0;w=t===2?Math.sqrt(w):t===1?(w+Math.sqrt(w))/2:w;
+  const hz=v>64?20*2**(w*9.23):20000*2**(w*-9.4);
+  return (v>64?'HP ':'LP ')+(hz<999.5?Math.round(hz)+' Hz':(hz/1000).toFixed(hz<9950?1:0).replace('.',',')+' kHz');
+}
+const flSet=(what,...data)=>{if(!fl)return;Object.assign(fl,what);flBusy=Date.now();send(FILTER,...data);draw()};
+$('filterOn').onclick=()=>fl&&flSet({on:fl.on?0:1},0,fl.on?0:1);
+$('filterRing').onchange=()=>fl&&flSet({ring:+$('filterRing').value},2,+$('filterRing').value,fl.travel);
+$('filterTravel').onchange=()=>fl&&flSet({travel:+$('filterTravel').value},2,fl.ring,+$('filterTravel').value);
+$('mixOut').onclick=e=>{const b=e.target.closest('button');if(b)flSet({out:+b.dataset.v},3,+b.dataset.v)};
+function drawFilter(live){
+  $('filterBox').hidden=$('outOpt').hidden=!hasFilter;
+  const on=!!(live&&fl);
+  for(const id of ['filterOn','filterRing','filterTravel'])$(id).disabled=!on;
+  $('filterOn').classList.toggle('on',on&&!!fl.on);$('filterOn').setAttribute('aria-pressed',on&&!!fl.on);set($('filterOn'),'textContent',on&&fl.on?'Accesi':'Spenti');
+  $('flts').classList.toggle('off',!on||!fl.on);
+  if(on){set($('filterRing'),'value',String(fl.ring));set($('filterTravel'),'value',String(fl.travel))}
+  for(const b of $('mixOut').children){const is=on&&+b.dataset.v===fl.out;b.classList.toggle('on',is);b.setAttribute('aria-pressed',is);b.disabled=!on}
+  flts.forEach((c,i)=>{const [at,used]=on?fl.k[i]:[64,0];c.use.disabled=c.at.disabled=!on;c.use.classList.toggle('on',!!used);c.use.setAttribute('aria-pressed',!!used);
+    if(document.activeElement!==c.at||Date.now()-flBusy>700)set(c.at,'value',String(at));set(c.out,'textContent',on?hertz(at):'—')});
+}
 // ---------------------------------------------------------------- effetti
 let fx=null,fxBusy=0;const fxWait={};
 const KINDS=[['Hall',0,0],['Room',1,0],['TIMELAG',1,1],['Spring',2,0],['SCIA',2,1],['Delay',3,0],['Echo',4,0]];
@@ -369,7 +422,7 @@ function draw(){
   if(box.dataset.n!==String(want.length)){box.dataset.n=want.length;box.replaceChildren(...want.map(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>send(ALONE,scene,v);return b}))}
   const seg=(id,v)=>{for(const b of $(id).children){const on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=!live||st.rec&&id==='aux'}};
   seg('alone',alone);seg('aux',live?st.stereo:-1);seg('follow',live?st.on:-1);seg('change',live?st.change:-1);
-  drawFx(live);drawSd(live);
+  drawFx(live);drawSd(live);drawFilter(live);
   $('copyTo').disabled=!free;for(const o of $('copyTo').options)o.disabled=o.value===String(scene);
   chans.forEach((c,i)=>{
     const [a,b,m]=live?st.aux[i]:[0,0,0],hot=Date.now()-c.busy<900,ster=live&&st.stereo;
@@ -445,6 +498,8 @@ $('drop').ondragleave=()=>$('drop').classList.remove('over');
 $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');take(e.dataTransfer.files)};
 if(window.showDirectoryPicker){$('folder').hidden=false;$('folder').onclick=async()=>{try{folder=await showDirectoryPicker({mode:'readwrite'});$('where').textContent='Salvo nella cartella '+folder.name+'.'}catch(e){if(e.name!=='AbortError')$('where').textContent='Non posso scrivere lì: '+e.message}}}
 $('connect').onclick=connect;
+// Chi ha gia' dato il permesso non deve premere Connetti.
+if(navigator.permissions&&navigator.requestMIDIAccess)navigator.permissions.query({name:'midi',sysex:true}).then(p=>{if(p.state==='granted')connect()}).catch(()=>{});
 $('inPort').onchange=$('outPort').onchange=()=>{byHand=true;ports();alive=0;hello()};
 $('copyLog').onclick=()=>navigator.clipboard.writeText($('log').textContent);
 draw();

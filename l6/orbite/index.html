@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0b0d"><title>L6 ORBITE</title>
+<!-- L6 ORBITE: telefono, tablet o computer come display del sequencer (L6 Extended dalla 0.11). Autore: Mario (mongio), GPL-3.0-or-later. Non affiliato a ZOOM. -->
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png">
+<style>
+:root{--bg:#0a0b0d;--key:#1c1d21;--line:#3a3c43;--ink:#f4f2ec;--dim:#a8abb3;--beat:#ffb31a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+button,select{font:inherit;color:inherit;background:var(--key);border:1px solid var(--line);border-radius:10px;cursor:pointer;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
+#app{position:fixed;inset:0;display:grid;gap:8px;padding:8px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));grid-template:"top" 50px "sky" minmax(0,1fr) "pages" 100px "knobs" 84px "mutes" 48px/minmax(0,1fr)}
+#top{grid-area:top;display:grid;grid-template-columns:76px minmax(0,1fr) repeat(3,40px);gap:6px}
+#top button{font-weight:700;font-size:15px}#play.on{background:var(--beat);border-color:var(--beat);color:#0a0b0d}
+#top .on.sky{background:var(--ink);color:#0a0b0d}
+#sky{grid-area:sky;position:relative;min-height:0}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#pages{grid-area:pages;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:6px}
+#pages button{font-size:15px;font-weight:700;line-height:1.15}#pages small{display:block;font-size:12px;font-weight:500;color:var(--dim)}
+#pages .on{background:var(--ink);color:#0a0b0d;border-color:var(--ink)}#pages .on small{color:#4b4d53}
+
+#knobs,#mutes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#knobs{grid-area:knobs}#mutes{grid-area:mutes}
+.k{display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;min-width:0;border-radius:10px;background:none;border:0}
+.k svg{width:100%;flex:1 1 0;min-height:0}.k circle{fill:#2b2d33}.k circle.body{fill:#1c1d21;stroke:#3a3c43}
+.k span{font-size:13px;height:18px;line-height:18px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--dim)}.k.hot span{color:var(--ink)}
+#mutes button{font-size:18px;font-weight:700;border:2px solid var(--c);color:var(--c);touch-action:none}#mutes .on{background:var(--c);color:#0a0b0d}#mutes .hold{background:var(--ink);border-color:var(--ink);color:#0a0b0d}
+@media(orientation:landscape){#app{grid-template:"sky top" 46px "sky pages" minmax(84px,1fr) "sky knobs" minmax(76px,1fr) "sky mutes" 46px/minmax(0,.8fr) minmax(0,1fr)}}
+@media(min-width:760px) and (min-height:600px){#app{gap:12px;padding:14px}#pages button{font-size:19px}#pages small{font-size:14px}.k span{font-size:17px;height:24px;line-height:24px}#top button{font-size:18px}}
+@media(min-width:760px) and (min-height:600px) and (orientation:portrait){#app{grid-template-rows:60px minmax(0,1fr) 130px 130px 64px}}
+#gate{position:fixed;inset:0;background:var(--bg);overflow:auto;touch-action:pan-y}#gate>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px;padding:24px;max-width:540px;margin:auto}
+#gate[hidden]{display:none}h1{font-size:40px;line-height:1;margin:0}#gate p{margin:0;font-size:17px;line-height:1.42;color:#c9cbd1}#gate b{color:var(--ink)}
+#go{background:var(--beat);color:#0a0b0d;border:0;font-size:22px;font-weight:700;padding:16px 30px}
+#more{border:1px dashed #6a6d76}
+#set{position:fixed;inset:0;background:var(--bg);overflow:auto;touch-action:pan-y;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}#set[hidden]{display:none}#set>div{max-width:560px;margin:auto;display:grid;gap:14px}
+#set h2{margin:0;font-size:26px;display:flex;justify-content:space-between;align-items:center}#set h2 button{font-size:17px;padding:12px 20px}
+#set label{display:grid;grid-template-columns:1fr minmax(0,1.3fr);gap:12px;align-items:center;font-size:17px}#set select{height:50px;padding:0 12px;font-size:17px;width:100%;min-width:0}
+#set p{margin:0;font-size:15px;line-height:1.45;color:#c9cbd1}nav{display:flex;flex-wrap:wrap;gap:8px}nav a,#gate a{color:var(--ink);background:var(--key);border:1px solid var(--line);border-radius:10px;padding:13px 18px;font-size:16px;font-weight:600;text-decoration:none}
+#gate .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#try{font-size:17px;padding:16px 20px;font-weight:600}#gate p.bad{color:var(--ink);border-left:4px solid var(--beat);padding-left:12px}#go:disabled{opacity:.5}
+.lost #sky,.lost #pages,.lost #knobs,.lost #mutes{opacity:.35;pointer-events:none}
+</style></head><body>
+<div id="app">
+ <div id="top"><button id="play">FERMA</button><button id="tap">TAP: insieme</button><button class="sky">A</button><button class="sky">B</button><button class="sky">C</button></div>
+ <div id="sky"><canvas id="cv" role="img" aria-label="Sei orbite: ogni punto suona quando passa in alto"></canvas></div>
+ <div id="pages"></div><div id="knobs"></div><div id="mutes"></div>
+</div>
+<div id="set" hidden><div><h2>Opzioni <button id="done">Chiudi</button></h2>
+ <label>Scala <select id="scale"></select></label><label>Tonica <select id="tonic"></select></label>
+ <label>Le note vanno a <select id="out"><option value="3">OCTO e MIDI OUT</option><option value="1">OCTO</option><option value="2">MIDI OUT</option><option value="0">nessuno</option></select></label>
+ <label>Canale MIDI <select id="channel"></select></label>
+ <p id="info"></p><p>OCTO suona al posto dell’ingresso del canale 6. Se ti serve quell’ingresso, manda le note solo a MIDI OUT. Le scale fuori dal piano valgono per OCTO: il MIDI OUT manda la nota normale più vicina.</p>
+ <nav><a href="../octo/index.html#go">OCTO</a><a href="../live/index.html#go">L6 Live</a></nav></div></div>
+<div id="gate"><div><h1>L6 ORBITE</h1>
+ <p id="say">Collega la L6 con un cavo USB dati, accendila e tocca Collega. Serve il firmware L6 Extended 0.11.</p>
+ <div class="row"><button id="go">Collega</button><button id="try">Prova senza mixer</button></div>
+ <p>Sei giri di nastro, uno per manopola. Quando la luce passa <b>in alto</b> succede qualcosa: una nota, un pad, un canale che si apre.</p>
+ <div class="row"><a href="../octo/index.html#go">OCTO</a><a href="../live/index.html#go">L6 Live</a></div></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),N=6,TAU=Math.PI*2;
+const COL=['#ff7a59','#ffd23f','#4fd08b','#5cb8ff','#c79bff','#ff8fc0'];
+const DOES=['Nota','Pad','Canale','Filtro','Lancio EFX'];
+// Gradi in semitoni, anche con la virgola; l'ultimo numero e' dopo quanto la scala ricomincia (12 = ottava).
+const SCALES={
+ 'Cinque note':{'Penta minore':[0,3,5,7,10],'Penta maggiore':[0,2,4,7,9],'Hirajoshi':[0,2,3,7,8],'In sen':[0,1,5,7,10],'Iwato':[0,1,5,6,10]},
+ 'Modi':{'Maggiore':[0,2,4,5,7,9,11],'Dorica':[0,2,3,5,7,9,10],'Frigia':[0,1,3,5,7,8,10],'Lidia':[0,2,4,6,7,9,11],'Misolidia':[0,2,4,5,7,9,10],'Minore':[0,2,3,5,7,8,10],'Locria':[0,1,3,5,6,8,10]},
+ 'Tese':{'Blues':[0,3,5,6,7,10],'Minore armonica':[0,2,3,5,7,8,11],'Frigia dom.':[0,1,4,5,7,8,10],'Ungherese':[0,2,3,6,7,8,11],'Enigmatica':[0,1,4,6,8,10,11],'Prometeo':[0,2,4,6,9,10],'Tritono':[0,1,4,6,7,10],'Ottofonica':[0,1,3,4,6,7,9,10],'Toni interi':[0,2,4,6,8,10],'Cromatica':[0,1,2,3,4,5,6,7,8,9,10,11]},
+ 'Fuori dal piano':{'Slendro':[0,2.4,4.8,7.2,9.6],'Pelog':[0,1.2,2.7,5.4,6.7,7.9,9.5],'Rast':[0,2,3.5,5,7,9,10.5],'Bayati':[0,1.5,3,5,7,8,10],'Quarti di tono':[...Array(24).keys()].map(n=>n/2),'Bohlen-Pierce':[...Array(13).keys()].map(n=>n*19.02/13),'Armonici':null,'Senza note':[...Array(120).keys()].map(n=>n/10)}};
+const PERIOD={'Bohlen-Pierce':19.02};
+const DEGREES=Object.assign({},...Object.values(SCALES));
+const NAMES=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const comma=(v,d)=>v.toFixed(d).replace('.',',');
+const secs=s=>s<9.95?comma(s,1)+' s':Math.round(s)+' s';
+
+// ---------------------------------------------------------------- le orbite
+// speed: -63…63, al centro ferma. L'ultimo quarto di giro e' un quarto di secondo, il primo un minuto.
+const hz=v=>v===0?0:Math.sign(v)*4*2**((Math.abs(v)-63)/62*7.9);
+const near=s=>Math.round(63+62*Math.log2(1/s/4)/7.9);
+const mk=(period,does,value,len,hits,luck,pull,at,on=1)=>({speed:near(period),does,value,len,hits,luck,pull,at,on,held:0,flash:0,passed:0});
+const FIRST=()=>[mk(7.1,0,10,70,1,0,0,.86),mk(11.3,0,26,62,2,0,0,.40),mk(5.3,0,42,48,1,20,0,.55),mk(9.7,1,0,40,3,10,0,.1),mk(17.9,2,70,78,1,0,0,.80),mk(23,4,80,66,1,0,0,.3)];
+const SKIES=[FIRST(),
+ [mk(1.9,0,6,40,1,0,35,.1),mk(2.03,0,16,36,1,0,35,.3),mk(2.11,0,30,30,1,0,35,.5),mk(1.83,0,46,30,1,0,35,.7),mk(1.97,1,32,25,2,30,25,.9),mk(2.2,0,58,60,1,0,35,.6)],
+ [mk(31,2,90,95,2,0,-30,.9),mk(-1,3,80,85,3,30,-30,.2),mk(13,0,2,100,1,0,-40,.6),mk(.6,1,96,12,1,85,0,.4),mk(41,2,90,100,3,0,-30,.7),mk(3.1,0,60,20,5,70,0,.1)]];
+SKIES[2][1].speed=-near(19);
+let o=SKIES[0],playing=true,page=0,sky=0,scale='Penta minore',tonic=9,out=3,channel=1,shown=null;
+const angle=x=>{x%=1;return x<0?x+1:x};
+/** Un passo: ognuno va al suo passo e tira o spinge verso gli altri accesi (Kuramoto). */
+function advance(dt){
+  const push=o.map((a,i)=>{
+    if(!a.pull||!a.on)return 0;let s=0,n=0;
+    o.forEach((b,j)=>{if(j!==i&&b.on){s+=Math.sin(TAU*(b.at-a.at));n++}});
+    return n?a.pull/50*Math.max(.06,Math.abs(hz(a.speed)))*1.1*s/n:0});
+  o.forEach((a,i)=>{if(a.held)return;if(a.on)move(i,a.at+(hz(a.speed)+push[i])*dt);else a.at=angle(a.at+hz(a.speed)*dt)});
+}
+/** Porta il punto fino a to (anche oltre 0 e 1) e fa suonare ogni tacca attraversata. */
+function move(i,to){
+  const a=o[i],from=a.at,h=a.hits;
+  const cells=x=>Math.floor(x*h+1e-9);
+  if(cells(from)!==cells(to)&&a.on)fire(i);
+  a.at=angle(to);
+}
+function fire(i){
+  const a=o[i];if(Math.random()*140<a.luck)return;
+  a.flash=1;
+  let v=a.value;if(Math.random()*100<a.luck)v=clamp(v+Math.round((Math.random()-.5)*a.luck*.5),0,127);
+  sound(i,a.does,v,length(a));
+}
+const length=a=>.05*2**(a.len/127*9);           // 50 ms - 25 s
+function pitch(v){
+  const g=DEGREES[scale];if(!g)return 24+tonic+12*Math.log2(1+Math.round(v/127*31)); // le armoniche
+  const p=PERIOD[scale]||12,d=Math.round(v/127*60/p*g.length);return 24+tonic+p*Math.floor(d/g.length)+g[d%g.length]}
+/** Il nome piu' vicino e di quanti centesimi si scosta. */
+const noteName=m=>{const n=Math.round(m),c=Math.round((m-n)*100);return NAMES[n%12]+(Math.floor(n/12)-1)+(c?(c>0?'+':'−')+Math.abs(c):'')};
+
+// ---------------------------------------------------------------- pagine: i tasti del mixer
+const PAGES=[
+ {key:'PAN',name:'giro',f:'speed',min:-63,max:63,say:a=>a.speed===0?'fermo':(a.speed<0?'−':'')+secs(1/Math.abs(hz(a.speed))),long:a=>a.speed===0?'fermo':(a.speed<0?'all’indietro, ':'')+'un giro in '+secs(1/Math.abs(hz(a.speed)))},
+ {key:'EFX',name:'cosa fa',f:'does',min:0,max:4,slow:12,say:a=>DOES[a.does].split(' ')[0],long:a=>['suona una nota','fa partire un pad','apre il canale','muove il filtro','lancia il canale nell’effetto'][a.does]},
+ {key:'AUX 1',name:'nota o quanto',f:'value',min:0,max:127,say:a=>a.does===0?noteName(pitch(a.value)):a.does===1?'Pad '+(1+(a.value>>5)):Math.round(a.value/1.27)+' %',long:a=>a.does===0?noteName(pitch(a.value)):a.does===1?'pad '+(1+(a.value>>5)):Math.round(a.value/1.27)+' %'},
+ {key:'AUX 2',name:'durata',f:'len',min:0,max:127,say:a=>secs(length(a)),long:a=>'dura '+secs(length(a))},
+ {key:'HIGH',name:'colpi',f:'hits',min:1,max:9,slow:9,say:a=>String(a.hits),long:a=>a.hits===1?'un colpo a giro':a.hits+' colpi a giro'},
+ {key:'MID',name:'caso',f:'luck',min:0,max:100,say:a=>a.luck+' %',long:a=>a.luck===0?'sempre uguale':'caso '+a.luck+' %'},
+ {key:'LOW',name:'attrazione',f:'pull',min:-50,max:50,say:a=>a.pull>0?'+'+2*a.pull:a.pull<0?'−'+-2*a.pull:'0',long:a=>a.pull===0?'gira per conto suo':a.pull>0?'si lascia attirare, '+2*a.pull:'scappa dagli altri, '+-2*a.pull}];
+PAGES.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML=`${p.key}<small>${p.name}</small>`;b.onclick=()=>{page=i;pageAt=performance.now();tell(7,i+1);shown=null;ui()};$('pages').append(b);p.b=b});
+const more=document.createElement('button');more.id='more';more.innerHTML='Opzioni<small></small>';more.onclick=()=>{$('set').hidden=false;ui()};$('pages').append(more);$('done').onclick=()=>{$('set').hidden=true};
+for(const k in SCALES){const g=document.createElement('optgroup');g.label=k;for(const n in SCALES[k])g.append(new Option(n));$('scale').append(g)}
+NAMES.forEach((n,i)=>$('tonic').add(new Option(n,i)));$('channel').add(new Option('uno per giro',0));for(let c=1;c<=16;c++)$('channel').add(new Option(c,c));
+const ORDER=Object.keys(DEGREES);
+$('scale').onchange=()=>{scale=$('scale').value;tell(6,0,ORDER.indexOf(scale));ui()};$('out').onchange=()=>{out=+$('out').value;tell(6,1,out)};$('channel').onchange=()=>{channel=+$('channel').value;tell(6,2,channel)};$('tonic').onchange=()=>{tonic=+$('tonic').value;tell(6,3,tonic);ui()};
+// Nove luci per manopola, come sul mixer: da in basso a sinistra a in basso a destra, quella di mezzo in alto.
+const spot=n=>{const t=(-135+n*33.75)*Math.PI/180;return[36+26*Math.sin(t),36-26*Math.cos(t)]};
+const knobs=[...Array(N).keys()].map(i=>{
+  const el=document.createElement('div');el.className='k';el.tabIndex=0;el.setAttribute('role','slider');
+  el.innerHTML=`<svg viewBox="4 4 64 58"><circle class="body" cx="36" cy="36" r="16"/>${[...Array(9).keys()].map(n=>{const [x,y]=spot(n);return`<circle cx="${x}" cy="${y}" r="4.4"/>`}).join('')}</svg><span></span>`;
+  $('knobs').append(el);const k={el,led:[...el.querySelectorAll('circle:not(.body)')],t:el.querySelector('span')};
+  let y=null,rest=0;
+  const turn=d=>{const p=PAGES[page],a=o[i];let v=a[p.f]+d;if(p.min<0&&a[p.f]*v<0)v=0;a[p.f]=clamp(v,p.min,p.max);put(i,p.f);shown={i,t:performance.now()};ui()};
+  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);y=e.clientY-e.clientX;rest=0;el.classList.add('hot');shown={i,t:performance.now()}};
+  el.onpointermove=e=>{if(y===null)return;const now=e.clientY-e.clientX;rest+=y-now;y=now;const s=PAGES[page].slow||1.6,n=Math.trunc(rest/s);if(n){rest-=n*s;turn(n)}};
+  el.onpointerup=el.onpointercancel=()=>{y=null;el.classList.remove('hot')};
+  el.onwheel=e=>{e.preventDefault();turn(e.deltaY<0?1:-1)};
+  el.onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();turn(d)}};
+  return k});
+const mutes=[...Array(N).keys()].map(i=>{
+  const b=document.createElement('button');b.textContent=i+1;b.style.setProperty('--c',COL[i]);b.setAttribute('aria-label',`Orbita ${i+1}: tocca per accendere o spegnere, tieni premuto per fermarla`);$('mutes').append(b);
+  let t=0,held=false;
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=false;t=setTimeout(()=>{held=true;grab(i,1);ui()},300)};
+  b.onpointerup=()=>{clearTimeout(t);if(held)grab(i,0);else{o[i].on^=1;put(i,'on');if(!o[i].on)hush(i)}ui()};
+  b.onpointercancel=()=>{clearTimeout(t);if(held)grab(i,0);ui()};
+  b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();o[i].on^=1;put(i,'on');ui()}};
+  return b});
+$('play').onclick=()=>{playing=!playing;playAt=performance.now();tell(0,playing?1:0);if(!playing)for(let i=0;i<N;i++)hush(i);ui()};
+$('tap').onclick=()=>{tell(3);o.forEach((a,i)=>{a.at=0;if(a.on&&(a.speed>=0||!playing))fire(i)})};
+document.querySelectorAll('button.sky').forEach((b,n)=>b.onclick=()=>{for(let i=0;i<N;i++)hush(i);sky=n;skyAt=performance.now();tell(2,n);o=SKIES[n];shown=null;ui()});
+function ui(){
+  more.lastChild.textContent=scale;for(const [k,v] of [['scale',scale],['tonic',tonic],['out',out],['channel',channel]])if(document.activeElement!==$(k))$(k).value=v;
+  $('info').textContent=!linked?'Prova senza mixer: suona il telefono.':octo===1?'OCTO è acceso'+(cpu?`, processore ${cpu} %.`:'.'):octo===2?'OCTO si è spento da solo: processore pieno.':'OCTO è spento. Si accende con SUONA, se le note vanno a lui.';
+  $('play').textContent=playing?'FERMA':'SUONA';$('play').classList.toggle('on',playing);
+  document.querySelectorAll('button.sky').forEach((b,n)=>b.classList.toggle('on',n===sky));
+  PAGES.forEach((p,i)=>{p.b.classList.toggle('on',i===page);p.b.setAttribute('aria-pressed',i===page)});
+  knobs.forEach((k,i)=>{const p=PAGES[page],a=o[i];k.t.textContent=p.say(a);k.el.setAttribute('aria-label',`${i+1}, ${p.name}`);k.el.setAttribute('aria-valuetext',p.long(a));k.el.setAttribute('aria-valuenow',a[p.f])});
+  mutes.forEach((b,i)=>{b.classList.toggle('on',!!o[i].on);b.classList.toggle('hold',!!o[i].held);b.setAttribute('aria-pressed',!!o[i].on)});
+}
+/** Le nove luci: nella pagina del giro la luce che corre, nelle altre il valore. */
+function lights(i){
+  const a=o[i],p=PAGES[page],l=Array(9).fill(0);
+  if(page===0){if(a.on||a.held){for(let h=0;h<a.hits;h++)l[Math.round(angle(h/a.hits+.5)*8)]=.25;l[Math.round(angle(a.at+.5)*8)]=1}}
+  else if(p.f==='does'||p.f==='hits'){const n=a[p.f]-p.min;p.f==='does'?l[n*2]=1:l.fill(1,0,n+1)}
+  else if(p.min<0){const n=Math.round(a[p.f]/p.max*4);for(let k=Math.min(0,n);k<=Math.max(0,n);k++)l[4+k]=1}
+  else l.fill(1,0,1+Math.round(a[p.f]/p.max*8));
+  if(!a.on&&page)return l.map(x=>x*.35);
+  return l;
+}
+
+// ---------------------------------------------------------------- il disegno
+const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,R=[];
+function size(){const r=$('sky').getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);const m=Math.min(W/2,H/2)-20;R=[...Array(N).keys()].map(i=>m*(.36+.64*i/5))}
+addEventListener('resize',size);
+function draw(){
+  g.clearRect(0,0,W,H);const x=W/2,y=H/2;
+  g.strokeStyle='#5a5d66';g.lineWidth=1;g.beginPath();g.moveTo(x,y-R[0]+12);g.lineTo(x,y-R[5]-12);g.stroke();
+  o.forEach((a,i)=>{
+    const live=a.on?1:.28,r=R[i];g.globalAlpha=live;
+    g.strokeStyle=COL[i];g.lineWidth=1+a.flash*5;g.globalAlpha=live*(.4+a.flash*.6);g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();
+    g.globalAlpha=live*.9;g.fillStyle=COL[i];for(let h=0;h<a.hits;h++){const t=-h/a.hits*TAU-TAU/4;g.beginPath();g.arc(x+r*Math.cos(t),y+r*Math.sin(t),2.5,0,TAU);g.fill()}
+    const t=a.at*TAU-TAU/4,px=x+r*Math.cos(t),py=y+r*Math.sin(t),big=Math.max(8,R[5]*.052)+a.flash*7;
+    g.globalAlpha=live;g.beginPath();g.arc(px,py,big,0,TAU);g.fill();
+    if(a.held){g.strokeStyle='#f4f2ec';g.lineWidth=3;g.beginPath();g.arc(px,py,big+5,0,TAU);g.stroke()}
+    a.flash*=.9;if(a.flash<.01)a.flash=0;
+  });
+  g.globalAlpha=1;
+  if(shown&&performance.now()-shown.t<1800){
+    const a=o[shown.i],w=R[0]*1.45,s=PAGES[page].say(a);let f=R[0]*.62;g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle=COL[shown.i];do{g.font=`700 ${f}px Inter,Roboto,"Helvetica Neue",Arial,sans-serif`;f-=1}while(g.measureText(s).width>w&&f>10);g.fillText(s,x,y);
+  }
+  knobs.forEach((k,i)=>{const l=lights(i);k.led.forEach((c,n)=>{const want=l[n]?COL[i]:'#2b2d33';if(c.style.fill!==want)c.style.fill=want;c.style.opacity=l[n]&&l[n]<1?.45:1})});
+  requestAnimationFrame(draw);
+}
+// Un dito sul punto: lo tieni fermo, lo giri a mano come un nastro.
+const fingers=new Map();
+const polar=e=>{const r=cv.getBoundingClientRect(),dx=e.clientX-r.left-W/2,dy=e.clientY-r.top-H/2;return[Math.hypot(dx,dy),angle(Math.atan2(dy,dx)/TAU+.25)]};
+cv.onpointerdown=e=>{const [d,t]=polar(e);let best=-1,gap=26;R.forEach((r,i)=>{if(Math.abs(r-d)<gap){gap=Math.abs(r-d);best=i}});if(best<0)return;cv.setPointerCapture(e.pointerId);
+  // Vicino al punto di un'altra orbita vince il punto.
+  let hit=34;o.forEach((a,i)=>{const p=R[i],u=a.at*TAU,v=t*TAU,q=Math.hypot(p*Math.cos(u)-d*Math.cos(v),p*Math.sin(u)-d*Math.sin(v));if(q<hit){hit=q;best=i}});
+  grab(best,1);fingers.set(e.pointerId,[best,t]);ui()};
+cv.onpointermove=e=>{const f=fingers.get(e.pointerId);if(!f)return;const t=polar(e)[1];let d=t-f[1];if(d>.5)d-=1;if(d<-.5)d+=1;f[1]=t;drag(f[0],d);move(f[0],o[f[0]].at+d)};
+cv.onpointerup=cv.onpointercancel=e=>{const f=fingers.get(e.pointerId);if(f){fingers.delete(e.pointerId);grab(f[0],0);ui()}};
+
+// ---------------------------------------------------------------- il suono della prova
+let ac=null,dry,wet,src=[],noise;const ringing=[];
+function start(){
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  const out=ac.createDynamicsCompressor();out.threshold.value=-16;out.ratio.value=5;const v=ac.createGain();v.gain.value=.75;out.connect(v).connect(ac.destination);
+  dry=ac.createGain();dry.connect(out);wet=ac.createGain();
+  noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const n=noise.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;
+  const l=ac.sampleRate*5,ir=ac.createBuffer(2,l,ac.sampleRate);for(let c=0;c<2;c++){const b=ir.getChannelData(c);let s=0;for(let i=0;i<l;i++){s+=((Math.random()*2-1)*Math.exp(-3.2*i/l*2)-s)*(.5-.42*i/l);b[i]=s}}
+  const rv=ac.createConvolver();rv.buffer=ir;const d=ac.createDelay(4),fb=ac.createGain(),lp=ac.createBiquadFilter();d.delayTime.value=1.37;fb.gain.value=.55;lp.frequency.value=2200;
+  wet.connect(rv).connect(out);wet.connect(d);d.connect(lp).connect(fb).connect(d);lp.connect(rv);const dg=ac.createGain();dg.gain.value=.5;lp.connect(dg).connect(out);
+  // Al posto degli strumenti collegati ai canali: sei suoni fermi, chiusi finche' un giro non li apre.
+  for(let i=0;i<N;i++){
+    const f=ac.createBiquadFilter(),gate=ac.createGain(),send=ac.createGain(),pan=ac.createStereoPanner();f.frequency.value=700;f.Q.value=4;gate.gain.value=0;send.gain.value=0;pan.pan.value=(i-2.5)/3.2;
+    const base=[55,82.5,61.7,110,73.4,49][i];for(const [m,k] of [[1,.10],[1.006,.10],[2.01,.05]]){const q=ac.createOscillator(),qg=ac.createGain();q.type='sawtooth';q.frequency.value=base*m;qg.gain.value=k;q.connect(qg).connect(f);q.start()}
+    const b=ac.createBufferSource(),bg=ac.createGain();b.buffer=noise;b.loop=true;bg.gain.value=.04+.02*(i%3);b.connect(bg).connect(f);b.start();
+    f.connect(gate).connect(pan).connect(dry);f.connect(send).connect(wet);src.push({f,gate,send})}
+}
+function env(p,peak,at,len,t){p.cancelScheduledValues(t);p.setTargetAtTime(peak,t,at);p.setTargetAtTime(0,t+Math.max(at*3,len*.45),len*.22)}
+function hush(i){if(!ac)return;const t=ac.currentTime;for(const p of [src[i].gate.gain,src[i].send.gain]){p.cancelScheduledValues(t);p.setTargetAtTime(0,t,.08)}for(const x of ringing.filter(x=>x.i===i))x.g.gain.setTargetAtTime(0,t,.08)}
+function sound(i,does,v,len){
+  if(!ac||linked)return;const t=ac.currentTime+.01;
+  if(does===2){env(src[i].gate.gain,v/127*.9,Math.min(.4,len*.08)+.004,len,t);return}
+  if(does===4){env(src[i].send.gain,v/127*1.3,.01,len*.4,t);return}
+  if(does===3){env(src[i].gate.gain,.6,.02,len,t);const f=src[i].f.frequency,to=120*2**(v/127*6);f.cancelScheduledValues(t);f.setValueAtTime(to,t);f.exponentialRampToValueAtTime(90,t+len);return}
+  if(ringing.length>18)return;
+  const g1=ac.createGain(),pan=ac.createStereoPanner();pan.pan.value=(i-2.5)/3.2;g1.connect(pan);pan.connect(dry);const s=ac.createGain();s.gain.value=.35;pan.connect(s).connect(wet);g1.gain.value=0;
+  const end=t+len*1.7+.3,all=[];
+  if(does===0){const f=440*2**((pitch(v)-69)/12);const c=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain(),c2=ac.createOscillator();c.frequency.value=f;c2.frequency.value=f*1.004;m.frequency.value=f*(i%2?2.003:1.5);mg.gain.setValueAtTime(f*1.6,t);mg.gain.exponentialRampToValueAtTime(f*.08,t+Math.max(.08,len*.7));m.connect(mg);mg.connect(c.frequency);mg.connect(c2.frequency);c.connect(g1);c2.connect(g1);all.push(c,m,c2);env(g1.gain,.17,Math.min(.25,len*.03)+.003,len,t)}
+  else{const n=v>>5,b=ac.createBufferSource(),f=ac.createBiquadFilter();b.buffer=noise;b.loop=true;f.type='bandpass';f.frequency.setValueAtTime([90,420,1700,5200][n]*2,t);f.frequency.exponentialRampToValueAtTime([90,420,1700,5200][n]*.6,t+Math.min(len,1.5));f.Q.value=[3,9,16,5][n];b.connect(f).connect(g1);all.push(b);env(g1.gain,[1.1,1.1,1.1,.4][n],.002,len*.5,t)}
+  const x={i,g:g1};ringing.push(x);all.forEach(q=>{q.start(t);q.stop(end)});all[0].onended=()=>{ringing.splice(ringing.indexOf(x),1);pan.disconnect();s.disconnect()};
+}
+
+// ---------------------------------------------------------------- collegamento
+const OPEN=[0xf0,0x52,0,0,0x4d],HELLO=0,ORBITE=0x1e,FIELDS=['speed','does','value','len','hits','luck','pull','on'];
+let linked=false,trying=false,midi=null,input=null,output=null,heard=0,asked=0,seeking=false,octo=0,cpu=0,turned=-1,pageAt=-9e9,playAt=-9e9,skyAt=-9e9;
+const touched={},later={},pulls=Array(N).fill(0),wait=ms=>new Promise(r=>setTimeout(r,ms)),live=()=>performance.now()-heard<1500;
+function tell(...m){if(linked&&output)try{output.send([...OPEN,ORBITE,...m,0xf7])}catch(e){}}
+/** Un valore mosso qui: al mixer al massimo ogni 40 ms. */
+function put(i,f){const k=FIELDS.indexOf(f),t=i+f;touched[t]=performance.now();later[t]||=setTimeout(()=>{delete later[t];tell(1,i,k,o[i][f]+(f==='speed'||f==='pull'?64:0))},40)}
+function grab(i,on){o[i].held=on;touched['h'+i]=performance.now();tell(4,i,on);if(!on&&pulls[i])drag(i,0,true)}
+/** Il dito che gira un punto: mandato a passi, un giro intero sono 8192. */
+function drag(i,d,now){pulls[i]+=d*8192;touched['at'+i]=performance.now();const go=()=>{delete later['d'+i];const n=clamp(Math.trunc(pulls[i]),-8000,8000);if(n){pulls[i]-=n;const v=n+8192;tell(5,i,v&127,v>>7)}};if(now)go();else later['d'+i]||=setTimeout(go,25)}
+const plugged=map=>[...map.values()].filter(p=>p.state!=='disconnected');
+const rank=p=>/max/i.test(p.name)?3:/l6/i.test(p.name)?0:/zoom/i.test(p.name)?1:2;
+function gate(text,bad){if(trying)return;$('gate').hidden=false;$('say').textContent=text;$('say').className=bad?'bad':''}
+async function begin(){
+  if(!navigator.requestMIDIAccess)return gate('Questo browser non parla MIDI. Serve Chrome su Android o su computer: su iPhone e iPad non funziona.',true);
+  $('go').disabled=true;
+  try{midi=midi||await navigator.requestMIDIAccess({sysex:true})}catch(e){$('go').disabled=false;return gate('Manca il permesso MIDI. Tocca il lucchetto accanto all’indirizzo, consenti i dispositivi MIDI e riprova.',true)}
+  midi.onstatechange=()=>{if(!seeking&&!live())setTimeout(()=>{if(!live())seek()},400)};
+  await seek();$('go').disabled=false;
+}
+async function seek(){
+  if(seeking||!midi||trying)return;seeking=true;let from=null,to=null,old='';
+  const ins=plugged(midi.inputs).sort((a,b)=>rank(a)-rank(b)),outs=plugged(midi.outputs).sort((a,b)=>rank(a)-rank(b));
+  if(!linked)gate(outs.length?'Cerco la L6…':'Non vedo nessun dispositivo MIDI. Collega la L6 con un cavo USB dati e accendila.',!outs.length);
+  for(const p of ins){let m=[];p.onmidimessage=e=>{for(const b of e.data){if(b===0xf0)m=[b];else if(b<0xf8&&m.length&&m.length<300){m.push(b);if(b===0xf7){if(OPEN.every((x,i)=>m[i]===x)&&m[5]===HELLO&&m[7]===0x0b){if(m[8]>0||m[9]>=11)from=p;else old=m[8]+'.'+m[9]}m=[]}}}}}
+  for(const p of outs){try{p.send([...OPEN,HELLO,0xf7])}catch(e){continue}for(let n=0;n<10&&!from&&!old;n++)await wait(50);if(from){to=p;break}if(old)break}
+  for(const p of ins)p.onmidimessage=null;
+  seeking=false;input=from;output=to;
+  if(from){input.onmidimessage=receive;heard=performance.now();linked=true;asked=0;$('gate').hidden=true;size();ask();return}
+  if(old)return gate(`Sul mixer c’è L6 Extended ${old}: questa pagina vuole la 0.11 o più recente.`,true);
+  if(!linked&&outs.length)gate('La L6 non risponde. È accesa, con il firmware L6 Extended 0.11? Chiudi l’editor e ZOOM L6 Editor, poi riprova.',true);
+}
+let sysex=[];
+function receive(e){for(const b of e.data){if(b===0xf0)sysex=[b];else if(b<0x80){if(sysex.length)sysex.push(b)}else if(b===0xf7&&sysex.length){sysex.push(b);const m=sysex;sysex=[];got(m)}else if(b<0xf8)sysex=[]}}
+function got(m){
+  if(!OPEN.every((x,i)=>m[i]===x)||m[5]!==ORBITE)return;
+  const b=m.slice(6,-1),w=i=>b[i]|b[i+1]<<7,now=performance.now(),fresh=k=>now-(touched[k]??-9e9)<450;if(b.length<73)return;
+  heard=now;asked=0;
+  if(now-playAt>400)playing=!!b[0];
+  if(b[1]&&b[1]<8&&now-pageAt>450&&page!==b[1]-1){page=b[1]-1;shown=null}
+  const moved=now-skyAt>450&&sky!==b[2];if(moved){sky=b[2];o=SKIES[sky]}
+  if(document.activeElement!==$('scale'))scale=ORDER[b[3]]||scale;[out,channel,tonic]=[b[4],b[5],b[6]];octo=b[10];cpu=Math.round(w(11)/10);
+  if(b[2]===sky)o.forEach((a,i)=>{
+    FIELDS.forEach((f,k)=>{if(!fresh(i+f))a[f]=b[25+8*i+k]-(f==='speed'||f==='pull'?64:0)});
+    if(!fresh('h'+i))a.held=b[7]>>i&1;
+    // Fra una risposta e l'altra il punto va avanti da solo: qui si corregge, piano se e' vicino.
+    if(!fresh('at'+i)){const to=w(13+2*i)/16384;let d=to-a.at;d-=Math.round(d);if(moved||Math.abs(d)>.06||!playing)a.at=to;else a.at=angle(a.at+d*.35)}
+  });
+  if(turned>=0&&b[9]!==turned)shown={i:b[8],t:now};turned=b[9];ui();
+}
+function ask(){asked=performance.now();if(output)try{output.send([...OPEN,ORBITE,0xf7])}catch(e){}}
+let slow=0;
+setInterval(()=>{if(!linked)return;const now=performance.now();if(!asked||now-asked>500)ask();$('app').classList.toggle('lost',!live());if(!live()&&midi&&now-slow>2000){slow=now;seek()}},70);
+async function awake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')awake()});
+$('go').onclick=()=>{trying=false;awake();if(matchMedia('(pointer:coarse)').matches&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});begin()};
+$('try').onclick=()=>{trying=true;if(!ac)start();$('gate').hidden=true;size();last=performance.now();awake()};
+// Da un'altra delle nostre pagine, o con il permesso gia' dato, si collega da sola.
+if(location.hash==='#go'&&navigator.requestMIDIAccess){awake();begin()}
+else if(navigator.permissions&&navigator.requestMIDIAccess)navigator.permissions.query({name:'midi',sysex:true}).then(p=>{if(p.state==='granted'){awake();begin()}}).catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')for(const d of ['live','octo','orbite'])navigator.serviceWorker.register('../'+d+'/sw.js',{scope:'../'+d+'/'}).catch(()=>{});
+let last=performance.now();
+setInterval(()=>{const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;if((linked||trying)&&playing)advance(dt)},8);
+size();ui();draw();
+</script></body></html>
