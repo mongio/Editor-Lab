@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L6 Extended 0.11 – Editor</title>
+<title>L6 Extended 0.12 – Editor</title>
 <!-- L6 Extended, editor per la Zoom L6. Autore: Mario (mongio), GPL-3.0-or-later. Non affiliato a ZOOM. -->
 <style>
 :root{--bg:#15171a;--panel:#1f2226;--panel2:#272b30;--line:#3a4048;--text:#e6e8eb;--dim:#a3aab3;--acc:#f0a030;--acc2:#4fb3d9;--ok:#5ec27a;--bad:#ee6a60}
@@ -58,6 +58,9 @@ body.off .live{opacity:.5}
 @media(max-width:520px){.pads{grid-template-columns:1fr}.chans{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:12px}}
 .flts .ch button{width:100%;margin-bottom:8px}.flts.off .ch input{opacity:.6}#filterOn{min-width:96px}#filterOn.on{animation:lamp .8s steps(2,jump-none) infinite}@keyframes lamp{from{filter:none}to{filter:brightness(.72)}}@media(prefers-reduced-motion:reduce){#filterOn.on{animation:none}}
 [hidden]{display:none!important}
+.lfos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.lfos .pad.play{border-color:var(--acc)}.lfos .pad:not(.play) label,.lfos .pad:not(.play) svg{opacity:.62}
+.lfos svg{display:block;width:100%;height:44px;background:#15171a;border-radius:6px}.lfos path{fill:none;stroke:var(--acc2);stroke-width:2;vector-effect:non-scaling-stroke}.lfos .top button{min-width:76px}#beatMs{width:84px;min-height:38px;padding:6px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}
+@media(max-width:900px){.lfos{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.lfos{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="off">
@@ -122,6 +125,18 @@ body.off .live{opacity:.5}
   </div>
   <div class="chans flts" id="flts"></div>
 </section>
+<section class="live" id="lfoBox">
+  <h2>LFO</h2>
+  <p>Sei onde lente o veloci che muovono il mixer da sole, attorno ai valori che hai impostato. Sul mixer <b>tieni premuto HIGH</b> per un secondo: le manopole sono la profondità, MUTE accende e spegne. HIGH breve passa alla velocità; un altro tasto chiude e gli LFO continuano.</p>
+  <div class="bar">
+    <div class="seg" id="lfoSets" role="group" aria-label="LFO di"><button data-s="0">Scena A</button><button data-s="1">Scena B</button><button data-s="2">Scena C</button><button data-s="3">Adesso</button></div>
+    <label>Copia questi LFO in <select id="lfoCopy"><option value="">scegli…</option><option value="0">Scena A</option><option value="1">Scena B</option><option value="2">Scena C</option><option value="3">Adesso</option></select></label>
+    <span style="flex:1"></span>
+    <label>Tempo <input id="beatMs" type="number" min="10" max="300" step="0.1" inputmode="decimal"> BPM</label><span id="beatFrom" class="state"></span>
+  </div>
+  <p id="lfoHint" style="margin-bottom:12px"></p>
+  <div class="lfos" id="lfos"></div>
+</section>
 <section class="live">
   <h2>Opzioni</h2>
   <div class="opts">
@@ -143,7 +158,7 @@ const $=id=>document.getElementById(id);
 // Dal computer si aprono le pagine nelle cartelle accanto all'editor, in rete quelle in rete.
 if(location.protocol==='file:')for(const x of document.querySelectorAll('a[data-page]'))x.href=x.dataset.page+'/index.html#go';
 const OPEN=[0xf0,0x52,0,0,0x4d];
-const HELLO=0,STATUS=0x10,OPTION=0x11,READ=0x12,WRITE=0x13,FILES=0x14,PLAY=0x15,ALONE=0x16,AUX=0x17,CONVERT=0x18,EFX=0x19,FILTER=0x1d;
+const HELLO=0,STATUS=0x10,OPTION=0x11,READ=0x12,WRITE=0x13,FILES=0x14,PLAY=0x15,ALONE=0x16,AUX=0x17,CONVERT=0x18,EFX=0x19,FILTER=0x1d,LFO=0x1f;
 const DIRS=['PAD1','PAD2','PAD3','PAD4','COMUNE'],ANYWHERE=127,TO_CONVERT=6;
 const FADES=[0,20,50,100,200,300,500,750,1000,1500,2000,2500,3000,4000,5000];
 const MODES=['One-shot','Loop','Hold','Pausa'];
@@ -160,7 +175,7 @@ function unpack(b){const o=[];for(let i=0;i<b.length;i+=8){const h=b[i];for(let 
 const letters=b=>{let s='';for(let i=0;i+1<b.length;i+=2)s+=String.fromCharCode(b[i]|b[i+1]<<8);return s};
 const bytes=s=>[...Array(s.length).keys()].flatMap(i=>[s.charCodeAt(i)&255,s.charCodeAt(i)>>8]);
 const wide=v=>[v&127,v>>7&127];
-function send(command,...data){if(!output)return;const m=[...OPEN,command,...data,0xf7];try{output.send(m);if(command!==STATUS&&(command!==FILTER||data.length))log('→',m)}catch(e){say('Errore MIDI: '+e.message,'bad')}}
+function send(command,...data){if(!output)return;const m=[...OPEN,command,...data,0xf7];try{output.send(m);if(command!==STATUS&&(command!==FILTER||data.length)&&(command!==LFO||data[0]))log('→',m)}catch(e){say('Errore MIDI: '+e.message,'bad')}}
 
 // ---------------------------------------------------------------- collegamento
 async function connect(){
@@ -207,6 +222,7 @@ function poll(){
   if(alive&&Date.now()-alive>3000){off('La L6 non risponde più. È accesa e collegata?');return}
   // Con TAP il tempo cambia sul mixer.
   if(alive&&st&&oursNow()>=0&&(poll.fx=(poll.fx||0)+1)%3===0&&Date.now()-fxBusy>900)send(EFX);
+  if(alive&&hasLfo)send(LFO,0,3);
   if(alive&&hasFilter&&(poll.fl=(poll.fl||0)+1)%2===0)send(FILTER);
   alive?send(STATUS):poll.n=(poll.n||0)+1;
   if(!alive&&poll.n===3&&!byHand)return void seek();
@@ -218,11 +234,11 @@ function got(m){
   if(sdWait&&m[0]===0xf0&&m[1]===0x52){if(m[4]===0&&m[5]===9)sdWait('ok');else if(m[4]===0x31&&m[5]===0x10)sdWait('no')}
   if(!OPEN.every((b,i)=>m[i]===b))return;
   const c=m[5],b=m.slice(6,-1);alive=Date.now();
-  if(c!==STATUS&&c!==FILTER)log('←',m);
+  if(c!==STATUS&&c!==FILTER&&c!==LFO)log('←',m);
   if(c===HELLO){
     if(b[1]!==0x0b)return off('Questo editor è per la L6, non per la L6max.');
     if(b[0]!==3)return off(`Sul mixer c\u2019è L6 Extended ${b[2]}.${b[3]}: questo editor vuole la 0.3 o più recente.`);
-    if(sdUntil)sdUntil=0;document.body.classList.remove('off');say(`Collegata, L6 Extended ${b[2]}.${b[3]}`,'ok');poll.n=0;fl=null;hasFilter=b[2]>0||b[3]>=10;reload();send(EFX);send(STATUS);if(hasFilter)send(FILTER);
+    if(sdUntil)sdUntil=0;document.body.classList.remove('off');say(`Collegata, L6 Extended ${b[2]}.${b[3]}`,'ok');poll.n=0;fl=null;hasFilter=b[2]>0||b[3]>=10;lf=null;hasLfo=b[2]>0||b[3]>=12;if(hasLfo)for(let s=0;s<4;s++)setTimeout(()=>send(LFO,0,s),300+60*s);reload();send(EFX);send(STATUS);if(hasFilter)send(FILTER);
   }else if(c===STATUS){
     const was=st;
     st={stereo:b[0],on:b[1],change:b[2],alone:b[3],scene:b[4],saved:b[5],card:b[6]&1,rec:b[6]>>1&1,missing:b[7],pads:b.slice(8,12),alones:b.slice(12,15),aux:[...Array(6).keys()].map(i=>b.slice(15+3*i,18+3*i)),kind:b[33],ours:b[34],mark:b.length>40?b[39]|b[40]<<7:0};
@@ -248,6 +264,8 @@ function got(m){
     if(n===0)partial=[];
     if(n<count){partial[n]=b.length>4?{dir:b[4],name:letters(unpack(b.slice(5)))}:null;if(n+1<count){if(n%4===3)send(FILES,...wide(n+1));return}}
     files=partial.filter(Boolean);draw();
+  }else if(c===LFO){
+    gotLfo(b);
   }else if(c===FILTER){
     gotFilter(b);
   }else if(c===EFX){
@@ -347,6 +365,71 @@ function drawFilter(live){
   flts.forEach((c,i)=>{const [at,used]=on?fl.k[i]:[64,0];c.use.disabled=c.at.disabled=!on;c.use.classList.toggle('on',!!used);c.use.setAttribute('aria-pressed',!!used);
     if(document.activeElement!==c.at||Date.now()-flBusy>700)set(c.at,'value',String(at));set(c.out,'textContent',on?hertz(at):'—')});
 }
+// ---------------------------------------------------------------- LFO (dalla 0.12)
+let lf=null,hasLfo=true,lfSet=3,lfBusy=0,beat=500,beatFrom=0,beatBusy=0;const lfWait={};
+const LF=['channel','dest','shape','speed','sync','depth','on'];
+const LF_CH=['Canale 1','Canale 2','Canale 3','Canale 4','Canale 5','Canale 6','MASTER','TIMELAG','SCIA','Voce di ORBITE'];
+const LF_VOICE=['Materia','Tocco','Coda','Luce','Fedeltà','Usura'];
+const LF_DEST=['Pan','Livello','AUX 1','AUX 2','Mandata EFX','Filtro','Giro: MASTER e AUX','EQ: frequenza MID','EQ: MID','EQ: HIGH','EQ: LOW'];
+const LF_SHAPE=['Seno','Triangolo','Rampa su','Rampa giù','Quadra','A caso'];
+const LF_SYNC=['Libera','1/16 terzina','1/16','1/8 terzina','1/8','1/8 puntato','1/4 terzina','1/4','1/4 puntato','1/2','1 battuta','2 battute','4 battute','8 battute'];
+const LF_CLOCKS=[0,4,6,8,12,18,16,24,36,48,96,192,384,768];
+const LF_FIRST=n=>[n,0,0,50+3*n,0,60,0];
+const lfDests=l=>l[0]===6?LF_DEST.slice(0,2):l[0]===9?LF_VOICE:l[0]>6?FX[l[0]-7].p.map(p=>p[0]).filter((n,i)=>l[0]===8||i!==5&&i!==7):LF_DEST.map((n,i)=>i===3&&st&&st.stereo?'Posizione AUX':n);
+const lfDestNumber=(l,i)=>l[0]===7&&i===5?6:i,lfDestAt=l=>l[0]===7&&l[1]===6?5:l[1];
+// Un ciclo e mezzo dell'onda, come la fa il mixer.
+const lfWave=(s,p)=>{p-=Math.floor(p);return s===0?Math.sin(2*Math.PI*p):s===1?(p<.25?4*p:p<.75?2-4*p:4*p-4):s===2?2*p-1:s===3?1-2*p:s===4?(p<.5?1:-1):[.2,-.7,.9,-.2,.5][Math.floor(p*5)]};
+const lfPath=s=>{let d='';for(let i=0;i<=120;i++)d+=(i?'L':'M')+i/1.2+' '+(22-17*lfWave(s,i/120*(s===5?1:1))).toFixed(1);return d};
+const lfCards=[...Array(6).keys()].map(n=>{
+  const el=document.createElement('div');el.className='pad';
+  el.innerHTML=`<div class="top"><span>LFO ${n+1}</span><button aria-pressed="false">Spento</button></div>
+  <svg viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path/><line y1="0" y2="44" stroke="#e6e8eb" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+  <label>Muove<span></span><select>${LF_CH.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select></label>
+  <label>Che cosa<span></span><select></select></label>
+  <label>Forma<span></span><select>${LF_SHAPE.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select></label>
+  <label>A tempo<span></span><select>${LF_SYNC.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select></label>
+  <label>Velocità<output></output><input type="range" min="0" max="127"></label>
+  <label>Profondità<output></output><input type="range" min="0" max="100"></label>
+  <div class="note"></div>`;
+  $('lfos').append(el);const [channel,dest,shape,sync]=el.querySelectorAll('select'),[speed,depth]=el.querySelectorAll('input'),outs=el.querySelectorAll('output');
+  const c={el,on:el.querySelector('button'),channel,dest,shape,sync,speed,depth,outs,note:el.querySelector('.note'),path:el.querySelector('path'),line:el.querySelector('line')};
+  const put=(i,v)=>{const l=lfNow(n);if(!l)return;l[i]=v;if(i===0&&(l[1]>=(v===6?2:v===9?6:v>6?8:11)||v>5))l[1]=v>6?2:0;lfBusy=Date.now();const s=lfSet,k=s+'-'+n+'-'+i;
+    lfWait[k]||=setTimeout(()=>{delete lfWait[k];const m=lf&&lf[s]&&lf[s][n];if(m)send(LFO,1,s,n,i,m[i]);if(i===0&&m)send(LFO,1,s,n,1,m[1])},50);draw()};
+  c.on.onclick=()=>{const l=lfNow(n);if(l)put(6,l[6]?0:1)};channel.onchange=()=>put(0,+channel.value);dest.onchange=()=>{const l=lfNow(n);if(l)put(1,lfDestNumber(l,+dest.value))};
+  shape.onchange=()=>put(2,+shape.value);sync.onchange=()=>put(4,+sync.value);speed.oninput=()=>put(3,+speed.value);depth.oninput=()=>put(5,+depth.value);return c});
+/** I valori che si stanno modificando; una scena senza LFO parte da quelli di fabbrica. */
+const lfNow=n=>lf&&(lf[lfSet]||=[...Array(6).keys()].map(LF_FIRST))[n];
+function gotLfo(b){
+  const s=b[0];lf||=[null,null,null,null];if(Date.now()-beatBusy>1500){beat=b[3]|b[4]<<7;beatFrom=b[2]}
+  if(Date.now()-lfBusy>700||s!==lfSet)lf[s]=b[1]?[...Array(6).keys()].map(n=>b.slice(6+9*n,13+9*n)):null;
+  // I puntini seguono quelli veri, che girano sul mixer.
+  lfCards.forEach((c,n)=>{const x=b[14+9*n]/127*100;c.line.setAttribute('x1',x);c.line.setAttribute('x2',x)});draw();
+}
+$('lfoSets').onclick=e=>{const b=e.target.closest('button');if(b){lfSet=+b.dataset.s;send(LFO,0,lfSet);draw()}};
+$('lfoCopy').onchange=()=>{const t=$('lfoCopy').value;if(t!==''&&lf){const s=lfSet;send(LFO,2,s,+t);setTimeout(()=>send(LFO,0,+t),200)}$('lfoCopy').value=''};
+$('beatMs').onchange=()=>{const v=+$('beatMs').value;if(v>=10&&v<=300){beat=Math.round(60000/v);beatBusy=Date.now();send(LFO,3,...wide(beat))}draw()};
+const hz=v=>{const f=.02*500**(v/127);return f<1?(1/f).toFixed(f<.1?0:1).replace('.',',')+' s':f.toFixed(1).replace('.',',')+' Hz'};
+function drawLfo(live){
+  $('lfoBox').hidden=!hasLfo;if(!hasLfo)return;
+  const on=!!(live&&lf),none=on&&!lf[lfSet];
+  for(const b of $('lfoSets').children){const is=+b.dataset.s===lfSet;b.classList.toggle('on',is);b.setAttribute('aria-pressed',is)}
+  $('lfoCopy').disabled=!on||none;for(const o of $('lfoCopy').options)o.disabled=o.value===String(lfSet);
+  $('beatMs').disabled=!on||beatFrom>0;if(document.activeElement!==$('beatMs'))set($('beatMs'),'value',on?String(Math.round(600000/beat)/10):'');
+  set($('beatFrom'),'textContent',!on?'':beatFrom===1?'dal MIDI IN':beatFrom===2?'dal computer':'da TAP');
+  set($('lfoHint'),'textContent',lfSet===3?'Come sono adesso sul mixer. Per tenerli in una scena copiali lì, oppure tieni premuto il suo tasto sul mixer.':none?'In questa scena non ci sono LFO salvati: richiamandola restano quelli di adesso.':'Quelli che tornano quando richiami la scena.');
+  lfCards.forEach((c,n)=>{
+    const l=on&&lf[lfSet]?lf[lfSet][n]:LF_FIRST(n),names=lfDests(l),sign=names.join();
+    for(const x of [c.on,c.channel,c.dest,c.shape,c.sync,c.depth])x.disabled=!on;c.speed.disabled=!on||l[4]>0;
+    c.el.classList.toggle('play',on&&!!l[6]);c.on.classList.toggle('on',on&&!!l[6]);c.on.setAttribute('aria-pressed',on&&!!l[6]);set(c.on,'textContent',on&&l[6]?'Acceso':'Spento');
+    if(c.dest.dataset.sign!==sign){c.dest.dataset.sign=sign;c.dest.replaceChildren(...names.map((t,i)=>new Option(t,i)))}
+    for(const [e,v] of [[c.channel,l[0]],[c.dest,lfDestAt(l)],[c.shape,l[2]],[c.sync,l[4]]])if(document.activeElement!==e||Date.now()-lfBusy>900)set(e,'value',String(v));
+    for(const [e,v] of [[c.speed,l[3]],[c.depth,l[5]]])if(document.activeElement!==e||Date.now()-lfBusy>900)set(e,'value',String(v));
+    set(c.outs[0],'textContent',l[4]?time(beat*LF_CLOCKS[l[4]]/24):hz(l[3]));set(c.outs[1],'textContent',l[5]+' %');
+    const d=lfPath(l[2]);if(c.path.getAttribute('d')!==d)c.path.setAttribute('d',d);c.line.style.display=lfSet===3?'':'none';
+    const why=!on||!l[6]||lfSet!==3?'':l[5]===0?'Profondità a zero: non muove niente.':l[0]<6&&l[1]===5&&!(fl&&fl.on&&fl.k[l[0]][1])?'Il filtro di questo canale è spento.':l[0]<6&&l[1]===6&&!st.stereo?'Serve l\u2019AUX stereo acceso.':l[0]<6&&(l[1]===7)?'Si sente se MID non è al centro.':l[0]===9?'Si sente quando ORBITE suona e OCTO è spento.':l[0]>6&&!(st.kind===l[0]-6&&oursNow()===l[0]-7)?LF_CH[l[0]]+' non è l\u2019effetto in uso.':'';
+    set(c.note,'textContent',why);
+  });
+}
 // ---------------------------------------------------------------- effetti
 let fx=null,fxBusy=0;const fxWait={};
 const KINDS=[['Hall',0,0],['Room',1,0],['TIMELAG',1,1],['Spring',2,0],['SCIA',2,1],['Delay',3,0],['Echo',4,0]];
@@ -422,7 +505,7 @@ function draw(){
   if(box.dataset.n!==String(want.length)){box.dataset.n=want.length;box.replaceChildren(...want.map(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>send(ALONE,scene,v);return b}))}
   const seg=(id,v)=>{for(const b of $(id).children){const on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=!live||st.rec&&id==='aux'}};
   seg('alone',alone);seg('aux',live?st.stereo:-1);seg('follow',live?st.on:-1);seg('change',live?st.change:-1);
-  drawFx(live);drawSd(live);drawFilter(live);
+  drawFx(live);drawSd(live);drawFilter(live);drawLfo(live);
   $('copyTo').disabled=!free;for(const o of $('copyTo').options)o.disabled=o.value===String(scene);
   chans.forEach((c,i)=>{
     const [a,b,m]=live?st.aux[i]:[0,0,0],hot=Date.now()-c.busy<900,ster=live&&st.stereo;

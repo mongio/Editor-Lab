@@ -1,0 +1,538 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>L6 Extended 0.12 – Manuale</title><meta name="description" content="Manuale di L6 Extended 0.12 per la Zoom L6, con tutte le scorciatoie."><style>:root{color-scheme:light dark;--b:#fff;--i:#16181d;--d:#5b606b;--l:#d5d8de;--a:#0b57d0;--k:#f0f2f5}@media(prefers-color-scheme:dark){:root{--b:#15171a;--i:#eceef1;--d:#a8adb7;--l:#343840;--a:#8ab4ff;--k:#22252a}}
+*{box-sizing:border-box}html{scroll-padding-top:12px}body{margin:0 auto;max-width:780px;padding:24px 18px 80px;background:var(--b);color:var(--i);font:17px/1.55 Inter,Roboto,"Helvetica Neue",Arial,sans-serif;overflow-wrap:break-word}
+h1{font-size:32px;line-height:1.15;margin:0 0 14px}h2{font-size:23px;line-height:1.25;margin:52px 0 10px;padding-top:14px;border-top:1px solid var(--l)}a{color:var(--a)}li{margin:6px 0}ol,ul{padding-left:26px}img{width:100%;height:auto;border-radius:10px;margin:8px 0}code{background:var(--k);padding:1px 5px;border-radius:5px;font-size:.9em}
+.go{display:flex;flex-wrap:wrap;gap:10px}.go a{padding:11px 16px;border:1px solid var(--l);border-radius:9px;text-decoration:none;font-weight:600}.go .main{background:#f2a12e;border-color:#f2a12e;color:#16181d}nav{border:1px solid var(--l);border-radius:10px;padding:6px 16px;margin:18px 0}nav ol{columns:2;column-gap:28px;padding-left:22px}@media(max-width:520px){nav ol{columns:1}}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--l)}th{color:var(--d);font-size:15px}td:first-child:nth-last-child(2){width:36%}</style></head><body><h1>L6 Extended 0.12: il manuale</h1><p class="go"><a class="main" href="#c12">Tutte le scorciatoie</a><a href="manuale.pdf">PDF da stampare</a><a href="../../">Editor Lab</a></p><nav><ol><li><a href="#c1">Installare</a></li><li><a href="#c2">Aprire l'editor</a></li><li><a href="#c3">Mettere i campioni sulla scheda</a></li><li><a href="#c4">Dare a ogni scena i suoi pad</a></li><li><a href="#c5">TIMELAG e SCIA</a></li><li><a href="#c6">AUX stereo</a></li><li><a href="#c7">L6 Live, dal telefono</a></li><li><a href="#c8">OCTO, il synth drone</a></li><li><a href="#c9">Filtro dei canali</a></li><li><a href="#c10">ORBITE, sei giri di nastro</a></li><li><a href="#c11">LFO, il mixer che si muove da solo</a></li><li><a href="#c12">Tutte le scorciatoie</a></li><li><a href="#c13">Se qualcosa non va</a></li></ol></nav>
+<p>Firmware non ufficiale per la Zoom LiveTrak <strong>L6</strong> (non per la L6max). Provato su un mixer vero. Installalo con calma, non prima di una serata.</p>
+<p><strong>Hai fretta?</strong> Tutti i gesti sul mixer stanno nel capitolo <a href="#c12">12</a>, «Tutte le scorciatoie».</p>
+<h2 id="c1">1. Installare</h2>
+<ol>
+<li>Copia la microSD sul computer, per sicurezza. Tieni da parte il <code>L6.BIN</code> originale 1.20 di Zoom e un lettore di microSD: servono per tornare indietro.</li>
+<li>Copia il <code>L6.BIN</code> del pacchetto nella cartella principale della microSD e rimettila nel mixer.</li>
+<li>Collega l'alimentazione USB. A mixer spento tieni premuto <strong>PLAY/STOP</strong>, poi premi e tieni <strong>POWER</strong> finché si accende la spia. Lascia i tasti.</li>
+<li>La spia lampeggia piano per circa 30 secondi, poi veloce: ha finito. Spegni e riaccendi. Prima di allora non staccare la corrente.</li>
+</ol>
+<p>Per tornare al firmware Zoom rifai gli stessi passi con il file originale. ZOOM L6 Editor continua a mostrare la versione 1.20: è normale.</p>
+<h2 id="c2">2. Aprire l'editor</h2>
+<ol>
+<li>Collega la L6 al computer via USB e chiudi ZOOM L6 Editor.</li>
+<li>Apri <code>l6-editor.html</code>, o l'editor della L6 su <a href="https://mongio.github.io/Editor-Lab/">Editor Lab</a>, con <strong>Chrome</strong> o <strong>Edge</strong>, premi <strong>Connetti</strong> e dai il permesso MIDI.</li>
+<li>In alto deve comparire «Collegata, L6 Extended 0.12». La porta la trova da solo.</li>
+</ol>
+<p><img alt="L'editor con i quattro pad" src="img/editor.png" width="1770" height="1080" /></p>
+<h2 id="c3">3. Mettere i campioni sulla scheda</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Cartella</th>
+<th>Chi la usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SOUND_PAD/COMUNE</code></td>
+<td>tutti i pad: è la più comoda</td>
+</tr>
+<tr>
+<td><code>SOUND_PAD/PAD1</code> … <code>PAD4</code></td>
+<td>quel pad, ma li possono usare anche gli altri</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Senza togliere la scheda:</strong> a registratore fermo, nell'editor premi <strong>Apri la microSD del mixer</strong>: compare fra i dischi del computer. Copia i file, espelli il disco e premi <strong>Ho espulso: torna al mixer</strong>.</li>
+<li><strong>MP3, M4A, FLAC, OGG:</strong> nell'editor vai a «Prepara i campioni», scegli i file e copia sulla microSD i WAV che ottieni.</li>
+<li><strong>WAV a 44,1 o 96 kHz già sulla scheda:</strong> sceglili per un pad. L'editor propone di convertirli, con una copia o al posto dell'originale. Lavora il mixer: con i file lunghi aspetta e non spegnerlo.</li>
+<li>Nomi fino a 64 lettere, 1000 file in tutto.</li>
+</ul>
+<h2 id="c4">4. Dare a ogni scena i suoi pad</h2>
+<ol>
+<li>Nell'editor scegli <strong>Scena A</strong>, <strong>B</strong> o <strong>C</strong>.</li>
+<li>Per ogni pad scegli campione, modo, livello, fade in, fade out e mandata all'effetto interno. Si salva da solo.</li>
+<li>Se la scena non esiste ancora, tieni premuto il suo tasto sul mixer per più di un secondo, finché si accende. I pad scelti nell'editor restano.</li>
+<li>Per richiamarla dai un tocco breve al tasto: cambiano mixer e pad insieme.</li>
+</ol>
+<p>I quattro modi:</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Modo</th>
+<th>Cosa fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One-shot</td>
+<td>suona una volta, dall'inizio alla fine; tenuto premuto si ferma</td>
+</tr>
+<tr>
+<td>Loop</td>
+<td>un tocco parte, un tocco si ferma</td>
+</tr>
+<tr>
+<td>Hold</td>
+<td>suona finché tieni premuto</td>
+</tr>
+<tr>
+<td>Pausa</td>
+<td>un tocco parte, un tocco mette in pausa, un tocco riprende; tenuto premuto poco più di un secondo torna all'inizio</td>
+</tr>
+</tbody>
+</table></div>
+<p>Altre scelte utili:</p>
+<ul>
+<li><strong>Uno alla volta:</strong> quando parte un pad, gli altri si fermano.</li>
+<li><strong>Se un pad sta suonando quando cambi scena:</strong> si ferma, sfuma, oppure sfuma e riparte con il campione nuovo.</li>
+<li><strong>Lascia com'è:</strong> la scena non tocca quel pad.</li>
+<li><strong>Adesso:</strong> mostra i pad come sono in questo momento. «Copia questi pad in» li mette in una scena.</li>
+</ul>
+<p>Anche senza computer: se tieni premuto il tasto della scena in cui sei, si salvano pure i pad del momento.</p>
+<h2 id="c5">5. TIMELAG e SCIA</h2>
+<ul>
+<li><strong>TIMELAG</strong> è un eco a nastro lungo, fino a 3,4 secondi, che si accumula. <strong>SCIA</strong> è un delay che entra nel riverbero.</li>
+<li>Sul mixer premi <strong>SEL</strong>: Hall, Room, <em>TIMELAG</em>, Spring, <em>SCIA</em>, Delay, Echo. TIMELAG usa la spia di Room, SCIA quella di Spring: con i nostri la spia si spegne un attimo a ogni battuta, insieme al lampo di TAP.</li>
+<li>Alza la mandata EFX dei canali e regola <strong>EFX RTN</strong>, come per gli altri effetti.</li>
+<li><strong>TAP</strong> dà il tempo degli echi: battilo e le luci lo seguono. L'editor lo mostra in millisecondi e BPM.</li>
+<li>Gli altri parametri sono nell'editor, alla voce «Effetto interno». Lì scegli anche se SEL passa da tutti e due o solo da uno. Si salvano con la scena, tenendo premuto il suo tasto.</li>
+<li><strong>Hold</strong> blocca il nastro di TIMELAG: quello che c'è continua a girare, il suono nuovo non entra. Cambiando effetto si spegne.</li>
+</ul>
+<h2 id="c6">6. AUX stereo</h2>
+<ol>
+<li>Accendilo dall'editor, oppure tieni premuti <strong>AUX 1</strong> e <strong>AUX 2</strong> per un secondo e mezzo. Le due spie lampeggiano: sei in stereo.</li>
+<li>Collega <strong>AUX SEND 1</strong> all'ingresso sinistro del pedale o dell'apparecchio esterno e <strong>AUX SEND 2</strong> al destro.</li>
+<li>In modo <strong>AUX 1</strong> la manopola del canale regola quanto segnale mandi. In modo <strong>AUX 2</strong> regola la posizione fra sinistra e destra, separata dal pan principale.</li>
+<li>Stesso gesto per tornare a due AUX mono.</li>
+</ol>
+<p>Una scena salvata in mono e richiamata in stereo usa il vecchio valore di AUX 2 come posizione. Risalvala in stereo.</p>
+<h2 id="c7">7. L6 Live, dal telefono</h2>
+<p>Pagina per telefono o tablet <strong>Android</strong>, con Chrome. Su iPhone e iPad non funziona.</p>
+<ol>
+<li>Collega la L6 al telefono con un cavo USB dati e tienila alimentata.</li>
+<li>Apri <a href="https://mongio.github.io/Editor-Lab/l6/live/">L6 Live</a>, o premi <strong>LIVE!</strong> nell'editor; poi tocca <strong>Collega</strong> e dai il permesso MIDI. Dal menu di Chrome aggiungila alla schermata Home. Aperta una volta con internet, dopo funziona anche senza.</li>
+<li>In alto vedi scena, effetto e BPM, che lampeggiano a tempo con TIMELAG e SCIA. Con gli effetti Zoom il tempo non c'è.</li>
+<li>I pad suonano come i tasti del mixer, anche in modo Hold. A, B e C richiamano le scene già salvate; per salvarle serve il tasto del mixer.</li>
+<li>I cursori regolano TIMELAG e SCIA: trascina da dove vuoi, il valore parte da quello che c'è.</li>
+<li>I tasti <strong>OCTO</strong> e <strong>ORBITE</strong> portano alle loro pagine (capitoli <a href="#c8">8</a> e <a href="#c10">10</a>).</li>
+<li><strong>Blocca</strong> la lascia come solo display: niente parte per sbaglio.</li>
+</ol>
+<p><img alt="L6 Live su un telefono in orizzontale" src="img/live.png" width="1520" height="700" /></p>
+<h2 id="c8">8. OCTO, il synth drone</h2>
+<p>Quattro voci che suonano <strong>al posto dell'ingresso del canale 6</strong>: fader, EQ, mandate e registrazione valgono come sempre. All'accensione del mixer è sempre spento.</p>
+<ol>
+<li>
+<p>In LEVEL abbassa la manopola 6. Apri la pagina <a href="https://mongio.github.io/Editor-Lab/l6/octo/">L6 OCTO</a> (o <strong>OCTO</strong> nell'editor e in L6 Live), tocca <strong>Collega</strong> e poi <strong>SPENTO</strong> per accenderlo. Alza piano.
+<img alt="La pagina di OCTO su un telefono" src="img/octo.png" width="1520" height="700" /></p>
+</li>
+<li>
+<p>Con OCTO acceso questi quattro tasti del mixer aprono le sue pagine:</p>
+</li>
+</ol>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Tasto</th>
+<th>Manopole da 1 a 6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PAN</td>
+<td>voce 1, voce 2, voce 3, voce 4, filtro, risonanza</td>
+</tr>
+<tr>
+<td>EFX</td>
+<td>intona 1, 2, 3, 4, glide, deriva</td>
+</tr>
+<tr>
+<td>AUX 1</td>
+<td>mod 1-2, mod 3-4, sorgente, forma, LFO sul filtro, velocità LFO</td>
+</tr>
+<tr>
+<td>AUX 2</td>
+<td>attacco, rilascio, tempo delay, delay, distorsione, larghezza</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>MUTE 1-4</strong> in quelle pagine sono le voci: spia accesa, la voce suona. <strong>LEVEL</strong> resta al mixer.</li>
+<li><strong>LEVEL tenuto</strong> quasi un secondo ridà le manopole al mixer mentre OCTO suona, e di nuovo a OCTO. Lampeggiano i tasti di chi le ha.</li>
+<li><strong>HOLD</strong> acceso: le voci suonano sempre e ogni tasto della tastiera ne intona una, a turno. Spento: suonano finché tieni premuto.</li>
+<li><strong>Preset:</strong> tocca il nome in alto. 16 banchi da 32, sulla microSD (<code>OCTO.BIN</code>, <code>OCTO02.BIN</code>…); i file sono gli stessi della L6max Extended. Il banco 2 ha già venti suoni. Si salva a registratore fermo.</li>
+<li><strong>MIDI</strong> da MIDI IN o dalla porta Mixer Control, canale 8 (si cambia nella pagina dei preset): note, pedale, pitch bend, Program Change, CC 20-27 e 102-117.</li>
+<li>Se il processore è pieno OCTO toglie il delay, poi due voci, poi si spegne da solo.</li>
+</ul>
+<h2 id="c9">9. Filtro dei canali</h2>
+<p>Un filtro da DJ per ogni canale. All'accensione del mixer è sempre spento.</p>
+<ol>
+<li><strong>Tieni premuto FREQ</strong> quasi un secondo: i filtri si accendono, la spia di FREQ lampeggia finché restano accesi, in qualunque pagina. Stesso gesto per spegnerli.</li>
+<li>Nella pagina FREQ premi i <strong>MUTE</strong> dei canali da filtrare: spia accesa, il canale ha il filtro. La prima volta non ce l'ha nessuno.</li>
+<li>Gira la manopola del canale. Al centro il filtro non c'è e la manopola si ferma; a sinistra toglie gli alti, fino al silenzio; a destra toglie i bassi.</li>
+</ol>
+<p>Da sapere:</p>
+<ul>
+<li>Nelle altre pagine manopole e MUTE sono quelli di sempre e i filtri continuano a lavorare. Per cambiare la frequenza dei medi spegni i filtri.</li>
+<li>Nell'editor, alla voce «Filtro dei canali», scegli la <strong>risonanza</strong> (leggera, media, forte; di partenza media) e la <strong>corsa della manopola</strong> (normale, rapida, scattante; di partenza scattante).</li>
+<li>Canali e tagli si salvano con la scena, tenendo premuto il suo tasto. Le scene non accendono né spengono i filtri.</li>
+<li>Il filtro sta prima dell'EQ, vale anche per OCTO nel canale 6 e si sente nella registrazione MASTER. Le tracce dei singoli canali restano senza.</li>
+</ul>
+<p><strong>MIDI OUT:</strong> dal jack non escono più le note dei pad, le manopole e i cambi scena del mixer, che facevano suonare o cambiare suono al synth collegato. Al computer via USB arrivano sempre. Se li vuoi anche lì: editor, Opzioni, «Comandi del mixer su MIDI OUT».</p>
+<p><strong>TAP:</strong> due colpi a meno di 200 ms contano come uno, quindi il massimo è 300 BPM.</p>
+<h2 id="c10">10. ORBITE, sei giri di nastro</h2>
+<p>Un sequencer senza passi né griglia. Ogni manopola è un giro di nastro: una luce corre nel suo cerchio e quando passa <strong>in alto</strong> succede qualcosa. I giri sono lunghi diversi, quindi l'insieme non si ripete quasi mai.</p>
+<ol>
+<li><strong>Tieni premuto LOW</strong> quasi un secondo: le manopole diventano i sei giri.</li>
+<li><strong>PLAY/STOP</strong> li fa partire e li ferma.</li>
+<li><strong>LEVEL</strong> ridà tutto al mixer. ORBITE continua a suonare: per fermarlo rientra e premi PLAY/STOP.</li>
+</ol>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Tasto</th>
+<th>Cosa fa la manopola</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PAN</td>
+<td>il giro: al centro fermo, a destra avanti, a sinistra all'indietro; da un minuto a un quarto di secondo</td>
+</tr>
+<tr>
+<td>EFX</td>
+<td>cosa succede: nota, pad, apre il canale, muove il filtro, lancio nell'effetto</td>
+</tr>
+<tr>
+<td>AUX 1</td>
+<td>che nota, che pad, oppure quanto</td>
+</tr>
+<tr>
+<td>AUX 2</td>
+<td>quanto dura, da 50 ms a 25 secondi</td>
+</tr>
+<tr>
+<td>HIGH</td>
+<td>colpi per giro, da 1 a 9</td>
+</tr>
+<tr>
+<td>MID</td>
+<td>caso: da sempre uguale a imprevedibile</td>
+</tr>
+<tr>
+<td>LOW</td>
+<td>attrazione: a destra i giri si attirano fino a cadere insieme, a sinistra scappano l'uno dall'altro</td>
+</tr>
+<tr>
+<td>AUX 1 premuto ancora</td>
+<td>la <strong>voce</strong>, qui sotto</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>MUTE:</strong> un tocco spegne o accende il giro; tenuto lo ferma come una mano sulla bobina. La spia si spegne un attimo a ogni colpo.</li>
+<li><strong>TAP</strong> li riporta tutti in alto. <strong>SCENE A, B e C</strong> sono tre serie di giri, già pronte da cambiare. Si salvano da sole sulla microSD. FREQ resta ai filtri.</li>
+<li><strong>Il giro lavora sul suo canale.</strong> «Apre il canale» lo tiene chiuso e lo apre a ogni passaggio; «muove il filtro» lo apre e lo richiude col filtro; «lancio» lo manda nell'effetto interno, anche con il livello a zero. A ORBITE fermo i canali tornano normali.</li>
+<li><strong>Le note</strong> le suona la voce di ORBITE, nel canale 6 insieme a quello che ci è collegato, e vanno anche a MIDI OUT, canale 1. Se OCTO è acceso le suona lui, al posto dell'ingresso del canale 6. Nella pagina puoi scegliere solo il mixer o solo MIDI OUT.</li>
+<li><strong>La pagina</strong> <a href="https://mongio.github.io/Editor-Lab/l6/orbite/">L6 ORBITE</a> (o <strong>ORBITE</strong> nell'editor e in L6 Live) mostra le orbite: puoi afferrare un punto col dito e girarlo. In Opzioni ci sono 30 scale, la tonica, dove vanno le note e il canale MIDI. Si prova anche senza mixer.</li>
+</ul>
+<p><img alt="La pagina di ORBITE su un telefono" src="img/orbite.png" width="1600" height="720" /></p>
+<p><strong>La voce.</strong> In AUX 1 premi di nuovo AUX 1: la spia lampeggia e ogni manopola è un comando del suono. Vale per tutti e sei i giri e cambia con la serie A, B o C.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Manopola</th>
+<th>Comando</th>
+<th>Da sinistra a destra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>MATERIA</td>
+<td>legno, vetro, campana, gong, con tutto quello che sta in mezzo</td>
+</tr>
+<tr>
+<td>2</td>
+<td>TOCCO</td>
+<td>martelletto, feltro, soffio, archetto</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CODA</td>
+<td>più corta o più lunga della durata del giro; al centro è quella</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LUCE</td>
+<td>scura, naturale al centro, chiara</td>
+</tr>
+<tr>
+<td>5</td>
+<td>FEDELTÀ</td>
+<td>da sei risonanze pulite al suono completo, che pesa di più sul processore</td>
+</tr>
+<tr>
+<td>6</td>
+<td>USURA</td>
+<td>nastro che ondeggia, si scurisce e satura</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tutti e sei si possono muovere con gli LFO (capitolo <a href="#c11">11</a>). Con il MUTE tenuto, il suono di quel giro resta sospeso.</p>
+<h2 id="c11">11. LFO, il mixer che si muove da solo</h2>
+<p>Sei onde che spostano manopole al posto tuo, attorno al punto in cui le hai lasciate. Spegnendo un LFO tutto torna esattamente dov'era.</p>
+<ol>
+<li><strong>Tieni premuto HIGH</strong> quasi un secondo: la spia HIGH lampeggia e le manopole diventano i sei LFO.</li>
+<li><strong>MUTE</strong> accende e spegne l'LFO di quella manopola. Di partenza ognuno muove il PAN del suo canale.</li>
+<li><strong>Le manopole</strong> regolano la <strong>profondità</strong>. Un tocco breve su <strong>HIGH</strong> passa alla <strong>velocità</strong>, un altro torna indietro.</li>
+<li>Un qualunque altro tasto di pagina (PAN, LEVEL…) chiude. Gli LFO continuano.</li>
+</ol>
+<p>Il resto si sceglie nell'editor, sezione <strong>LFO</strong>:</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Voce</th>
+<th>Cosa puoi scegliere</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Muove</td>
+<td>un canale, il MASTER, TIMELAG, SCIA o la voce di ORBITE</td>
+</tr>
+<tr>
+<td>Che cosa</td>
+<td>pan, livello, AUX, mandata EFX, filtro, equalizzatore; su TIMELAG, SCIA e ORBITE i loro comandi</td>
+</tr>
+<tr>
+<td>Forma</td>
+<td>seno, triangolo, rampa su, rampa giù, quadra, a caso</td>
+</tr>
+<tr>
+<td>A tempo</td>
+<td>libera, oppure da 1/16 a 8 battute, anche terzine e puntati</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="La sezione LFO dell'editor" src="img/lfo.png" width="1572" height="1124" /></p>
+<ul>
+<li><strong>Livello e mandate</strong> scendono soltanto da dove li hai messi: un LFO non alza mai il volume. Con la manopola a zero non si sente niente.</li>
+<li><strong>Giro: MASTER e AUX</strong> porta il canale in tondo fra quattro casse: due sul MASTER e due sull'AUX stereo, che deve essere acceso. Profondità al 100 % e forma «rampa su» per un giro completo e regolare. Se il suono va a zig-zag, scambia i cavi di AUX 1 e AUX 2.</li>
+<li><strong>Filtro</strong> vuole il filtro acceso su quel canale (capitolo <a href="#c9">9</a>).</li>
+<li><strong>Il tempo</strong> viene da TAP o dalla casella BPM. Se arriva un clock MIDI, dal jack MIDI IN o dal computer, comanda quello.</li>
+<li><strong>Scene:</strong> gli LFO si salvano con la scena, tenendo premuto il suo tasto. Dall'editor puoi anche copiarli da una scena all'altra.</li>
+<li>Con ORBITE aperto HIGH serve a ORBITE: per gli LFO premi prima LEVEL.</li>
+</ul>
+<h2 id="c12">12. Tutte le scorciatoie</h2>
+<p>«Tenuto» vuol dire circa un secondo, dove non c'è scritto altro.</p>
+<p><strong>Da qualunque pagina</strong></p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Gesto</th>
+<th>Cosa fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LOW</strong> tenuto</td>
+<td>apre ORBITE</td>
+</tr>
+<tr>
+<td><strong>HIGH</strong> tenuto</td>
+<td>apre e chiude la pagina LFO (non con ORBITE aperto)</td>
+</tr>
+<tr>
+<td><strong>FREQ</strong> tenuto</td>
+<td>accende e spegne i filtri</td>
+</tr>
+<tr>
+<td><strong>AUX 1 + AUX 2</strong> tenuti 1,5 s</td>
+<td>AUX stereo o mono</td>
+</tr>
+<tr>
+<td><strong>LEVEL</strong> tenuto, con OCTO acceso</td>
+<td>manopole al mixer o a OCTO</td>
+</tr>
+<tr>
+<td><strong>SEL</strong></td>
+<td>Hall, Room, TIMELAG, Spring, SCIA, Delay, Echo</td>
+</tr>
+<tr>
+<td><strong>TAP</strong></td>
+<td>tempo di TIMELAG, SCIA e LFO</td>
+</tr>
+<tr>
+<td><strong>SCENE</strong> breve</td>
+<td>richiama mixer, pad, effetto, filtri e LFO</td>
+</tr>
+<tr>
+<td><strong>SCENE</strong> tenuto</td>
+<td>li salva</td>
+</tr>
+<tr>
+<td><strong>REC + pad</strong></td>
+<td>registra su quel pad</td>
+</tr>
+<tr>
+<td><strong>Pad</strong> in modo Pausa, tenuto</td>
+<td>si ferma e torna all'inizio</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ORBITE aperto</strong></p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Gesto</th>
+<th>Cosa fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PLAY/STOP</strong></td>
+<td>fa partire e ferma i giri</td>
+</tr>
+<tr>
+<td><strong>TAP</strong></td>
+<td>tutti in alto insieme</td>
+</tr>
+<tr>
+<td><strong>SCENE A, B, C</strong></td>
+<td>le tre serie di giri</td>
+</tr>
+<tr>
+<td><strong>MUTE</strong> breve</td>
+<td>giro acceso o spento</td>
+</tr>
+<tr>
+<td><strong>MUTE</strong> tenuto</td>
+<td>ferma il giro con la mano, il suono resta sospeso</td>
+</tr>
+<tr>
+<td><strong>PAN, EFX, AUX 1, AUX 2</strong></td>
+<td>giro, cosa fa, nota o quanto, durata</td>
+</tr>
+<tr>
+<td><strong>HIGH, MID, LOW</strong></td>
+<td>colpi, caso, attrazione</td>
+</tr>
+<tr>
+<td><strong>AUX 1</strong> ancora</td>
+<td>la voce: materia, tocco, coda, luce, fedeltà, usura</td>
+</tr>
+<tr>
+<td><strong>FREQ</strong></td>
+<td>la pagina dei filtri; PAN torna ai giri</td>
+</tr>
+<tr>
+<td><strong>LEVEL</strong></td>
+<td>esce, ORBITE continua</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pagina LFO (la spia HIGH lampeggia)</strong></p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Gesto</th>
+<th>Cosa fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Manopole</strong></td>
+<td>profondità, oppure velocità</td>
+</tr>
+<tr>
+<td><strong>HIGH</strong> breve</td>
+<td>passa da profondità a velocità</td>
+</tr>
+<tr>
+<td><strong>MUTE</strong></td>
+<td>LFO acceso o spento</td>
+</tr>
+<tr>
+<td><strong>Un altro tasto di pagina</strong></td>
+<td>esce, gli LFO continuano</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Filtri accesi (la spia FREQ lampeggia)</strong></p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Gesto</th>
+<th>Cosa fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FREQ</strong> breve</td>
+<td>la pagina dei filtri</td>
+</tr>
+<tr>
+<td><strong>Manopole</strong></td>
+<td>al centro niente, a sinistra toglie gli alti, a destra i bassi</td>
+</tr>
+<tr>
+<td><strong>MUTE</strong></td>
+<td>filtro del canale sì o no</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>OCTO acceso</strong></p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Gesto</th>
+<th>Cosa fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PAN, EFX, AUX 1, AUX 2</strong></td>
+<td>le sue quattro pagine (capitolo <a href="#c8">8</a>)</td>
+</tr>
+<tr>
+<td><strong>MUTE 1-4</strong></td>
+<td>le quattro voci</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Installazione:</strong> a mixer spento, <strong>PLAY/STOP</strong> tenuto e poi <strong>POWER</strong>.</p>
+<p><strong>Spie:</strong> HIGH lampeggia = pagina LFO. FREQ = filtri accesi. AUX 1 e AUX 2 insieme per un attimo = AUX stereo acceso. AUX 1 da sola = voce di ORBITE. TAP = tempo degli echi.</p>
+<h2 id="c13">13. Se qualcosa non va</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Cosa vedi</th>
+<th>Cosa fare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L'editor non trova la L6</td>
+<td>chiudi ZOOM L6 Editor, L6 Live e OCTO, ricollega il cavo; se non basta scegli la porta in fondo alla pagina</td>
+</tr>
+<tr>
+<td>«La L6 è collegata, ma non risponde»</td>
+<td>il mixer ha ancora il firmware Zoom: ripeti l'installazione</td>
+</tr>
+<tr>
+<td>«Il file non è sulla scheda»</td>
+<td>il campione è stato tolto o rinominato</td>
+</tr>
+<tr>
+<td>I pad non si modificano</td>
+<td>il mixer sta registrando, oppure la microSD è in uso dal computer</td>
+</tr>
+<tr>
+<td>ZOOM L6 Editor mostra Room o Spring</td>
+<td>è TIMELAG o SCIA: quell'editor non li conosce</td>
+</tr>
+<tr>
+<td>Il mixer resta spento e buio</td>
+<td>metti il <code>L6.BIN</code> originale sulla scheda con il lettore, stacca i cavi USB e togli le batterie, ricollega l'alimentazione e reinstalla</td>
+</tr>
+</tbody>
+</table></div>
+<p>Problemi: apri «Porte MIDI e registro» in fondo all'editor, premi <strong>Copia il registro</strong> e mandalo a Mario.</p></body></html>

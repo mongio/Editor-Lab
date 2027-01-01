@@ -16,7 +16,7 @@ button,select{font:inherit;color:inherit;background:var(--key);border:1px solid 
 #top .on.sky{background:var(--ink);color:#0a0b0d}
 #sky{grid-area:sky;position:relative;min-height:0}
 #sky canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#pages{grid-area:pages;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:6px}
+#pages{grid-area:pages;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}
 #pages button{font-size:15px;font-weight:700;line-height:1.15}#pages small{display:block;font-size:12px;font-weight:500;color:var(--dim)}
 #pages .on{background:var(--ink);color:#0a0b0d;border-color:var(--ink)}#pages .on small{color:#4b4d53}
 
@@ -31,7 +31,7 @@ button,select{font:inherit;color:inherit;background:var(--key);border:1px solid 
 #gate{position:fixed;inset:0;background:var(--bg);overflow:auto;touch-action:pan-y}#gate>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px;padding:24px;max-width:540px;margin:auto}
 #gate[hidden]{display:none}h1{font-size:40px;line-height:1;margin:0}#gate p{margin:0;font-size:17px;line-height:1.42;color:#c9cbd1}#gate b{color:var(--ink)}
 #go{background:var(--beat);color:#0a0b0d;border:0;font-size:22px;font-weight:700;padding:16px 30px}
-#more{border:1px dashed #6a6d76}
+#more{grid-column:span 2;border:1px dashed #6a6d76}
 #set{position:fixed;inset:0;background:var(--bg);overflow:auto;touch-action:pan-y;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}#set[hidden]{display:none}#set>div{max-width:560px;margin:auto;display:grid;gap:14px}
 #set h2{margin:0;font-size:26px;display:flex;justify-content:space-between;align-items:center}#set h2 button{font-size:17px;padding:12px 20px}
 #set label{display:grid;grid-template-columns:1fr minmax(0,1.3fr);gap:12px;align-items:center;font-size:17px}#set select{height:50px;padding:0 12px;font-size:17px;width:100%;min-width:0}
@@ -46,9 +46,9 @@ button,select{font:inherit;color:inherit;background:var(--key);border:1px solid 
 </div>
 <div id="set" hidden><div><h2>Opzioni <button id="done">Chiudi</button></h2>
  <label>Scala <select id="scale"></select></label><label>Tonica <select id="tonic"></select></label>
- <label>Le note vanno a <select id="out"><option value="3">OCTO e MIDI OUT</option><option value="1">OCTO</option><option value="2">MIDI OUT</option><option value="0">nessuno</option></select></label>
+ <label>Le note vanno a <select id="out"><option value="3">mixer e MIDI OUT</option><option value="1">mixer</option><option value="2">MIDI OUT</option><option value="0">nessuno</option></select></label>
  <label>Canale MIDI <select id="channel"></select></label>
- <p id="info"></p><p>OCTO suona al posto dell’ingresso del canale 6. Se ti serve quell’ingresso, manda le note solo a MIDI OUT. Le scale fuori dal piano valgono per OCTO: il MIDI OUT manda la nota normale più vicina.</p>
+ <p id="info"></p><p>Nel mixer le note le suona la voce di ORBITE, nel canale 6 insieme a quello che ci è collegato. Se accendi OCTO le suona lui, al posto dell’ingresso. Le scale fuori dal piano valgono nel mixer: il MIDI OUT manda la nota normale più vicina.</p>
  <nav><a href="../octo/index.html#go">OCTO</a><a href="../live/index.html#go">L6 Live</a></nav></div></div>
 <div id="gate"><div><h1>L6 ORBITE</h1>
  <p id="say">Collega la L6 con un cavo USB dati, accendila e tocca Collega. Serve il firmware L6 Extended 0.11.</p>
@@ -59,6 +59,7 @@ button,select{font:inherit;color:inherit;background:var(--key);border:1px solid 
 'use strict';
 const $=id=>document.getElementById(id),N=6,TAU=Math.PI*2;
 const COL=['#ff7a59','#ffd23f','#4fd08b','#5cb8ff','#c79bff','#ff8fc0'];
+const VOICE=['materia','tocco','coda','luce','fedeltà','usura'],MATTER=['Legno','Vetro','Campana','Gong'],TOUCH=['Martelletto','Feltro','Soffio','Archetto'];
 const DOES=['Nota','Pad','Canale','Filtro','Lancio EFX'];
 // Gradi in semitoni, anche con la virgola; l'ultimo numero e' dopo quanto la scala ricomincia (12 = ottava).
 const SCALES={
@@ -83,6 +84,9 @@ const SKIES=[FIRST(),
  [mk(1.9,0,6,40,1,0,35,.1),mk(2.03,0,16,36,1,0,35,.3),mk(2.11,0,30,30,1,0,35,.5),mk(1.83,0,46,30,1,0,35,.7),mk(1.97,1,32,25,2,30,25,.9),mk(2.2,0,58,60,1,0,35,.6)],
  [mk(31,2,90,95,2,0,-30,.9),mk(-1,3,80,85,3,30,-30,.2),mk(13,0,2,100,1,0,-40,.6),mk(.6,1,96,12,1,85,0,.4),mk(41,2,90,100,3,0,-30,.7),mk(3.1,0,60,20,5,70,0,.1)]];
 SKIES[2][1].speed=-near(19);
+const VOICES=[[52,10,64,64,110,12],[8,4,56,70,90,0],[118,120,84,50,127,40]];// Le sei risonanze principali di ogni materia: ottave sopra la nota, forza, parte della coda.
+const TABLE=[[[0,1.99,2.79,3.36,4.04,4.46],[1,.38,.06,.16,.04,.02],[.5,.15,.06,.06,.03,.02]],[[0,1.21,2.09,2.73,3.23,3.66],[1,.5,.35,.22,.14,.08],[1,.7,.5,.35,.25,.18]],[[-1,0,.59,1.005,1.42,2.06],[.45,.8,.3,.9,.2,.22],[1.3,1,.5,.5,.28,.18]],[[-.97,.01,.58,1.14,1.66,2.24],[.6,1,.45,.45,.35,.3],[1.4,1,.8,.6,.5,.4]]];
+let voiceNow=null,hasVoice=true;
 let o=SKIES[0],playing=true,page=0,sky=0,scale='Penta minore',tonic=9,out=3,channel=1,shown=null;
 const angle=x=>{x%=1;return x<0?x+1:x};
 /** Un passo: ognuno va al suo passo e tira o spinge verso gli altri accesi (Kuramoto). */
@@ -113,16 +117,21 @@ function pitch(v){
 /** Il nome piu' vicino e di quanti centesimi si scosta. */
 const noteName=m=>{const n=Math.round(m),c=Math.round((m-n)*100);return NAMES[n%12]+(Math.floor(n/12)-1)+(c?(c>0?'+':'−')+Math.abs(c):'')};
 
+/** La voce: un comando per manopola. In mezzo a due nomi li dice tutti e due. */
+const between=(l,v)=>{const x=v/127*3,n=Math.min(2,Math.floor(x)),d=x-n;return d<.2?l[n]:d>.8?l[n+1]:l[n]+' / '+l[n+1].toLowerCase()};
+const percent=v=>Math.round(v/1.27)+' %';
+const sayVoice=(i,v)=>i===0?between(MATTER,v):i===1?between(TOUCH,v):i===2?'× '+comma(2**((v/127-.5)*5),v<64?2:1):i===3?(v===64?'naturale':v<64?'scura '+percent((64-v)*127/64):'chiara '+percent((v-64)*127/63)):percent(v);
 // ---------------------------------------------------------------- pagine: i tasti del mixer
 const PAGES=[
  {key:'PAN',name:'giro',f:'speed',min:-63,max:63,say:a=>a.speed===0?'fermo':(a.speed<0?'−':'')+secs(1/Math.abs(hz(a.speed))),long:a=>a.speed===0?'fermo':(a.speed<0?'all’indietro, ':'')+'un giro in '+secs(1/Math.abs(hz(a.speed)))},
  {key:'EFX',name:'cosa fa',f:'does',min:0,max:4,slow:12,say:a=>DOES[a.does].split(' ')[0],long:a=>['suona una nota','fa partire un pad','apre il canale','muove il filtro','lancia il canale nell’effetto'][a.does]},
- {key:'AUX 1',name:'nota o quanto',f:'value',min:0,max:127,say:a=>a.does===0?noteName(pitch(a.value)):a.does===1?'Pad '+(1+(a.value>>5)):Math.round(a.value/1.27)+' %',long:a=>a.does===0?noteName(pitch(a.value)):a.does===1?'pad '+(1+(a.value>>5)):Math.round(a.value/1.27)+' %'},
+ {key:'AUX 1',name:'nota, quanto',f:'value',min:0,max:127,say:a=>a.does===0?noteName(pitch(a.value)):a.does===1?'Pad '+(1+(a.value>>5)):Math.round(a.value/1.27)+' %',long:a=>a.does===0?noteName(pitch(a.value)):a.does===1?'pad '+(1+(a.value>>5)):Math.round(a.value/1.27)+' %'},
  {key:'AUX 2',name:'durata',f:'len',min:0,max:127,say:a=>secs(length(a)),long:a=>'dura '+secs(length(a))},
  {key:'HIGH',name:'colpi',f:'hits',min:1,max:9,slow:9,say:a=>String(a.hits),long:a=>a.hits===1?'un colpo a giro':a.hits+' colpi a giro'},
  {key:'MID',name:'caso',f:'luck',min:0,max:100,say:a=>a.luck+' %',long:a=>a.luck===0?'sempre uguale':'caso '+a.luck+' %'},
  {key:'LOW',name:'attrazione',f:'pull',min:-50,max:50,say:a=>a.pull>0?'+'+2*a.pull:a.pull<0?'−'+-2*a.pull:'0',long:a=>a.pull===0?'gira per conto suo':a.pull>0?'si lascia attirare, '+2*a.pull:'scappa dagli altri, '+-2*a.pull}];
-PAGES.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML=`${p.key}<small>${p.name}</small>`;b.onclick=()=>{page=i;pageAt=performance.now();tell(7,i+1);shown=null;ui()};$('pages').append(b);p.b=b});
+PAGES.push({key:'VOCE',name:'che suono',f:'voice',min:0,max:127,say:(a,i)=>sayVoice(i,VOICES[sky][i]),long:(a,i)=>VOICE[i]+', '+sayVoice(i,VOICES[sky][i])});const VP=7;
+PAGES.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML=`${p.key}<small>${p.name}</small>`;b.onclick=()=>{page=i;pageAt=performance.now();tell(7,i===VP?9:i+1);shown=null;ui()};i===VP?PAGES[2].b.after(b):$('pages').append(b);p.b=b});
 const more=document.createElement('button');more.id='more';more.innerHTML='Opzioni<small></small>';more.onclick=()=>{$('set').hidden=false;ui()};$('pages').append(more);$('done').onclick=()=>{$('set').hidden=true};
 for(const k in SCALES){const g=document.createElement('optgroup');g.label=k;for(const n in SCALES[k])g.append(new Option(n));$('scale').append(g)}
 NAMES.forEach((n,i)=>$('tonic').add(new Option(n,i)));$('channel').add(new Option('uno per giro',0));for(let c=1;c<=16;c++)$('channel').add(new Option(c,c));
@@ -135,7 +144,7 @@ const knobs=[...Array(N).keys()].map(i=>{
   el.innerHTML=`<svg viewBox="4 4 64 58"><circle class="body" cx="36" cy="36" r="16"/>${[...Array(9).keys()].map(n=>{const [x,y]=spot(n);return`<circle cx="${x}" cy="${y}" r="4.4"/>`}).join('')}</svg><span></span>`;
   $('knobs').append(el);const k={el,led:[...el.querySelectorAll('circle:not(.body)')],t:el.querySelector('span')};
   let y=null,rest=0;
-  const turn=d=>{const p=PAGES[page],a=o[i];let v=a[p.f]+d;if(p.min<0&&a[p.f]*v<0)v=0;a[p.f]=clamp(v,p.min,p.max);put(i,p.f);shown={i,t:performance.now()};ui()};
+  const turn=d=>{const p=PAGES[page],a=o[i];if(page===VP){const c=VOICES[sky];let v=c[i]+d;if((i===2||i===3)&&(c[i]-64)*(v-64)<0)v=64;c[i]=clamp(v,0,127);putVoice(i);shown={i,t:performance.now()};ui();return}let v=a[p.f]+d;if(p.min<0&&a[p.f]*v<0)v=0;a[p.f]=clamp(v,p.min,p.max);put(i,p.f);shown={i,t:performance.now()};ui()};
   el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);y=e.clientY-e.clientX;rest=0;el.classList.add('hot');shown={i,t:performance.now()}};
   el.onpointermove=e=>{if(y===null)return;const now=e.clientY-e.clientX;rest+=y-now;y=now;const s=PAGES[page].slow||1.6,n=Math.trunc(rest/s);if(n){rest-=n*s;turn(n)}};
   el.onpointerup=el.onpointercancel=()=>{y=null;el.classList.remove('hot')};
@@ -155,17 +164,19 @@ $('tap').onclick=()=>{tell(3);o.forEach((a,i)=>{a.at=0;if(a.on&&(a.speed>=0||!pl
 document.querySelectorAll('button.sky').forEach((b,n)=>b.onclick=()=>{for(let i=0;i<N;i++)hush(i);sky=n;skyAt=performance.now();tell(2,n);o=SKIES[n];shown=null;ui()});
 function ui(){
   more.lastChild.textContent=scale;for(const [k,v] of [['scale',scale],['tonic',tonic],['out',out],['channel',channel]])if(document.activeElement!==$(k))$(k).value=v;
-  $('info').textContent=!linked?'Prova senza mixer: suona il telefono.':octo===1?'OCTO è acceso'+(cpu?`, processore ${cpu} %.`:'.'):octo===2?'OCTO si è spento da solo: processore pieno.':'OCTO è spento. Si accende con SUONA, se le note vanno a lui.';
+  $('info').textContent=!linked?'Prova senza mixer: suona il telefono.':octo===1?'Le note le suona OCTO'+(cpu?`, processore ${cpu} %.`:'.'):octo===2?'OCTO si è spento da solo: processore pieno.':(hasVoice?'Le note le suona la voce di ORBITE'+(cpu?`, processore ${cpu} %.`:'.'):'OCTO è spento. Si accende con SUONA, se le note vanno a lui.');
   $('play').textContent=playing?'FERMA':'SUONA';$('play').classList.toggle('on',playing);
   document.querySelectorAll('button.sky').forEach((b,n)=>b.classList.toggle('on',n===sky));
+  PAGES[VP].b.hidden=!hasVoice;more.style.gridColumn=hasVoice?'':'span 3';
   PAGES.forEach((p,i)=>{p.b.classList.toggle('on',i===page);p.b.setAttribute('aria-pressed',i===page)});
-  knobs.forEach((k,i)=>{const p=PAGES[page],a=o[i];k.t.textContent=p.say(a);k.el.setAttribute('aria-label',`${i+1}, ${p.name}`);k.el.setAttribute('aria-valuetext',p.long(a));k.el.setAttribute('aria-valuenow',a[p.f])});
+  knobs.forEach((k,i)=>{const p=PAGES[page],a=o[i];k.t.textContent=page===VP?VOICE[i]:p.say(a);k.el.setAttribute('aria-label',page===VP?VOICE[i]:`${i+1}, ${p.name}`);k.el.setAttribute('aria-valuetext',p.long(a,i));k.el.setAttribute('aria-valuenow',page===VP?VOICES[sky][i]:a[p.f])});
   mutes.forEach((b,i)=>{b.classList.toggle('on',!!o[i].on);b.classList.toggle('hold',!!o[i].held);b.setAttribute('aria-pressed',!!o[i].on)});
 }
 /** Le nove luci: nella pagina del giro la luce che corre, nelle altre il valore. */
 function lights(i){
   const a=o[i],p=PAGES[page],l=Array(9).fill(0);
   if(page===0){if(a.on||a.held){for(let h=0;h<a.hits;h++)l[Math.round(angle(h/a.hits+.5)*8)]=.25;l[Math.round(angle(a.at+.5)*8)]=1}}
+  else if(page===VP){const v=(voiceNow||VOICES[sky])[i];if(i===2||i===3){const n=Math.round((v-64)/63*4);for(let k=Math.min(0,n);k<=Math.max(0,n);k++)l[4+k]=1}else l.fill(1,0,1+Math.round(v/127*8));return l}
   else if(p.f==='does'||p.f==='hits'){const n=a[p.f]-p.min;p.f==='does'?l[n*2]=1:l.fill(1,0,n+1)}
   else if(p.min<0){const n=Math.round(a[p.f]/p.max*4);for(let k=Math.min(0,n);k<=Math.max(0,n);k++)l[4+k]=1}
   else l.fill(1,0,1+Math.round(a[p.f]/p.max*8));
@@ -191,8 +202,8 @@ function draw(){
   });
   g.globalAlpha=1;
   if(shown&&performance.now()-shown.t<1800){
-    const a=o[shown.i],w=R[0]*1.45,s=PAGES[page].say(a);let f=R[0]*.62;g.textAlign='center';g.textBaseline='middle';
-    g.fillStyle=COL[shown.i];do{g.font=`700 ${f}px Inter,Roboto,"Helvetica Neue",Arial,sans-serif`;f-=1}while(g.measureText(s).width>w&&f>10);g.fillText(s,x,y);
+    const a=o[shown.i],w=R[0]*1.45,s=PAGES[page].say(a,shown.i),lines=s.split(' / ');let f=R[0]*(lines.length>1?.45:.62);g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle=COL[shown.i];do{g.font=`700 ${f}px Inter,Roboto,"Helvetica Neue",Arial,sans-serif`;f-=1}while(Math.max(...lines.map(l=>g.measureText(l).width))>w&&f>10);lines.forEach((l,n)=>g.fillText(l,x,y+(n-(lines.length-1)/2)*f*1.15));
   }
   knobs.forEach((k,i)=>{const l=lights(i);k.led.forEach((c,n)=>{const want=l[n]?COL[i]:'#2b2d33';if(c.style.fill!==want)c.style.fill=want;c.style.opacity=l[n]&&l[n]<1?.45:1})});
   requestAnimationFrame(draw);
@@ -231,10 +242,18 @@ function sound(i,does,v,len){
   if(does===2){env(src[i].gate.gain,v/127*.9,Math.min(.4,len*.08)+.004,len,t);return}
   if(does===4){env(src[i].send.gain,v/127*1.3,.01,len*.4,t);return}
   if(does===3){env(src[i].gate.gain,.6,.02,len,t);const f=src[i].f.frequency,to=120*2**(v/127*6);f.cancelScheduledValues(t);f.setValueAtTime(to,t);f.exponentialRampToValueAtTime(90,t+len);return}
-  if(ringing.length>18)return;
+  if(ringing.length>14)return;
   const g1=ac.createGain(),pan=ac.createStereoPanner();pan.pan.value=(i-2.5)/3.2;g1.connect(pan);pan.connect(dry);const s=ac.createGain();s.gain.value=.35;pan.connect(s).connect(wet);g1.gain.value=0;
-  const end=t+len*1.7+.3,all=[];
-  if(does===0){const f=440*2**((pitch(v)-69)/12);const c=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain(),c2=ac.createOscillator();c.frequency.value=f;c2.frequency.value=f*1.004;m.frequency.value=f*(i%2?2.003:1.5);mg.gain.setValueAtTime(f*1.6,t);mg.gain.exponentialRampToValueAtTime(f*.08,t+Math.max(.08,len*.7));m.connect(mg);mg.connect(c.frequency);mg.connect(c2.frequency);c.connect(g1);c2.connect(g1);all.push(c,m,c2);env(g1.gain,.17,Math.min(.25,len*.03)+.003,len,t)}
+  let end=t+len*1.7+.3;const all=[];
+  if(does===0){
+    // La voce del mixer in piccolo: sei risonanze, il colpo o il fiato.
+    const k=VOICES[sky].map(x=>x/127),m=k[0]*3,n=Math.min(2,Math.floor(m)),d=m-n,f=440*2**((pitch(v)-69)/12),T=Math.max(.08,len*1.1*2**((k[2]-.5)*5)),blown=clamp(k[1]*3-1,0,1);
+    for(let q=0;q<6;q++){
+      const mix=c=>TABLE[n][c][q]+(TABLE[n+1][c][q]-TABLE[n][c][q])*d,high=mix(0),hz2=f*2**high;if(hz2>14000)continue;
+      const w=ac.createOscillator(),e=ac.createGain(),peak=.2*mix(1)*2**((k[3]-.5)*(k[3]<.5?4:1.8)*high)*(1-.5*Math.min(1,k[1]*3)*Math.min(1,high/3)),ring=Math.max(.03,T*mix(2));
+      w.frequency.value=hz2;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(peak,t+.002+blown*Math.min(.4,len*.3));if(blown>.3)e.gain.setValueAtTime(peak,t+Math.max(.1,len*.6));e.gain.setTargetAtTime(0,t+.003+(blown>.3?Math.max(.1,len*.6):0),ring/4);
+      w.connect(e).connect(g1);all.push(w)}
+    g1.gain.setValueAtTime(1,t);end=t+Math.min(60,T*1.5+len)+.3}
   else{const n=v>>5,b=ac.createBufferSource(),f=ac.createBiquadFilter();b.buffer=noise;b.loop=true;f.type='bandpass';f.frequency.setValueAtTime([90,420,1700,5200][n]*2,t);f.frequency.exponentialRampToValueAtTime([90,420,1700,5200][n]*.6,t+Math.min(len,1.5));f.Q.value=[3,9,16,5][n];b.connect(f).connect(g1);all.push(b);env(g1.gain,[1.1,1.1,1.1,.4][n],.002,len*.5,t)}
   const x={i,g:g1};ringing.push(x);all.forEach(q=>{q.start(t);q.stop(end)});all[0].onended=()=>{ringing.splice(ringing.indexOf(x),1);pan.disconnect();s.disconnect()};
 }
@@ -246,6 +265,7 @@ const touched={},later={},pulls=Array(N).fill(0),wait=ms=>new Promise(r=>setTime
 function tell(...m){if(linked&&output)try{output.send([...OPEN,ORBITE,...m,0xf7])}catch(e){}}
 /** Un valore mosso qui: al mixer al massimo ogni 40 ms. */
 function put(i,f){const k=FIELDS.indexOf(f),t=i+f;touched[t]=performance.now();later[t]||=setTimeout(()=>{delete later[t];tell(1,i,k,o[i][f]+(f==='speed'||f==='pull'?64:0))},40)}
+function putVoice(i){const t='v'+i;touched[t]=performance.now();later[t]||=setTimeout(()=>{delete later[t];tell(8,i,VOICES[sky][i])},40)}
 function grab(i,on){o[i].held=on;touched['h'+i]=performance.now();tell(4,i,on);if(!on&&pulls[i])drag(i,0,true)}
 /** Il dito che gira un punto: mandato a passi, un giro intero sono 8192. */
 function drag(i,d,now){pulls[i]+=d*8192;touched['at'+i]=performance.now();const go=()=>{delete later['d'+i];const n=clamp(Math.trunc(pulls[i]),-8000,8000);if(n){pulls[i]-=n;const v=n+8192;tell(5,i,v&127,v>>7)}};if(now)go();else later['d'+i]||=setTimeout(go,25)}
@@ -278,9 +298,10 @@ function got(m){
   const b=m.slice(6,-1),w=i=>b[i]|b[i+1]<<7,now=performance.now(),fresh=k=>now-(touched[k]??-9e9)<450;if(b.length<73)return;
   heard=now;asked=0;
   if(now-playAt>400)playing=!!b[0];
-  if(b[1]&&b[1]<8&&now-pageAt>450&&page!==b[1]-1){page=b[1]-1;shown=null}
+  hasVoice=b.length>=85;const there=b[1]===9?VP:b[1]&&b[1]<8?b[1]-1:-1;if(there>=0&&now-pageAt>450&&page!==there){page=there;shown=null}
   const moved=now-skyAt>450&&sky!==b[2];if(moved){sky=b[2];o=SKIES[sky]}
   if(document.activeElement!==$('scale'))scale=ORDER[b[3]]||scale;[out,channel,tonic]=[b[4],b[5],b[6]];octo=b[10];cpu=Math.round(w(11)/10);
+  if(hasVoice&&b[2]===sky){VOICE.forEach((_,i)=>{if(!fresh('v'+i))VOICES[sky][i]=b[73+i]});voiceNow=b.slice(79,85)}
   if(b[2]===sky)o.forEach((a,i)=>{
     FIELDS.forEach((f,k)=>{if(!fresh(i+f))a[f]=b[25+8*i+k]-(f==='speed'||f==='pull'?64:0)});
     if(!fresh('h'+i))a.held=b[7]>>i&1;
